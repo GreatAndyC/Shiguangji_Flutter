@@ -1,0 +1,65 @@
+name: shiguangji
+description: 食光机 - 智能饮食记录与健康顾问
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+
+  # 状态管理
+  provider: ^6.1.1
+
+  # 本地存储
+  shared_preferences: ^2.2.2
+  sqflite: ^2.3.0
+  path: ^1.8.3
+
+  # 安全存储
+  flutter_secure_storage: ^9.0.0
+
+  # HTTP 请求
+  http: ^1.1.0
+
+  # 图片处理
+  image_picker: ^1.0.4
+  cached_network_image: ^3.3.0
+  flutter_image_compress: ^2.1.0
+
+  # JSON 序列化
+  json_annotation: ^4.8.1
+
+  # 第三方登录
+  sign_in_with_apple: ^5.0.0
+
+  # 分享
+  share_plus: ^7.2.1
+
+  # 通知
+  flutter_local_notifications: ^16.1.0
+
+  # 应用内购买
+  in_app_purchase: ^3.1.5
+  intl: ^0.20.2
+  image_gallery_saver: ^2.0.3
+  hive: ^2.2.3
+  image: ^4.8.0
+  fl_chart: ^0.71.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+  build_runner: ^2.4.7
+  json_serializable: ^6.7.1
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/

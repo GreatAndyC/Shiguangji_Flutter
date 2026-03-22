@@ -1,0 +1,13 @@
+feat(init): 初始化项目并修复大规模编译错误
+
+- 新增 Android、Web 等跨平台运行支持目录
+- 补齐 pubspec.yaml 中缺失的必要依赖包 (例如 intl, image_gallery_saver, hive, image, timezone, fl_chart 等)
+- 全局修复 700+ 静态警告及风格报错 (应用 dart fix --apply)
+- 修复重复定义的 AppSettings 实体类合并导入引发的冲突问题
+- 修复状态管理机制，将错误的 ChangeNotifierProvider 替换为普通 Provider 以适配独立 StorageService
+- 修复 batch_recognition_manager 中的类内枚举定义及 JSON 数值转换问题
+- 修复 LLM (OpenAI / Supabase) 服务流式请求接口传参不匹配，补充缺少的 sessionId 字段
+- 移除了 services 库中因多个子包重复暴露 debugPrint 等对象导致的全局依赖导出冲突
+- 清理所有视图模块中无效或错误的图标引用 (如 takeout_bag_and_cup_and_straw、tray 等)，并转换为合规的 Material 替代图标
+- 修正本地通知模块中，关于 TZDateTime 类型的命名覆盖和库匹配问题，导入并配置准确的时区规则
+- 使得该项目终于解决所有阻断性错误，能够通过 flutter analyze，并在本地 Chrome 环境中调试成功
