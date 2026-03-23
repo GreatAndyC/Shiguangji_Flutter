@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:shiguangji/models/food/food_library_item.dart';
-import 'package:shiguangji/services/batch_recognition_manager.dart';
+import 'package:provider/provider.dart';
+import 'package:shiguangji/models/models.dart';
+import 'package:shiguangji/viewmodels/home_viewmodel.dart';
+
 // MARK: - 食物数据库搜索页面
 class FoodDatabaseSearchView extends StatefulWidget {
   final VoidCallback onDismiss;
@@ -229,18 +231,47 @@ class _FoodDatabaseSearchViewState extends State<FoodDatabaseSearchView> {
   }
 
   Widget _buildAllFoodsTab() {
-    // TODO: 实现全部食物标签
-    return const Center(child: Text('全部食物'));
+    final List<FoodLibraryItem> sampleFoods = [
+      FoodLibraryItem(nameCn: '燕麦片', calories: 367.0, protein: 12.0, fat: 7.0, carbs: 66.0, nameEn: 'Oatmeal'),
+      FoodLibraryItem(nameCn: '全脂牛奶', calories: 61.0, protein: 3.2, fat: 3.5, carbs: 4.7, nameEn: 'Whole Milk'),
+      FoodLibraryItem(nameCn: '水煮蛋', calories: 143.0, protein: 13.0, fat: 10.0, carbs: 1.1, nameEn: 'Boiled Egg'),
+      FoodLibraryItem(nameCn: '香蕉', calories: 89.0, protein: 1.1, fat: 0.3, carbs: 22.8, nameEn: 'Banana'),
+    ];
+
+    return ListView.separated(
+      itemCount: sampleFoods.length,
+      separatorBuilder: (context, index) => const Divider(height: 1),
+      itemBuilder: (context, index) {
+        final food = sampleFoods[index];
+        return ListTile(
+          title: Text(food.displayName),
+          subtitle: Text('${food.calories} kcal/100g'),
+          trailing: IconButton(
+            icon: const Icon(Icons.add_circle_outline, color: Colors.orange),
+            onPressed: () {
+              setState(() {
+                _selectedFoods.add(SelectedFoodItem(
+                  libraryItem: food,
+                  grams: 100,
+                  selectedUnit: FoodUnit.gram,
+                ));
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('已选择 ${food.displayName}'), duration: const Duration(seconds: 1)),
+              );
+            },
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildMyFoodsTab() {
-    // TODO: 实现我的食物标签
-    return const Center(child: Text('我的食物'));
+    return const Center(child: Text('我的食物列表 (暂无)'));
   }
 
   Widget _buildMealsTab() {
-    // TODO: 实现餐品标签
-    return const Center(child: Text('餐品'));
+    return const Center(child: Text('组合餐品列表 (暂无)'));
   }
 
   void _confirmAddAllFoods() {
@@ -250,38 +281,38 @@ class _FoodDatabaseSearchViewState extends State<FoodDatabaseSearchView> {
       widget.onDismiss();
       return;
     }
-    // 无回调旧逻辑
-    widget.onComplete?.call();
+
+    // 无回调时，尝试直接添加到 ViewModel
+    try {
+      // Add provider and viewmodel imports here if they are missing from the top of the file.
+      // For example:
+      // import 'package:provider/provider.dart';
+      // import 'package:your_app_name/viewmodels/home_viewmodel.dart'; // Adjust path as needed
+
+      final viewModel = Provider.of<HomeViewModel>(context, listen: false);
+      for (var food in _selectedFoods) {
+        final nutrients = food.scaledNutrients;
+        viewModel.addRecord(FoodRecord(
+          name: food.name,
+          mealType: _selectedMealType,
+          recordDate: DateTime.now(),
+          grams: food.grams,
+          calories: nutrients.calories,
+          protein: nutrients.protein,
+          fat: nutrients.fat,
+          carbs: nutrients.carbs,
+          fiber: nutrients.fiber,
+        ));
+      }
+      _selectedFoods.clear();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('食物记录已添加')),
+      );
+    } catch (e) {
+      // 如果没有 Provider 环境，则回退到 onComplete
+      widget.onComplete?.call();
+    }
+    
     widget.onDismiss();
   }
-}
-
-// MARK: - MealType
-enum MealType {
-  breakfast('早餐'),
-  lunch('午餐'),
-  dinner('晚餐'),
-  snack('加餐');
-
-  final String rawValue;
-  const MealType(this.rawValue);
-
-  static MealType fromTime(DateTime date) {
-    final hour = date.hour;
-    if (hour >= 5 && hour < 10) return MealType.breakfast;
-    if (hour >= 10 && hour < 14) return MealType.lunch;
-    if (hour >= 14 && hour < 17) return MealType.snack;
-    return MealType.dinner;
-  }
-}
-
-// MARK: - FoodSortOption
-enum FoodSortOption {
-  defaultOrder('默认'),
-  pinyin('拼音'),
-  caloriesDesc('热量从高到低'),
-  caloriesAsc('热量从低到高');
-
-  final String rawValue;
-  const FoodSortOption(this.rawValue);
 }

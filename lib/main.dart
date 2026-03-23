@@ -7,6 +7,8 @@ import 'views/onboarding/onboarding_view.dart';
 import 'views/auth/login_view.dart';
 import 'package:shiguangji/models/user/app_settings.dart';
 
+import 'package:shiguangji/viewmodels/home_viewmodel.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -28,6 +30,7 @@ class ShiguangJiApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => LLMService.shared),
+        ChangeNotifierProvider(create: (_) => HomeViewModel()),
         Provider(create: (_) => StorageService.shared),
       ],
       child: MaterialApp(

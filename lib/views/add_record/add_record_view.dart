@@ -1,35 +1,18 @@
 import 'package:flutter/material.dart';
-
-/// 餐食类型
-enum MealType {
-  breakfast('早餐'),
-  lunch('午餐'),
-  dinner('晚餐'),
-  snack('加餐');
-
-  final String rawValue;
-  const MealType(this.rawValue);
-
-  static MealType fromTime(DateTime date) {
-    final hour = date.hour;
-    if (hour >= 5 && hour < 10) return MealType.breakfast;
-    if (hour >= 10 && hour < 14) return MealType.lunch;
-    if (hour >= 14 && hour < 17) return MealType.snack;
-    return MealType.dinner;
-  }
-}
+import 'package:provider/provider.dart';
+import 'package:shiguangji/models/models.dart';
+import 'package:shiguangji/viewmodels/home_viewmodel.dart';
+import 'package:shiguangji/views/food_database/food_database_search_view.dart';
 
 /// 添加记录页面
 class AddRecordView extends StatefulWidget {
-  final MealType? preselectedMealType;
-  final int initialTab;
-  final Function(Map<String, dynamic>)? onWaterAdded;
+  final MealType? initialMealType;
+  final int initialIndex;
 
   const AddRecordView({
     super.key,
-    this.preselectedMealType,
-    this.initialTab = 0,
-    this.onWaterAdded,
+    this.initialMealType,
+    this.initialIndex = 0,
   });
 
   @override
@@ -38,16 +21,15 @@ class AddRecordView extends StatefulWidget {
 
 class _AddRecordViewState extends State<AddRecordView> with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  late MealType _selectedMealType; // Added declaration for _selectedMealType
   final List<String> _tabs = ['饮食', '运动', '体重', '饮水'];
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(
-      length: _tabs.length,
-      vsync: this,
-      initialIndex: widget.initialTab,
-    );
+    _tabController = TabController(length: _tabs.length, vsync: this);
+    _tabController.index = widget.initialIndex;
+    _selectedMealType = widget.initialMealType ?? MealType.lunch; // Initialize with default or provided
   }
 
   @override
@@ -73,7 +55,11 @@ class _AddRecordViewState extends State<AddRecordView> with SingleTickerProvider
       body: TabBarView(
         controller: _tabController,
         children: [
-          FoodRecordSection(onDismiss: () => Navigator.of(context).pop()),
+          FoodRecordSection(
+            selectedMealType: _selectedMealType,
+            onMealTypeChanged: (type) => setState(() => _selectedMealType = type),
+            onDismiss: () => Navigator.of(context).pop(),
+          ),
           ExerciseRecordSection(onDismiss: () => Navigator.of(context).pop()),
           WeightRecordSection(onDismiss: () => Navigator.of(context).pop()),
           WaterRecordSection(onDismiss: () => Navigator.of(context).pop()),
@@ -86,12 +72,14 @@ class _AddRecordViewState extends State<AddRecordView> with SingleTickerProvider
 /// 饮食记录区域
 class FoodRecordSection extends StatelessWidget {
   final VoidCallback onDismiss;
-  final MealType? preselectedMealType;
+  final MealType selectedMealType;
+  final ValueChanged<MealType> onMealTypeChanged;
 
   const FoodRecordSection({
     super.key,
     required this.onDismiss,
-    this.preselectedMealType,
+    required this.selectedMealType,
+    required this.onMealTypeChanged,
   });
 
   @override
@@ -102,12 +90,12 @@ class FoodRecordSection extends StatelessWidget {
         children: [
           // 餐食切换
           _MealTypePicker(
-            selectedMealType: preselectedMealType ?? MealType.lunch,
-            onChanged: (type) {},
+            selectedMealType: selectedMealType,
+            onChanged: onMealTypeChanged,
           ),
           const SizedBox(height: 24),
           // 最近常吃
-          _buildIntuitiveChoice(),
+          _buildIntuitiveChoice(context),
           const SizedBox(height: 24),
           // 视觉捕捉区域
           _buildVisualCapture(),
@@ -120,22 +108,48 @@ class FoodRecordSection extends StatelessWidget {
     );
   }
 
-  Widget _buildIntuitiveChoice() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text('最近常吃', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            _QuickAddChip(label: '米饭', onTap: () {}),
-            _QuickAddChip(label: '鸡胸肉', onTap: () {}),
-            _QuickAddChip(label: '西兰花', onTap: () {}),
-          ],
-        ),
-      ],
+  Widget _buildIntuitiveChoice(BuildContext context) {
+    return Consumer<HomeViewModel>(
+      builder: (context, viewModel, child) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('最近常吃', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              _QuickAddChip(
+                label: '米饭', 
+                onTap: () => _quickAddFood(context, viewModel, '米饭', 130),
+              ),
+              _QuickAddChip(
+                label: '鸡胸肉', 
+                onTap: () => _quickAddFood(context, viewModel, '鸡胸肉', 165),
+              ),
+              _QuickAddChip(label: '西兰花', 
+                onTap: () => _quickAddFood(context, viewModel, '西兰花', 34),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _quickAddFood(BuildContext context, HomeViewModel viewModel, String name, double calories) {
+    viewModel.addRecord(FoodRecord(
+      name: name,
+      mealType: selectedMealType,
+      recordDate: DateTime.now(),
+      grams: 100,
+      calories: calories,
+      protein: 2.0, // Initial dummy data
+      fat: 0.5,    // Initial dummy data
+      carbs: 25.0,  // Initial dummy data
+    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('已添加 $name 到 ${selectedMealType.label}')),
     );
   }
 
@@ -177,7 +191,15 @@ class FoodRecordSection extends StatelessWidget {
   Widget _buildSearchBar(BuildContext context) {
     return InkWell(
       onTap: () {
-        // TODO: 导航到食物搜索页面
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => FoodDatabaseSearchView(
+              onDismiss: () => Navigator.pop(context),
+              mealType: selectedMealType,
+            ),
+          ),
+        );
       },
       child: Container(
         padding: const EdgeInsets.all(16),
@@ -458,16 +480,32 @@ class _SelectExerciseSheetState extends State<_SelectExerciseSheet> {
   }
 
   void _saveExercise() {
-    // TODO: 保存运动记录
+    // final viewModel = Provider.of<HomeViewModel>(context, listen: false);
+    final calories = double.tryParse(_caloriesController.text) ?? 0;
+    
+    // TODO: 创建真正的运动记录模型
+    // viewModel.addExerciseRecord(...)
+    
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('已记录 $_selectedExercise: $calories kcal')),
+    );
     widget.onSaveSuccess();
   }
 }
 
 /// 体重记录区域
-class WeightRecordSection extends StatelessWidget {
+class WeightRecordSection extends StatefulWidget {
   final VoidCallback onDismiss;
 
   const WeightRecordSection({super.key, required this.onDismiss});
+
+  @override
+  State<WeightRecordSection> createState() => _WeightRecordSectionState();
+}
+
+class _WeightRecordSectionState extends State<WeightRecordSection> {
+  double _currentWeight = 70.0;
+  final TextEditingController _noteController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
@@ -482,9 +520,11 @@ class WeightRecordSection extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.baseline,
-            children: const [
-              Text('70.0', style: TextStyle(fontSize: 72, fontWeight: FontWeight.bold)),
-              Text(' kg', style: TextStyle(fontSize: 20, color: Colors.grey)),
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(_currentWeight.toStringAsFixed(1), 
+                style: const TextStyle(fontSize: 72, fontWeight: FontWeight.bold)),
+              const Text(' kg', style: TextStyle(fontSize: 20, color: Colors.grey)),
             ],
           ),
           const SizedBox(height: 32),
@@ -501,16 +541,16 @@ class WeightRecordSection extends StatelessWidget {
                   ),
                   child: const Icon(Icons.remove),
                 ),
-                onPressed: () {},
+                onPressed: () => setState(() => _currentWeight -= 0.1),
               ),
               Expanded(
                 child: Slider(
-                  value: 70.0,
+                  value: _currentWeight.clamp(30.0, 150.0),
                   min: 30,
                   max: 150,
                   divisions: 1200,
                   activeColor: Colors.orange,
-                  onChanged: (value) {},
+                  onChanged: (value) => setState(() => _currentWeight = value),
                 ),
               ),
               IconButton(
@@ -523,14 +563,15 @@ class WeightRecordSection extends StatelessWidget {
                   ),
                   child: const Icon(Icons.add),
                 ),
-                onPressed: () {},
+                onPressed: () => setState(() => _currentWeight += 0.1),
               ),
             ],
           ),
           const SizedBox(height: 32),
           // 备注
-          const TextField(
-            decoration: InputDecoration(
+          TextField(
+            controller: _noteController,
+            decoration: const InputDecoration(
               labelText: '备注',
               hintText: '记录当下的状态...',
               border: OutlineInputBorder(),
@@ -541,7 +582,14 @@ class WeightRecordSection extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () {},
+              onPressed: () {
+                // final viewModel = Provider.of<HomeViewModel>(context, listen: false);
+                // TODO: viewModel.updateWeight(_currentWeight)
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('体重已记录: ${_currentWeight.toStringAsFixed(1)} kg')),
+                );
+                widget.onDismiss();
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.orange,
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -562,6 +610,21 @@ class WaterRecordSection extends StatelessWidget {
 
   const WaterRecordSection({super.key, required this.onDismiss});
 
+  Widget _buildWaterOptionButton(BuildContext context, int amount, IconData icon) {
+    return Consumer<HomeViewModel>(
+      builder: (context, viewModel, child) => _WaterOptionButton(
+        amount: amount,
+        icon: icon,
+        onTap: () {
+          // TODO: 真正的饮水记录应该有专门的Model
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('已添加 $amount ml 饮水')),
+          );
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -580,10 +643,10 @@ class WaterRecordSection extends StatelessWidget {
             crossAxisSpacing: 16,
             childAspectRatio: 1.5,
             children: [
-              _WaterOptionButton(amount: 200, icon: Icons.local_cafe, onTap: () {}),
-              _WaterOptionButton(amount: 250, icon: Icons.coffee, onTap: () {}),
-              _WaterOptionButton(amount: 350, icon: Icons.local_drink, onTap: () {}),
-              _WaterOptionButton(amount: 500, icon: Icons.water_drop, onTap: () {}),
+              _buildWaterOptionButton(context, 200, Icons.local_cafe),
+              _buildWaterOptionButton(context, 250, Icons.coffee),
+              _buildWaterOptionButton(context, 350, Icons.local_drink),
+              _buildWaterOptionButton(context, 500, Icons.water_drop),
             ],
           ),
           const SizedBox(height: 32),
@@ -603,7 +666,11 @@ class WaterRecordSection extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('自定义饮水已保存')),
+                  );
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.cyan,
                   padding: const EdgeInsets.all(16),

@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shiguangji/models/models.dart';
+import 'package:shiguangji/viewmodels/home_viewmodel.dart';
+import 'package:shiguangji/views/add_record/add_record_view.dart';
+import 'package:shiguangji/views/food_database/food_database_search_view.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -11,35 +16,48 @@ class HomeView extends StatelessWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () {},
+            icon: const Icon(Icons.notifications_none, color: Colors.black54),
+            onPressed: () {
+              // TODO: 跳转到通知页面
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('通知功能开发中')),
+              );
+            },
           ),
+          const SizedBox(width: 8),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 问候语
-            _buildGreetingSection(),
-            const SizedBox(height: 24),
-            // 今日摄入概览
-            _buildTodayOverview(),
-            const SizedBox(height: 24),
-            // 饮食时间线
-            _buildDietTimeline(),
-            const SizedBox(height: 24),
-            // 快捷操作
-            _buildQuickActions(),
-          ],
+      body: Consumer<HomeViewModel>(
+        builder: (context, viewModel, child) => SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 问候语
+              _buildGreetingSection(),
+              const SizedBox(height: 24),
+              // 今日摄入概览
+              _buildTodayOverview(viewModel),
+              const SizedBox(height: 24),
+              // 饮食时间线
+              _buildDietTimeline(context, viewModel),
+              const SizedBox(height: 24),
+              // 快捷操作
+              _buildQuickActions(context),
+            ],
+          ),
         ),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          // 添加记录
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const AddRecordView()),
+          );
         },
-        child: const Icon(Icons.add),
+        backgroundColor: Colors.orange,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+        child: const Icon(Icons.add, color: Colors.white, size: 30),
       ),
     );
   }
@@ -85,7 +103,7 @@ class HomeView extends StatelessWidget {
     );
   }
 
-  Widget _buildTodayOverview() {
+  Widget _buildTodayOverview(HomeViewModel viewModel) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -103,10 +121,10 @@ class HomeView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNutrientCircle('热量', 0, 'kcal', Colors.orange),
-                _buildNutrientCircle('碳水', 0, 'g', Colors.blue),
-                _buildNutrientCircle('蛋白质', 0, 'g', Colors.red),
-                _buildNutrientCircle('脂肪', 0, 'g', Colors.green),
+                _buildNutrientCircle('热量', viewModel.totalCalories, 'kcal', Colors.orange),
+                _buildNutrientCircle('碳水', viewModel.totalCarbs, 'g', Colors.blue),
+                _buildNutrientCircle('蛋白质', viewModel.totalProtein, 'g', Colors.red),
+                _buildNutrientCircle('脂肪', viewModel.totalFat, 'g', Colors.green),
               ],
             ),
           ],
@@ -147,7 +165,7 @@ class HomeView extends StatelessWidget {
     );
   }
 
-  Widget _buildDietTimeline() {
+  Widget _buildDietTimeline(BuildContext context, HomeViewModel viewModel) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -159,15 +177,44 @@ class HomeView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        _buildMealSection('早餐', []),
-        _buildMealSection('午餐', []),
-        _buildMealSection('晚餐', []),
-        _buildMealSection('加餐', []),
+        _buildMealSection(
+          context, 
+          MealType.breakfast, 
+          (viewModel.recordsByMealType[MealType.breakfast] ?? []).map((r) => _buildFoodItemRow(r)).toList(),
+        ),
+        _buildMealSection(
+          context, 
+          MealType.lunch, 
+          (viewModel.recordsByMealType[MealType.lunch] ?? []).map((r) => _buildFoodItemRow(r)).toList(),
+        ),
+        _buildMealSection(
+          context, 
+          MealType.dinner, 
+          (viewModel.recordsByMealType[MealType.dinner] ?? []).map((r) => _buildFoodItemRow(r)).toList(),
+        ),
+        _buildMealSection(
+          context, 
+          MealType.snack, 
+          (viewModel.recordsByMealType[MealType.snack] ?? []).map((r) => _buildFoodItemRow(r)).toList(),
+        ),
       ],
     );
   }
 
-  Widget _buildMealSection(String title, List<Widget> foods) {
+  Widget _buildFoodItemRow(FoodRecord record) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(record.name),
+          Text('${record.calories.toInt()} kcal', style: const TextStyle(color: Colors.grey)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMealSection(BuildContext context, MealType mealType, List<Widget> foods) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -178,16 +225,29 @@ class HomeView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      mealType.label,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
                 ),
                 TextButton(
-                  onPressed: () {},
-                  child: const Text('添加'),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AddRecordView(
+                          initialMealType: mealType,
+                        ),
+                      ),
+                    );
+                  },
+                  child: const Text('添加', style: TextStyle(color: Colors.orange)),
                 ),
               ],
             ),
@@ -209,7 +269,7 @@ class HomeView extends StatelessWidget {
     );
   }
 
-  Widget _buildQuickActions() {
+  Widget _buildQuickActions(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -225,6 +285,7 @@ class HomeView extends StatelessWidget {
           children: [
             Expanded(
               child: _buildActionCard(
+                context,
                 Icons.camera_alt,
                 '拍照识别',
                 Colors.orange,
@@ -233,6 +294,7 @@ class HomeView extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildActionCard(
+                context,
                 Icons.restaurant,
                 '快速添加',
                 Colors.blue,
@@ -241,6 +303,7 @@ class HomeView extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildActionCard(
+                context,
                 Icons.search,
                 '搜索食物',
                 Colors.green,
@@ -252,9 +315,40 @@ class HomeView extends StatelessWidget {
     );
   }
 
-  Widget _buildActionCard(IconData icon, String label, Color color) {
+  Widget _buildActionCard(BuildContext context, IconData icon, String label, Color color) {
     return InkWell(
-      onTap: () {},
+      onTap: () {
+        switch (label) {
+          case '拍照识别':
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const AddRecordView(initialIndex: 0),
+              ),
+            );
+            break;
+          case '快速添加':
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const AddRecordView(initialIndex: 0),
+              ),
+            );
+            break;
+          case '搜索食物':
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => FoodDatabaseSearchView(
+                  onDismiss: () => Navigator.pop(context),
+                  mealType: MealType.fromTime(DateTime.now()),
+                ),
+              ),
+            );
+            break;
+        }
+      },
+      borderRadius: BorderRadius.circular(15),
       child: Card(
         child: Padding(
           padding: const EdgeInsets.all(16),

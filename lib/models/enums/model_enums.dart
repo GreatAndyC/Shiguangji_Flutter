@@ -8,14 +8,15 @@ enum MealType {
   final String label;
   const MealType(this.label);
 
+  String get rawValue => label;
+
   /// 根据时间自动推断餐类型（使用默认时间段）
   static MealType fromTime(DateTime date) {
     final hour = date.hour;
-    if (hour >= 6 && hour < 10) return MealType.breakfast;
+    if (hour >= 5 && hour < 10) return MealType.breakfast;
     if (hour >= 10 && hour < 14) return MealType.lunch;
     if (hour >= 14 && hour < 17) return MealType.snack;
-    if (hour >= 17 && hour < 22) return MealType.dinner;
-    return MealType.snack;
+    return MealType.dinner;
   }
 }
 

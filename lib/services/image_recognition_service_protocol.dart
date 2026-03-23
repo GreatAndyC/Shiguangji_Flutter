@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// Image Recognition Service Protocol
 /// Abstract interface for image-based food recognition
 abstract class ImageRecognitionService {
@@ -17,6 +19,3 @@ class RecognizedDishResult {
     this.description,
   });
 }
-
-// Import for Uint8List
-import 'dart:typed_data';

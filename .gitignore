@@ -19,3 +19,5 @@ Thumbs.db
 # Local config
 *.local
 .env
+*.log
+.flutter_01.log
