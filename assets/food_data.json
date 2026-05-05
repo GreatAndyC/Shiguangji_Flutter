@@ -1,0 +1,34 @@
+[
+  {
+    "name": "apple",
+    "nameZh": "苹果",
+    "calories": 52,
+    "protein": 0.3,
+    "fat": 0.2,
+    "carbs": 14
+  },
+  {
+    "name": "banana",
+    "nameZh": "香蕉",
+    "calories": 89,
+    "protein": 1.1,
+    "fat": 0.3,
+    "carbs": 23
+  },
+  {
+    "name": "rice",
+    "nameZh": "米饭",
+    "calories": 116,
+    "protein": 2.6,
+    "fat": 0.3,
+    "carbs": 25.6
+  },
+  {
+    "name": "chicken_breast",
+    "nameZh": "鸡胸肉",
+    "calories": 133,
+    "protein": 31,
+    "fat": 2.6,
+    "carbs": 0
+  }
+]

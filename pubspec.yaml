@@ -1,0 +1,52 @@
+name: shiguangji_flutter
+description: 食光机 - AI 饮食记录 Flutter 版
+
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # 状态管理
+  flutter_riverpod: ^2.6.1
+
+  # 导航
+  go_router: ^14.8.1
+
+  # 本地数据库
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+
+  # 网络请求
+  dio: ^5.7.0
+
+  # 图片
+  image_picker: ^1.1.2
+
+  # Supabase
+  supabase_flutter: ^2.8.0
+
+  # 内购
+  in_app_purchase: ^3.2.0
+
+  # 工具
+  path_provider: ^2.1.5
+  intl: ^0.19.0
+  shared_preferences: ^2.3.5
+  uuid: ^4.5.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/food_data.json
+    - assets/images/
