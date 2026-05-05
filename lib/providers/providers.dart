@@ -32,7 +32,7 @@ final dailyCaloriesProvider =
   return records.fold<double>(0, (sum, r) => sum + r.calories);
 });
 
-/// 是否已初始化（完成 Onboarding）
+/// 是否已完成 Onboarding
 final isOnboardingCompleteProvider = Provider<bool>((ref) {
   final profile = LocalDbService.getUserProfile();
   return profile?.hasCompletedOnboarding ?? false;
