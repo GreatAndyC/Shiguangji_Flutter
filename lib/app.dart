@@ -19,6 +19,26 @@ class ShiguangJiApp extends ConsumerWidget {
       darkTheme: AppTheme.darkTheme,
       themeMode: ThemeMode.system,
       home: isComplete ? const MainShell() : const OnboardingFlow(),
+      builder: (context, child) {
+        // 错误边界
+        ErrorWidget.builder = (details) {
+          return Material(
+            child: Container(
+              color: Colors.white,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Text(
+                    '启动错误:\n${details.exception}',
+                    style: const TextStyle(color: Colors.red, fontSize: 14),
+                  ),
+                ),
+              ),
+            ),
+          );
+        };
+        return child ?? const SizedBox();
+      },
     );
   }
 }
