@@ -5,20 +5,21 @@ import '../models/user/user_profile.dart';
 import '../providers/refresh_providers.dart';
 import '../services/local_db.dart';
 
-enum SettingsPageStatus { idle, loading, success, error, empty }
+enum SettingsPageStatus { idle, loading, success, error }
 
 class SettingsViewState {
   final SettingsPageStatus status;
-  final AppSettings? settings;
-  final UserProfile? profile;
+  final AppSettings settings;
+  final UserProfile profile;
   final String? errorMessage;
 
-  const SettingsViewState({
+  SettingsViewState({
     this.status = SettingsPageStatus.idle,
-    this.settings,
-    this.profile,
+    AppSettings? settings,
+    UserProfile? profile,
     this.errorMessage,
-  });
+  })  : settings = settings ?? AppSettings(),
+        profile = profile ?? UserProfile();
 
   SettingsViewState copyWith({
     SettingsPageStatus? status,
@@ -36,7 +37,7 @@ class SettingsViewState {
 }
 
 class SettingsViewModel extends StateNotifier<SettingsViewState> {
-  SettingsViewModel(this.ref) : super(const SettingsViewState()) {
+  SettingsViewModel(this.ref) : super(SettingsViewState()) {
     load();
   }
 
@@ -50,7 +51,7 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
 
     try {
       final settings = LocalDbService.getAppSettings() ?? AppSettings();
-      final profile = LocalDbService.getUserProfile();
+      final profile = LocalDbService.getUserProfile() ?? UserProfile();
 
       state = SettingsViewState(
         status: SettingsPageStatus.success,
@@ -58,7 +59,7 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
         profile: profile,
       );
     } catch (error) {
-      state = SettingsViewState(
+      state = state.copyWith(
         status: SettingsPageStatus.error,
         errorMessage: '设置加载失败，请稍后重试',
       );
@@ -66,79 +67,67 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
   }
 
   Future<void> updateNotificationsEnabled(bool enabled) async {
-    final currentSettings = state.settings;
-    if (currentSettings == null) return;
+    final updatedSettings = state.settings.copyWith(
+      notificationsEnabled: enabled,
+    );
+    await _saveSettings(
+      updatedSettings,
+      errorMessage: '通知设置保存失败，请稍后重试',
+    );
+  }
 
-    state = state.copyWith(status: SettingsPageStatus.loading);
+  Future<void> updateAppearance({
+    String? language,
+    bool? isDarkMode,
+  }) async {
+    final updatedSettings = state.settings.copyWith(
+      language: language,
+      isDarkMode: isDarkMode,
+    );
+    await _saveSettings(
+      updatedSettings,
+      errorMessage: '外观设置保存失败，请稍后重试',
+    );
+  }
 
-    try {
-      final updatedSettings = AppSettings(
-        isDarkMode: currentSettings.isDarkMode,
-        language: currentSettings.language,
-        notificationsEnabled: enabled,
-        breakfastStartHour: currentSettings.breakfastStartHour,
-        lunchStartHour: currentSettings.lunchStartHour,
-        dinnerStartHour: currentSettings.dinnerStartHour,
-        isPro: currentSettings.isPro,
-        proExpiryDate: currentSettings.proExpiryDate,
-      );
-
-      await LocalDbService.saveAppSettings(updatedSettings);
-
-      state = state.copyWith(
-        status: SettingsPageStatus.success,
-        settings: updatedSettings,
-        errorMessage: null,
-      );
-    } catch (error) {
-      state = state.copyWith(
-        status: SettingsPageStatus.error,
-        errorMessage: '通知设置保存失败，请稍后重试',
-      );
-    }
+  Future<void> updateMembership({
+    bool? isPro,
+    DateTime? expiryDate,
+  }) async {
+    final updatedSettings = state.settings.copyWith(
+      isPro: isPro,
+      proExpiryDate: expiryDate,
+    );
+    await _saveSettings(
+      updatedSettings,
+      errorMessage: '会员设置保存失败，请稍后重试',
+    );
   }
 
   Future<void> updateProfile({
     String? nickname,
+    double? heightCm,
+    double? weightKg,
+    double? targetWeightKg,
+    UserGoal? goal,
     int? dailyCalorieTarget,
     int? dailyWaterTarget,
+    int? activityLevel,
   }) async {
-    final currentProfile = state.profile ?? UserProfile();
-
-    state = state.copyWith(
-      status: SettingsPageStatus.loading,
-      errorMessage: null,
+    final updatedProfile = state.profile.copyWith(
+      nickname: nickname,
+      heightCm: heightCm,
+      weightKg: weightKg,
+      targetWeightKg: targetWeightKg,
+      goal: goal,
+      dailyCalorieTarget: dailyCalorieTarget,
+      dailyWaterTarget: dailyWaterTarget,
+      activityLevel: activityLevel,
     );
-
-    try {
-      final updatedProfile = UserProfile(
-        nickname: nickname ?? currentProfile.nickname,
-        gender: currentProfile.gender,
-        heightCm: currentProfile.heightCm,
-        weightKg: currentProfile.weightKg,
-        targetWeightKg: currentProfile.targetWeightKg,
-        birthday: currentProfile.birthday,
-        goal: currentProfile.goal,
-        dailyCalorieTarget:
-            dailyCalorieTarget ?? currentProfile.dailyCalorieTarget,
-        dailyWaterTarget: dailyWaterTarget ?? currentProfile.dailyWaterTarget,
-        activityLevel: currentProfile.activityLevel,
-        supabaseUserId: currentProfile.supabaseUserId,
-        hasCompletedOnboarding: currentProfile.hasCompletedOnboarding,
-      );
-
-      await LocalDbService.saveUserProfile(updatedProfile);
-      ref.read(recordsVersionProvider.notifier).state++;
-      state = state.copyWith(
-        status: SettingsPageStatus.success,
-        profile: updatedProfile,
-      );
-    } catch (error) {
-      state = state.copyWith(
-        status: SettingsPageStatus.error,
-        errorMessage: '个人资料保存失败，请稍后重试',
-      );
-    }
+    await _saveProfile(
+      updatedProfile,
+      errorMessage: '个人资料保存失败，请稍后重试',
+    );
   }
 
   Future<void> updateMealHours({
@@ -146,34 +135,63 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
     int? lunchHour,
     int? dinnerHour,
   }) async {
-    final currentSettings = state.settings ?? AppSettings();
+    final updatedSettings = state.settings.copyWith(
+      breakfastStartHour: breakfastHour,
+      lunchStartHour: lunchHour,
+      dinnerStartHour: dinnerHour,
+    );
+    await _saveSettings(
+      updatedSettings,
+      errorMessage: '用餐时间保存失败，请稍后重试',
+    );
+  }
 
+  Future<void> _saveSettings(
+    AppSettings settings, {
+    required String errorMessage,
+  }) async {
     state = state.copyWith(
       status: SettingsPageStatus.loading,
       errorMessage: null,
     );
 
     try {
-      final updatedSettings = AppSettings(
-        isDarkMode: currentSettings.isDarkMode,
-        language: currentSettings.language,
-        notificationsEnabled: currentSettings.notificationsEnabled,
-        breakfastStartHour: breakfastHour ?? currentSettings.breakfastStartHour,
-        lunchStartHour: lunchHour ?? currentSettings.lunchStartHour,
-        dinnerStartHour: dinnerHour ?? currentSettings.dinnerStartHour,
-        isPro: currentSettings.isPro,
-        proExpiryDate: currentSettings.proExpiryDate,
-      );
-
-      await LocalDbService.saveAppSettings(updatedSettings);
+      await LocalDbService.saveAppSettings(settings);
+      ref.read(recordsVersionProvider.notifier).state++;
       state = state.copyWith(
         status: SettingsPageStatus.success,
-        settings: updatedSettings,
+        settings: settings,
+        errorMessage: null,
       );
     } catch (error) {
       state = state.copyWith(
         status: SettingsPageStatus.error,
-        errorMessage: '用餐时间保存失败，请稍后重试',
+        errorMessage: errorMessage,
+      );
+    }
+  }
+
+  Future<void> _saveProfile(
+    UserProfile profile, {
+    required String errorMessage,
+  }) async {
+    state = state.copyWith(
+      status: SettingsPageStatus.loading,
+      errorMessage: null,
+    );
+
+    try {
+      await LocalDbService.saveUserProfile(profile);
+      ref.read(recordsVersionProvider.notifier).state++;
+      state = state.copyWith(
+        status: SettingsPageStatus.success,
+        profile: profile,
+        errorMessage: null,
+      );
+    } catch (error) {
+      state = state.copyWith(
+        status: SettingsPageStatus.error,
+        errorMessage: errorMessage,
       );
     }
   }

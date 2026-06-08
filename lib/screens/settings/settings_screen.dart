@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/design_system.dart';
@@ -6,6 +7,10 @@ import '../../models/user/user_profile.dart';
 import '../../providers/providers.dart';
 import '../../viewmodels/settings_viewmodel.dart';
 import '../../widgets/page_state_views.dart';
+import 'settings_about_screen.dart';
+import 'settings_ai_service_screen.dart';
+import 'settings_general_screen.dart';
+import 'settings_health_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -21,11 +26,37 @@ class SettingsScreen extends ConsumerWidget {
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         title: const Text('设置'),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: AppSpacing.base),
+            child: PopupMenuButton<String>(
+              tooltip: '快捷语言切换',
+              icon: const Icon(Icons.language_outlined),
+              onSelected: (value) =>
+                  viewModel.updateAppearance(language: value),
+              itemBuilder: (context) => [
+                const PopupMenuItem<String>(
+                  value: 'zh',
+                  child: Text('简体中文'),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'en',
+                  child: Text('English'),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
       body: switch (state.status) {
-        SettingsPageStatus.loading when state.settings == null =>
+        SettingsPageStatus.loading
+            when state.profile.nickname.isEmpty &&
+                state.profile.hasCompletedOnboarding == false =>
           const AppLoadingView(),
-        SettingsPageStatus.error when state.settings == null => AppErrorView(
+        SettingsPageStatus.error
+            when state.profile.nickname.isEmpty &&
+                state.profile.hasCompletedOnboarding == false =>
+          AppErrorView(
             message: state.errorMessage ?? '设置加载失败',
             onRetry: viewModel.load,
           ),
@@ -40,122 +71,149 @@ class SettingsScreen extends ConsumerWidget {
                 AppSpacing.huge,
               ),
               children: [
-                _ProfileCard(
+                _UserProfileCard(
                   profile: state.profile,
                   onEditNickname: () => _showTextEditDialog(
                     context,
                     title: '昵称',
-                    initialValue: state.profile?.nickname ?? '',
+                    initialValue: state.profile.nickname,
                     onConfirm: (value) => viewModel.updateProfile(
                       nickname: value,
                     ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.sectionSpacing),
-                _SettingsSection(
-                  title: '偏好设置',
-                  children: [
-                    _SettingsSwitchTile(
-                      icon: Icons.notifications_outlined,
-                      iconColor: AppColors.info,
-                      title: '提醒通知',
-                      subtitle: state.settings?.notificationsEnabled == true
-                          ? '已开启每日记录提醒'
-                          : '已关闭提醒通知',
-                      value: state.settings?.notificationsEnabled ?? false,
-                      onChanged: viewModel.updateNotificationsEnabled,
-                    ),
-                    _SettingsInfoTile(
-                      icon: Icons.language_outlined,
-                      iconColor: AppColors.success,
-                      title: '语言',
-                      value: _languageLabel(state.settings?.language),
-                    ),
-                    _SettingsInfoTile(
-                      icon: Icons.palette_outlined,
-                      iconColor: AppColors.primary,
-                      title: '主题',
-                      value:
-                          state.settings?.isDarkMode == true ? '深色模式' : '浅色模式',
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sectionSpacing),
-                _SettingsSection(
-                  title: '饮食计划',
-                  children: [
-                    _SettingsInfoTile(
-                      icon: Icons.wb_sunny_outlined,
-                      iconColor: AppColors.warning,
-                      title: '早餐时间',
-                      value:
-                          _formatHour(state.settings?.breakfastStartHour ?? 7),
-                      onTap: () => _pickHour(
-                        context,
-                        initialHour: state.settings?.breakfastStartHour ?? 7,
-                        onSelected: (value) =>
-                            viewModel.updateMealHours(breakfastHour: value),
-                      ),
-                    ),
-                    _SettingsInfoTile(
-                      icon: Icons.lunch_dining_outlined,
-                      iconColor: AppColors.primaryDark,
-                      title: '午餐时间',
-                      value: _formatHour(state.settings?.lunchStartHour ?? 12),
-                      onTap: () => _pickHour(
-                        context,
-                        initialHour: state.settings?.lunchStartHour ?? 12,
-                        onSelected: (value) =>
-                            viewModel.updateMealHours(lunchHour: value),
-                      ),
-                    ),
-                    _SettingsInfoTile(
-                      icon: Icons.nightlight_round,
-                      iconColor: AppColors.darkBrown3,
-                      title: '晚餐时间',
-                      value: _formatHour(state.settings?.dinnerStartHour ?? 18),
-                      onTap: () => _pickHour(
-                        context,
-                        initialHour: state.settings?.dinnerStartHour ?? 18,
-                        onSelected: (value) =>
-                            viewModel.updateMealHours(dinnerHour: value),
-                      ),
-                    ),
-                    _SettingsInfoTile(
-                      icon: Icons.local_fire_department_outlined,
-                      iconColor: AppColors.danger,
-                      title: '每日热量目标',
-                      value:
-                          '${state.profile?.dailyCalorieTarget ?? 2000} kcal',
-                      onTap: () => _showIntEditDialog(
-                        context,
-                        title: '每日热量目标',
-                        initialValue: state.profile?.dailyCalorieTarget ?? 2000,
-                        suffix: 'kcal',
-                        onConfirm: (value) =>
-                            viewModel.updateProfile(dailyCalorieTarget: value),
-                      ),
-                    ),
-                    _SettingsInfoTile(
-                      icon: Icons.water_drop_outlined,
-                      iconColor: AppColors.water,
-                      title: '每日饮水目标',
-                      value: '${state.profile?.dailyWaterTarget ?? 2000} ml',
-                      onTap: () => _showIntEditDialog(
-                        context,
-                        title: '每日饮水目标',
-                        initialValue: state.profile?.dailyWaterTarget ?? 2000,
-                        suffix: 'ml',
-                        onConfirm: (value) =>
-                            viewModel.updateProfile(dailyWaterTarget: value),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.sectionSpacing),
                 _MembershipCard(
-                  isPro: state.settings?.isPro ?? false,
-                  expiryDate: state.settings?.proExpiryDate,
+                  isPro: state.settings.isPro,
+                  expiryDate: state.settings.proExpiryDate,
+                  onManageTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SettingsAiServiceScreen(
+                        state: state,
+                        viewModel: viewModel,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sectionSpacing),
+                _SectionTitle(title: '账号管理'),
+                _SettingsPanel(
+                  children: [
+                    _PanelRow(
+                      icon: Icons.shield_outlined,
+                      color: AppColors.info,
+                      title: '账户状态',
+                      subtitle: state.profile.supabaseUserId?.isNotEmpty == true
+                          ? '已连接远端账户'
+                          : '本地模式',
+                      value: state.profile.supabaseUserId?.isNotEmpty == true
+                          ? '已同步'
+                          : '仅本机',
+                    ),
+                    _PanelRow(
+                      icon: Icons.storage_outlined,
+                      color: AppColors.primaryDark,
+                      title: '数据存储',
+                      subtitle: '当前聊天记录、首页记录和设置都会保存在本机',
+                      value: 'Hive',
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sectionSpacing),
+                _SectionTitle(title: '健康信息'),
+                _SettingsPanel(
+                  children: [
+                    _PanelRow(
+                      icon: Icons.favorite_outline,
+                      color: AppColors.danger,
+                      title: '身体资料与目标',
+                      subtitle:
+                          '${state.profile.heightCm.toStringAsFixed(0)} cm · ${state.profile.weightKg.toStringAsFixed(1)} kg · ${_goalLabel(state.profile.goal)}',
+                      value: '查看',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => SettingsHealthScreen(
+                            state: state,
+                            viewModel: viewModel,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sectionSpacing),
+                _SectionTitle(title: '应用设置'),
+                _SettingsPanel(
+                  children: [
+                    _PanelRow(
+                      icon: Icons.auto_awesome,
+                      color: AppColors.primary,
+                      title: 'AI 服务',
+                      subtitle: state.settings.isPro
+                          ? '管理顾问能力和会员状态'
+                          : '查看本地顾问模式与会员入口',
+                      value: '进入',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => SettingsAiServiceScreen(
+                            state: state,
+                            viewModel: viewModel,
+                          ),
+                        ),
+                      ),
+                    ),
+                    _PanelRow(
+                      icon: Icons.settings_outlined,
+                      color: AppColors.textSecondary,
+                      title: '通用设置',
+                      subtitle:
+                          '${_languageLabel(state.settings.language)} · ${state.settings.isDarkMode ? '深色模式' : '浅色模式'}',
+                      value: '进入',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => SettingsGeneralScreen(
+                            state: state,
+                            viewModel: viewModel,
+                          ),
+                        ),
+                      ),
+                    ),
+                    _PanelRow(
+                      icon: Icons.info_outline,
+                      color: AppColors.success,
+                      title: '关于食光机',
+                      subtitle: '版本信息、当前能力和联系方式',
+                      value: '查看',
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const SettingsAboutScreen(),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sectionSpacing),
+                _SectionTitle(title: '联系我们'),
+                _SettingsPanel(
+                  children: [
+                    _PanelRow(
+                      icon: Icons.forum_outlined,
+                      color: AppColors.primary,
+                      title: '小红书',
+                      subtitle: '点击复制账号 5kkn1c1xoRs',
+                      value: '复制',
+                      onTap: () async {
+                        await Clipboard.setData(
+                          const ClipboardData(text: '5kkn1c1xoRs'),
+                        );
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('已复制小红书账号')),
+                          );
+                        }
+                      },
+                    ),
+                  ],
                 ),
                 if (state.errorMessage != null &&
                     state.status == SettingsPageStatus.error) ...[
@@ -170,25 +228,98 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-class _ProfileCard extends StatelessWidget {
-  final UserProfile? profile;
+class _UserProfileCard extends StatelessWidget {
+  final UserProfile profile;
   final VoidCallback onEditNickname;
 
-  const _ProfileCard({
+  const _UserProfileCard({
     required this.profile,
     required this.onEditNickname,
   });
 
   @override
   Widget build(BuildContext context) {
-    final currentProfile = profile;
-
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.xxl),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.xxl,
+      ),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, AppColors.primaryLight],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              shape: BoxShape.circle,
+              boxShadow: AppShadows.card,
+            ),
+            child: const Icon(
+              Icons.person,
+              color: AppColors.cardBg,
+              size: 40,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.base),
+          Text(
+            profile.nickname.trim().isNotEmpty ? profile.nickname : '还没有昵称',
+            style: AppTextStyles.title3.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.stackXs),
+          Text(
+            profile.hasCompletedOnboarding
+                ? '已完成引导 · ${_goalLabel(profile.goal)}'
+                : '尚未完成完整引导',
+            style: AppTextStyles.subheadline.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.base),
+          TextButton(
+            onPressed: onEditNickname,
+            child: const Text('编辑昵称'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MembershipCard extends StatelessWidget {
+  final bool isPro;
+  final DateTime? expiryDate;
+  final VoidCallback onManageTap;
+
+  const _MembershipCard({
+    required this.isPro,
+    required this.expiryDate,
+    required this.onManageTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xxl),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.darkBrown2, AppColors.darkBrown1],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -197,28 +328,32 @@ class _ProfileCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  currentProfile?.nickname.isNotEmpty == true
-                      ? currentProfile!.nickname
-                      : '还没有昵称',
+                  isPro ? '食光机 Pro' : '免费版本',
                   style: AppTextStyles.title3.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
+                    color: AppColors.cardBg,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
               TextButton(
-                onPressed: onEditNickname,
-                child: const Text('编辑'),
+                onPressed: onManageTap,
+                child: Text(
+                  isPro ? '管理' : '开通',
+                  style: AppTextStyles.subheadline.copyWith(
+                    color: AppColors.primaryLight,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.stackSm),
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            currentProfile == null
-                ? '完成引导后，这里会展示你的身体数据与目标'
-                : '${_goalLabel(currentProfile.goal)} · ${currentProfile.heightCm.toStringAsFixed(0)} cm · ${currentProfile.weightKg.toStringAsFixed(1)} kg',
+            isPro
+                ? '到期时间：${_formatDate(expiryDate)}'
+                : '当前可使用基础记录、历史浏览、本地顾问和个性化设置功能。',
             style: AppTextStyles.subheadline.copyWith(
-              color: AppColors.textSecondary,
+              color: AppColors.cardBg.withValues(alpha: 0.82),
             ),
           ),
         ],
@@ -227,114 +362,64 @@ class _ProfileCard extends StatelessWidget {
   }
 }
 
-class _SettingsSection extends StatelessWidget {
+class _SectionTitle extends StatelessWidget {
   final String title;
-  final List<Widget> children;
 
-  const _SettingsSection({
+  const _SectionTitle({
     required this.title,
-    required this.children,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: AppSpacing.base),
-          child: Text(
-            title,
-            style: AppTextStyles.footnote.copyWith(
-              color: AppColors.textSecondary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            boxShadow: AppShadows.card,
-          ),
-          child: Column(children: children),
-        ),
-      ],
-    );
-  }
-}
-
-class _SettingsSwitchTile extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final String title;
-  final String subtitle;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  const _SettingsSwitchTile({
-    required this.icon,
-    required this.iconColor,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xl,
-        vertical: AppSpacing.base,
-      ),
-      child: Row(
-        children: [
-          _TileIcon(icon: icon, color: iconColor),
-          const SizedBox(width: AppSpacing.base),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.stackXs),
-                Text(
-                  subtitle,
-                  style: AppTextStyles.caption1.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Switch(
-            value: value,
-            activeThumbColor: AppColors.primary,
-            onChanged: onChanged,
-          ),
-        ],
+      padding: const EdgeInsets.only(left: AppSpacing.base),
+      child: Text(
+        title,
+        style: AppTextStyles.footnote.copyWith(
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }
 }
 
-class _SettingsInfoTile extends StatelessWidget {
+class _SettingsPanel extends StatelessWidget {
+  final List<Widget> children;
+
+  const _SettingsPanel({
+    required this.children,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.cardBg,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          boxShadow: AppShadows.card,
+        ),
+        child: Column(children: children),
+      ),
+    );
+  }
+}
+
+class _PanelRow extends StatelessWidget {
   final IconData icon;
-  final Color iconColor;
+  final Color color;
   final String title;
+  final String subtitle;
   final String value;
   final VoidCallback? onTap;
 
-  const _SettingsInfoTile({
+  const _PanelRow({
     required this.icon,
-    required this.iconColor,
+    required this.color,
     required this.title,
+    required this.subtitle,
     required this.value,
     this.onTap,
   });
@@ -343,26 +428,41 @@ class _SettingsInfoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      child: Container(
+      child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
           vertical: AppSpacing.lg,
         ),
-        decoration: const BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: AppColors.fill),
-          ),
-        ),
         child: Row(
           children: [
-            _TileIcon(icon: icon, color: iconColor),
+            Container(
+              width: AppSpacing.xxxl,
+              height: AppSpacing.xxxl,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+              child: Icon(icon, size: AppSpacing.xl, color: color),
+            ),
             const SizedBox(width: AppSpacing.base),
             Expanded(
-              child: Text(
-                title,
-                style: AppTextStyles.body.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTextStyles.body.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.stackXs),
+                  Text(
+                    subtitle,
+                    style: AppTextStyles.caption1.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: AppSpacing.base),
@@ -380,102 +480,6 @@ class _SettingsInfoTile extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _MembershipCard extends StatelessWidget {
-  final bool isPro;
-  final DateTime? expiryDate;
-
-  const _MembershipCard({
-    required this.isPro,
-    required this.expiryDate,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.xxl),
-      decoration: BoxDecoration(
-        color: AppColors.darkBrown2,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            isPro ? '食光机 Pro' : '免费版本',
-            style: AppTextStyles.title3.copyWith(
-              color: AppColors.cardBg,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.stackSm),
-          Text(
-            isPro
-                ? '到期时间：${_formatDate(expiryDate)}'
-                : '当前未开通高级会员，可先使用基础记录和计划能力',
-            style: AppTextStyles.subheadline.copyWith(
-              color: AppColors.cardBg.withValues(alpha: 0.8),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TileIcon extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-
-  const _TileIcon({
-    required this.icon,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: AppSpacing.xxxl,
-      height: AppSpacing.xxxl,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-      ),
-      child: Icon(icon, color: color, size: AppSpacing.xl),
-    );
-  }
-}
-
-String _languageLabel(String? languageCode) {
-  switch (languageCode) {
-    case 'en':
-      return 'English';
-    case 'zh':
-    default:
-      return '简体中文';
-  }
-}
-
-String _formatHour(int hour) {
-  final normalizedHour = hour.clamp(0, 23);
-  return '${normalizedHour.toString().padLeft(2, '0')}:00';
-}
-
-String _formatDate(DateTime? date) {
-  if (date == null) return '未设置';
-  return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-}
-
-String _goalLabel(UserGoal goal) {
-  switch (goal) {
-    case UserGoal.loseWeight:
-      return '减脂目标';
-    case UserGoal.maintain:
-      return '保持状态';
-    case UserGoal.gainWeight:
-      return '增肌增重';
   }
 }
 
@@ -513,64 +517,35 @@ Future<void> _showTextEditDialog(
     },
   );
 
-  if (value != null) {
+  if (value != null && value.isNotEmpty) {
     await onConfirm(value);
   }
 }
 
-Future<void> _showIntEditDialog(
-  BuildContext context, {
-  required String title,
-  required int initialValue,
-  required String suffix,
-  required Future<void> Function(int value) onConfirm,
-}) async {
-  final controller = TextEditingController(text: initialValue.toString());
-  final value = await showDialog<int>(
-    context: context,
-    builder: (context) {
-      return AlertDialog(
-        title: Text(title),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            suffixText: suffix,
-            border: const OutlineInputBorder(),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(
-              context,
-            ).pop(int.tryParse(controller.text.trim())),
-            child: const Text('保存'),
-          ),
-        ],
-      );
-    },
-  );
-
-  if (value != null && value > 0) {
-    await onConfirm(value);
+String _goalLabel(UserGoal goal) {
+  switch (goal) {
+    case UserGoal.loseWeight:
+      return '减脂目标';
+    case UserGoal.maintain:
+      return '保持状态';
+    case UserGoal.gainWeight:
+      return '增肌增重';
   }
 }
 
-Future<void> _pickHour(
-  BuildContext context, {
-  required int initialHour,
-  required Future<void> Function(int value) onSelected,
-}) async {
-  final picked = await showTimePicker(
-    context: context,
-    initialTime: TimeOfDay(hour: initialHour, minute: 0),
-  );
-  if (picked != null) {
-    await onSelected(picked.hour);
+String _formatDate(DateTime? date) {
+  if (date == null) {
+    return '未设置';
+  }
+  return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+}
+
+String _languageLabel(String languageCode) {
+  switch (languageCode) {
+    case 'en':
+      return 'English';
+    case 'zh':
+    default:
+      return '简体中文';
   }
 }

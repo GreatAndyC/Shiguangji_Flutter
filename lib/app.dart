@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'config/theme.dart';
 import 'providers/providers.dart';
@@ -11,13 +12,33 @@ class ShiguangJiApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isComplete = ref.watch(isOnboardingCompleteProvider);
+    final appSettings = ref.watch(runtimeAppSettingsProvider);
+    final locale = switch (appSettings?.language) {
+      'en' => const Locale('en'),
+      _ => const Locale('zh'),
+    };
+    final themeMode = switch (appSettings?.isDarkMode) {
+      true => ThemeMode.dark,
+      false => ThemeMode.light,
+      null => ThemeMode.system,
+    };
 
     return MaterialApp(
       title: '食光机',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
+      locale: locale,
+      supportedLocales: const [
+        Locale('zh'),
+        Locale('en'),
+      ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       home: isComplete ? const MainShell() : const OnboardingFlow(),
       builder: (context, child) {
         // 错误边界

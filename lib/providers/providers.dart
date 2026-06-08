@@ -24,6 +24,12 @@ final appSettingsProvider = Provider<AppSettings?>((ref) {
   return LocalDbService.getAppSettings();
 });
 
+/// 响应式应用设置 Provider
+final runtimeAppSettingsProvider = Provider<AppSettings?>((ref) {
+  ref.watch(recordsVersionProvider);
+  return LocalDbService.getAppSettings();
+});
+
 /// 当前日期 Provider
 final selectedDateProvider = StateProvider<DateTime>((ref) {
   return DateTime.now();
