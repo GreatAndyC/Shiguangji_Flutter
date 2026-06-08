@@ -78,7 +78,7 @@ class _Step07TargetWeightState extends State<Step07TargetWeight> {
             data: SliderThemeData(
               activeTrackColor: AppColors.primary,
               thumbColor: AppColors.primary,
-              overlayColor: AppColors.primary.withOpacity(0.2),
+              overlayColor: AppColors.primary.withValues(alpha: 0.2),
             ),
             child: Slider(
               value: _targetWeight,

@@ -67,8 +67,8 @@ class _Step06GoalState extends State<Step06Goal> {
                   boxShadow: [
                     BoxShadow(
                       color: isSelected
-                          ? AppColors.primary.withOpacity(0.4)
-                          : Colors.black.withOpacity(0.05),
+                          ? AppColors.primary.withValues(alpha: 0.4)
+                          : Colors.black.withValues(alpha: 0.05),
                       blurRadius: isSelected ? 8 : 3,
                       offset: Offset(0, isSelected ? 4 : 2),
                     ),

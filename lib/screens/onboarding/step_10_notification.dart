@@ -32,7 +32,7 @@ class Step10Notification extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: Colors.black.withValues(alpha: 0.08),
                   blurRadius: 10,
                   offset: const Offset(0, 6),
                 ),
@@ -47,7 +47,8 @@ class Step10Notification extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   '通知提醒可能包括锁屏通知、声音、振动和桌面角标等形式。\n您可在"设置"中随时修改。',
-                  style: AppTextStyles.subheadline.copyWith(color: AppColors.textSecondary),
+                  style: AppTextStyles.subheadline
+                      .copyWith(color: AppColors.textSecondary),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
@@ -58,7 +59,8 @@ class Step10Notification extends StatelessWidget {
                         onPressed: onNext,
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
                         ),
                         child: const Text('不允许'),
                       ),
@@ -67,15 +69,20 @@ class Step10Notification extends StatelessWidget {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () {
-                          // TODO: 请求通知权限
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('通知权限接入会在后续版本开放，当前先完成计划设置。'),
+                            ),
+                          );
                           onNext();
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                          shadowColor: AppColors.primary.withOpacity(0.4),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8)),
+                          shadowColor: AppColors.primary.withValues(alpha: 0.4),
                           elevation: 4,
                         ),
                         child: const Text('允许'),

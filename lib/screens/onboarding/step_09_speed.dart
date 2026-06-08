@@ -74,7 +74,7 @@ class _Step09SpeedState extends State<Step09Speed> {
             data: SliderThemeData(
               activeTrackColor: _tipColor,
               thumbColor: _tipColor,
-              overlayColor: _tipColor.withOpacity(0.2),
+              overlayColor: _tipColor.withValues(alpha: 0.2),
             ),
             child: Slider(
               value: _speed,

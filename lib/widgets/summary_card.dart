@@ -37,7 +37,7 @@ class SummaryCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         decoration: BoxDecoration(
-          color: AppColors.fill.withOpacity(0.4),
+          color: AppColors.fill.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         ),
         child: Column(
@@ -134,7 +134,8 @@ class SummaryCard extends StatelessWidget {
             ),
 
             const SizedBox(height: AppSpacing.xxl),
-            Divider(color: AppColors.separator.withOpacity(0.3), height: 1),
+            Divider(
+                color: AppColors.separator.withValues(alpha: 0.3), height: 1),
             const SizedBox(height: AppSpacing.xxl),
 
             // 三大营养素
@@ -242,7 +243,7 @@ class _RingPainter extends CustomPainter {
 
     // 背景环
     final bgPaint = Paint()
-      ..color = AppColors.textSecondary.withOpacity(0.1)
+      ..color = AppColors.textSecondary.withValues(alpha: 0.1)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10;
     canvas.drawCircle(center, radius, bgPaint);
@@ -253,7 +254,7 @@ class _RingPainter extends CustomPainter {
         startAngle: -pi / 2,
         endAngle: 3 * pi / 2,
         colors: isOverflow
-            ? [AppColors.danger, AppColors.danger.withOpacity(0.7)]
+            ? [AppColors.danger, AppColors.danger.withValues(alpha: 0.7)]
             : [AppColors.primary, const Color(0xFFFFCC00)],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
@@ -300,7 +301,7 @@ class _MacroNutrientBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withValues(alpha: 0.03),
             blurRadius: 2,
             offset: const Offset(0, 1),
           ),
@@ -337,7 +338,7 @@ class _MacroNutrientBar extends StatelessWidget {
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
-              backgroundColor: color.withOpacity(0.15),
+              backgroundColor: color.withValues(alpha: 0.15),
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
           ),

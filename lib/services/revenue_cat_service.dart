@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 
 /// 内购服务
@@ -12,7 +13,7 @@ class InAppPurchaseService {
   static Future<void> init() async {
     _isAvailable = await _iap.isAvailable();
     if (!_isAvailable) {
-      print('⚠️ 内购不可用');
+      debugPrint('⚠️ 内购不可用');
       return;
     }
     // TODO: 监听购买流
@@ -23,7 +24,8 @@ class InAppPurchaseService {
   static bool get isAvailable => _isAvailable;
 
   /// 查询产品
-  static Future<List<ProductDetails>> getProducts(Set<String> productIds) async {
+  static Future<List<ProductDetails>> getProducts(
+      Set<String> productIds) async {
     final response = await _iap.queryProductDetails(productIds);
     return response.productDetails;
   }

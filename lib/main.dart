@@ -10,7 +10,7 @@ void main() async {
     // 初始化本地数据库
     await LocalDbService.init();
   } catch (e) {
-    print('数据库初始化失败: $e');
+    debugPrint('数据库初始化失败: $e');
   }
 
   // TODO: 初始化 Supabase

@@ -3,7 +3,18 @@ import '../config/design_system.dart';
 
 /// 每日活动轮播 — 饮水 + 运动卡片
 class ActivityCarousel extends StatefulWidget {
-  const ActivityCarousel({super.key});
+  final int currentWaterMl;
+  final int waterTargetMl;
+  final double exerciseCalories;
+  final int exerciseMinutes;
+
+  const ActivityCarousel({
+    super.key,
+    this.currentWaterMl = 0,
+    this.waterTargetMl = 2000,
+    this.exerciseCalories = 0,
+    this.exerciseMinutes = 0,
+  });
 
   @override
   State<ActivityCarousel> createState() => _ActivityCarouselState();
@@ -28,9 +39,15 @@ class _ActivityCarouselState extends State<ActivityCarousel> {
           child: PageView(
             controller: _pageController,
             onPageChanged: (i) => setState(() => _currentPage = i),
-            children: const [
-              _WaterCard(),
-              _ExerciseCard(),
+            children: [
+              _WaterCard(
+                currentWaterMl: widget.currentWaterMl,
+                waterTargetMl: widget.waterTargetMl,
+              ),
+              _ExerciseCard(
+                exerciseCalories: widget.exerciseCalories,
+                exerciseMinutes: widget.exerciseMinutes,
+              ),
             ],
           ),
         ),
@@ -49,7 +66,7 @@ class _ActivityCarouselState extends State<ActivityCarousel> {
                 shape: BoxShape.circle,
                 color: active
                     ? AppColors.textPrimary
-                    : AppColors.textSecondary.withOpacity(0.3),
+                    : AppColors.textSecondary.withValues(alpha: 0.3),
               ),
             );
           }),
@@ -61,20 +78,25 @@ class _ActivityCarouselState extends State<ActivityCarousel> {
 
 /// 饮水追踪卡片
 class _WaterCard extends StatelessWidget {
-  const _WaterCard();
+  final int currentWaterMl;
+  final int waterTargetMl;
+
+  const _WaterCard({
+    required this.currentWaterMl,
+    required this.waterTargetMl,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // Mock data
-    const currentGlasses = 3;
-    const goalGlasses = 8;
+    final currentGlasses = (currentWaterMl / 250).round();
+    final goalGlasses = waterTargetMl <= 0 ? 8 : (waterTargetMl / 250).ceil();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: AppColors.fill.withOpacity(0.4),
+          color: AppColors.fill.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
         child: Column(
@@ -90,7 +112,7 @@ class _WaterCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '$currentGlasses / $goalGlasses 杯',
+                  '$currentWaterMl / $waterTargetMl ml',
                   style: AppTextStyles.headline.copyWith(
                     color: AppColors.water,
                   ),
@@ -98,7 +120,8 @@ class _WaterCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.base),
-            Divider(color: AppColors.separator.withOpacity(0.3), height: 1),
+            Divider(
+                color: AppColors.separator.withValues(alpha: 0.3), height: 1),
             const SizedBox(height: AppSpacing.base),
             // 水杯图标行
             Expanded(
@@ -109,13 +132,11 @@ class _WaterCard extends StatelessWidget {
                   children: List.generate(goalGlasses, (i) {
                     final filled = i < currentGlasses;
                     return Icon(
-                      filled
-                          ? Icons.water_drop
-                          : Icons.water_drop_outlined,
+                      filled ? Icons.water_drop : Icons.water_drop_outlined,
                       size: 32,
                       color: filled
                           ? AppColors.water
-                          : AppColors.textSecondary.withOpacity(0.3),
+                          : AppColors.textSecondary.withValues(alpha: 0.3),
                     );
                   }),
                 ),
@@ -124,7 +145,7 @@ class _WaterCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             Center(
               child: Text(
-                '点击添加一杯水',
+                currentWaterMl == 0 ? '还没有饮水记录' : '继续保持补水节奏',
                 style: AppTextStyles.caption1.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -139,7 +160,13 @@ class _WaterCard extends StatelessWidget {
 
 /// 运动卡片
 class _ExerciseCard extends StatelessWidget {
-  const _ExerciseCard();
+  final double exerciseCalories;
+  final int exerciseMinutes;
+
+  const _ExerciseCard({
+    required this.exerciseCalories,
+    required this.exerciseMinutes,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +175,7 @@ class _ExerciseCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: AppColors.fill.withOpacity(0.4),
+          color: AppColors.fill.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
         child: Column(
@@ -164,7 +191,7 @@ class _ExerciseCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '0 kcal',
+                  '${exerciseCalories.toStringAsFixed(0)} kcal',
                   style: AppTextStyles.headline.copyWith(
                     color: AppColors.success,
                   ),
@@ -172,19 +199,26 @@ class _ExerciseCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.base),
-            Divider(color: AppColors.separator.withOpacity(0.3), height: 1),
-            const Expanded(
+            Divider(
+                color: AppColors.separator.withValues(alpha: 0.3), height: 1),
+            Expanded(
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.directions_run,
-                        size: 48, color: AppColors.textSecondary),
-                    SizedBox(height: AppSpacing.md),
+                    Icon(
+                      Icons.directions_run,
+                      size: 48,
+                      color: exerciseMinutes > 0
+                          ? AppColors.success
+                          : AppColors.textSecondary,
+                    ),
+                    const SizedBox(height: AppSpacing.md),
                     Text(
-                      '还没有运动记录',
-                      style: TextStyle(
-                        fontSize: 13,
+                      exerciseMinutes > 0
+                          ? '累计 $exerciseMinutes 分钟运动'
+                          : '还没有运动记录',
+                      style: AppTextStyles.caption1.copyWith(
                         color: AppColors.textSecondary,
                       ),
                     ),

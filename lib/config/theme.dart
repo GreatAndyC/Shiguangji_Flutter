@@ -8,7 +8,6 @@ class AppTheme {
       seedColor: AppColors.primary,
       brightness: Brightness.light,
       primary: AppColors.primary,
-      background: AppColors.background,
       surface: AppColors.cardBg,
     ),
     scaffoldBackgroundColor: AppColors.background,
@@ -26,7 +25,7 @@ class AppTheme {
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      indicatorColor: AppColors.primary.withOpacity(0.15),
+      indicatorColor: AppColors.primary.withValues(alpha: 0.15),
       backgroundColor: AppColors.cardBg,
       surfaceTintColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.resolveWith((states) {

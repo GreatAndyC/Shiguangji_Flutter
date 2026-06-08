@@ -68,8 +68,8 @@ class _Step03ActivityState extends State<Step03Activity> {
                   boxShadow: [
                     BoxShadow(
                       color: isSelected
-                          ? AppColors.primary.withOpacity(0.4)
-                          : Colors.black.withOpacity(0.05),
+                          ? AppColors.primary.withValues(alpha: 0.4)
+                          : Colors.black.withValues(alpha: 0.05),
                       blurRadius: isSelected ? 6 : 3,
                       offset: Offset(0, isSelected ? 4 : 2),
                     ),
@@ -95,7 +95,7 @@ class _Step03ActivityState extends State<Step03Activity> {
                             style: TextStyle(
                               fontSize: 15,
                               color: isSelected
-                                  ? Colors.white.withOpacity(0.9)
+                                  ? Colors.white.withValues(alpha: 0.9)
                                   : AppColors.textSecondary,
                             ),
                           ),

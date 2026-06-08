@@ -28,8 +28,10 @@ class _Step04HeightWeightState extends State<Step04HeightWeight> {
   @override
   void initState() {
     super.initState();
-    _selectedHeight = widget.profile.heightCm > 0 ? widget.profile.heightCm.toInt() : 175;
-    _selectedWeight = widget.profile.weightKg > 0 ? widget.profile.weightKg : 70.0;
+    _selectedHeight =
+        widget.profile.heightCm > 0 ? widget.profile.heightCm.toInt() : 175;
+    _selectedWeight =
+        widget.profile.weightKg > 0 ? widget.profile.weightKg : 70.0;
   }
 
   @override
@@ -41,8 +43,10 @@ class _Step04HeightWeightState extends State<Step04HeightWeight> {
       showBack: true,
       onBack: widget.onBack,
       onNext: () {
-        widget.profile.heightCm = _useMetric ? _selectedHeight.toDouble() : _selectedHeight * 2.54;
-        widget.profile.weightKg = _useMetric ? _selectedWeight : _selectedWeight * 0.4536;
+        widget.profile.heightCm =
+            _useMetric ? _selectedHeight.toDouble() : _selectedHeight * 2.54;
+        widget.profile.weightKg =
+            _useMetric ? _selectedWeight : _selectedWeight * 0.4536;
         widget.onNext();
       },
       content: Column(
@@ -51,19 +55,25 @@ class _Step04HeightWeightState extends State<Step04HeightWeight> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('英制', style: TextStyle(
-                color: _useMetric ? AppColors.textSecondary : AppColors.textPrimary,
-              )),
+              Text('英制',
+                  style: TextStyle(
+                    color: _useMetric
+                        ? AppColors.textSecondary
+                        : AppColors.textPrimary,
+                  )),
               const SizedBox(width: 10),
               Switch(
                 value: _useMetric,
                 onChanged: (v) => setState(() => _useMetric = v),
-                activeColor: AppColors.primary,
+                activeThumbColor: AppColors.primary,
               ),
               const SizedBox(width: 10),
-              Text('公制', style: TextStyle(
-                color: _useMetric ? AppColors.textPrimary : AppColors.textSecondary,
-              )),
+              Text('公制',
+                  style: TextStyle(
+                    color: _useMetric
+                        ? AppColors.textPrimary
+                        : AppColors.textSecondary,
+                  )),
             ],
           ),
           const SizedBox(height: 30),
@@ -89,7 +99,9 @@ class _Step04HeightWeightState extends State<Step04HeightWeight> {
                           });
                         },
                         controller: FixedScrollController(
-                          initialItem: _useMetric ? (_selectedHeight - 100) : (_selectedHeight ~/ 2.54 - 48),
+                          initialItem: _useMetric
+                              ? (_selectedHeight - 100)
+                              : (_selectedHeight ~/ 2.54 - 48),
                         ),
                         childDelegate: ListWheelChildBuilderDelegate(
                           builder: (context, index) {
@@ -122,16 +134,22 @@ class _Step04HeightWeightState extends State<Step04HeightWeight> {
                         itemExtent: 40,
                         onSelectedItemChanged: (i) {
                           setState(() {
-                            _selectedWeight = _useMetric ? (30.0 + i * 0.1) : (66.0 + i * 0.2);
-                            _selectedWeight = double.parse(_selectedWeight.toStringAsFixed(1));
+                            _selectedWeight = _useMetric
+                                ? (30.0 + i * 0.1)
+                                : (66.0 + i * 0.2);
+                            _selectedWeight = double.parse(
+                                _selectedWeight.toStringAsFixed(1));
                           });
                         },
                         childDelegate: ListWheelChildBuilderDelegate(
                           builder: (context, index) {
                             if (index < 0 || index > 1200) return null;
-                            final w = _useMetric ? (30.0 + index * 0.1) : (66.0 + index * 0.2);
+                            final w = _useMetric
+                                ? (30.0 + index * 0.1)
+                                : (66.0 + index * 0.2);
                             final unit = _useMetric ? 'kg' : 'lbs';
-                            return Center(child: Text('${w.toStringAsFixed(1)} $unit'));
+                            return Center(
+                                child: Text('${w.toStringAsFixed(1)} $unit'));
                           },
                         ),
                       ),
@@ -148,5 +166,5 @@ class _Step04HeightWeightState extends State<Step04HeightWeight> {
 }
 
 class FixedScrollController extends FixedExtentScrollController {
-  FixedScrollController({int initialItem = 0}) : super(initialItem: initialItem);
+  FixedScrollController({super.initialItem});
 }

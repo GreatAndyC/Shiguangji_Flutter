@@ -50,3 +50,5 @@ flutter:
   assets:
     - assets/food_data.json
     - assets/images/
+    - assets/images/cover_food.png
+    - assets/images/app_icon.png

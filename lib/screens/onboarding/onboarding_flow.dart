@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../config/design_system.dart';
 import '../../models/user/user_profile.dart';
 import '../../services/local_db.dart';
+import '../main_shell.dart';
 import 'step_01_welcome.dart';
 import 'step_02_gender.dart';
 import 'step_03_activity.dart';
@@ -47,9 +47,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
   void _completeOnboarding() {
     _profile.hasCompletedOnboarding = true;
     LocalDbService.saveUserProfile(_profile);
-    // 返回主页面
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const SizedBox()), // 占位，实际由 app.dart 处理
+      MaterialPageRoute(builder: (_) => const MainShell()),
     );
   }
 
@@ -62,7 +61,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
           position: Tween<Offset>(
             begin: const Offset(1.0, 0.0),
             end: Offset.zero,
-          ).animate(CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
+          ).animate(
+              CurvedAnimation(parent: animation, curve: Curves.easeInOut)),
           child: child,
         );
       },

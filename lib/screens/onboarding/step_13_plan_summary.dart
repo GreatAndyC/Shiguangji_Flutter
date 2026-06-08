@@ -73,7 +73,7 @@ class Step13PlanSummary extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
+              color: AppColors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -114,7 +114,7 @@ class Step13PlanSummary extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(40),
                 ),
-                shadowColor: AppColors.primary.withOpacity(0.4),
+                shadowColor: AppColors.primary.withValues(alpha: 0.4),
                 elevation: 8,
               ),
               child: const Text(
@@ -149,7 +149,7 @@ class _NutrientCircle extends StatelessWidget {
           height: 50,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: color.withOpacity(0.15),
+            color: color.withValues(alpha: 0.15),
           ),
           child: Center(
             child: Text(value, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),

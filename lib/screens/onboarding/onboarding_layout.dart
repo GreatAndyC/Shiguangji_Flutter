@@ -58,7 +58,7 @@ class OnboardingLayout extends StatelessWidget {
                           color: Colors.white,
                           shape: BoxShape.circle,
                           boxShadow: [
-                            BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 2),
+                            BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 2),
                           ],
                         ),
                         child: const Icon(Icons.chevron_left, size: 18),
@@ -70,11 +70,10 @@ class OnboardingLayout extends StatelessWidget {
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final totalWidth = constraints.maxWidth;
                         return Container(
                           height: 6,
                           decoration: BoxDecoration(
-                            color: Colors.grey.withOpacity(0.2),
+                            color: Colors.grey.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(3),
                           ),
                           child: Align(
@@ -140,7 +139,7 @@ class OnboardingLayout extends StatelessWidget {
                     onPressed: isNextDisabled ? null : onNext,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isNextDisabled
-                          ? Colors.grey.withOpacity(0.5)
+                          ? Colors.grey.withValues(alpha: 0.5)
                           : AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -148,7 +147,7 @@ class OnboardingLayout extends StatelessWidget {
                         borderRadius: BorderRadius.circular(40),
                       ),
                       elevation: isNextDisabled ? 0 : 8,
-                      shadowColor: AppColors.primary.withOpacity(0.4),
+                      shadowColor: AppColors.primary.withValues(alpha: 0.4),
                     ),
                     child: const Text(
                       '继续',

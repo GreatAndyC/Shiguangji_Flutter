@@ -101,7 +101,7 @@ class _GenderCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(isSelected ? 0.15 : 0.05),
+                color: Colors.black.withValues(alpha: isSelected ? 0.15 : 0.05),
                 blurRadius: isSelected ? 8 : 3,
               ),
             ],

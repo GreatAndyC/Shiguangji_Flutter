@@ -106,7 +106,7 @@ class _Step12GeneratingState extends State<Step12Generating> {
                 child: LinearProgressIndicator(
                   value: _progress / 100,
                   minHeight: 6,
-                  backgroundColor: Colors.grey.withOpacity(0.2),
+                  backgroundColor: Colors.grey.withValues(alpha: 0.2),
                   valueColor: const AlwaysStoppedAnimation(AppColors.primary),
                 ),
               ),
@@ -120,7 +120,7 @@ class _Step12GeneratingState extends State<Step12Generating> {
                   color: AppColors.fill,
                   borderRadius: BorderRadius.circular(14),
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 2),
+                    BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 2),
                   ],
                 ),
                 child: Column(
@@ -133,7 +133,7 @@ class _Step12GeneratingState extends State<Step12Generating> {
                             _items[i],
                             style: TextStyle(
                               fontSize: 16,
-                              color: AppColors.textPrimary.withOpacity(0.85),
+                              color: AppColors.textPrimary.withValues(alpha: 0.85),
                             ),
                           ),
                           const Spacer(),
@@ -145,7 +145,7 @@ class _Step12GeneratingState extends State<Step12Generating> {
                               height: 20,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.textSecondary.withOpacity(0.3)),
+                                border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.3)),
                               ),
                             ),
                         ],

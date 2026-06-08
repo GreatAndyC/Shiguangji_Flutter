@@ -78,7 +78,7 @@ class _FloatingMenuState extends State<FloatingMenu>
           GestureDetector(
             onTap: _close,
             child: Container(
-              color: Colors.black.withOpacity(0.3),
+              color: Colors.black.withValues(alpha: 0.3),
             ),
           ),
         ],
@@ -102,7 +102,7 @@ class _FloatingMenuState extends State<FloatingMenu>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withOpacity(0.4),
+                    color: AppColors.primary.withValues(alpha: 0.4),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -146,7 +146,7 @@ class _FloatingMenuState extends State<FloatingMenu>
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.08),
+                            color: Colors.black.withValues(alpha: 0.08),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -170,7 +170,7 @@ class _FloatingMenuState extends State<FloatingMenu>
                         color: item.color,
                         boxShadow: [
                           BoxShadow(
-                            color: item.color.withOpacity(0.3),
+                            color: item.color.withValues(alpha: 0.3),
                             blurRadius: 4,
                             offset: const Offset(0, 2),
                           ),

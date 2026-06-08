@@ -34,8 +34,33 @@ class LocalDbService {
     final foodBox = Hive.box(foodRecordsBox);
     if (foodBox.isNotEmpty) {
       _nextFoodId = foodBox.values
-          .map((v) => (v as Map)['id'] as int)
-          .fold<int>(0, (max, id) => id > max ? id : max) + 1;
+              .map((v) => (v as Map)['id'] as int)
+              .fold<int>(0, (max, id) => id > max ? id : max) +
+          1;
+    }
+
+    final exerciseBox = Hive.box(exerciseRecordsBox);
+    if (exerciseBox.isNotEmpty) {
+      _nextExerciseId = exerciseBox.values
+              .map((v) => (v as Map)['id'] as int)
+              .fold<int>(0, (max, id) => id > max ? id : max) +
+          1;
+    }
+
+    final weightBox = Hive.box(weightRecordsBox);
+    if (weightBox.isNotEmpty) {
+      _nextWeightId = weightBox.values
+              .map((v) => (v as Map)['id'] as int)
+              .fold<int>(0, (max, id) => id > max ? id : max) +
+          1;
+    }
+
+    final waterBox = Hive.box(waterLogsBox);
+    if (waterBox.isNotEmpty) {
+      _nextWaterId = waterBox.values
+              .map((v) => (v as Map)['id'] as int)
+              .fold<int>(0, (max, id) => id > max ? id : max) +
+          1;
     }
   }
 
@@ -63,12 +88,51 @@ class LocalDbService {
     await box.delete(id.toString());
   }
 
+  static List<FoodRecord> getAllFoodRecords() {
+    final box = Hive.box(foodRecordsBox);
+    return box.values.map((v) => FoodRecord.fromJson(v as Map)).toList()
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+  }
+
   // ─── ExerciseRecord ───
 
   static Future<void> addExerciseRecord(ExerciseRecord record) async {
     record.id = _nextExerciseId++;
     final box = Hive.box(exerciseRecordsBox);
     await box.put(record.id.toString(), record.toJson());
+  }
+
+  static List<ExerciseRecord> getExerciseRecordsByDateRange(
+    DateTime start,
+    DateTime end,
+  ) {
+    final box = Hive.box(exerciseRecordsBox);
+    return box.values
+        .map((v) => ExerciseRecord.fromJson(v as Map))
+        .where(
+          (record) =>
+              !record.recordedAt.isBefore(start) &&
+              record.recordedAt.isBefore(end),
+        )
+        .toList()
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+  }
+
+  static List<ExerciseRecord> getExerciseRecordsByDate(DateTime date) {
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    return getExerciseRecordsByDateRange(start, end);
+  }
+
+  static List<ExerciseRecord> getAllExerciseRecords() {
+    final box = Hive.box(exerciseRecordsBox);
+    return box.values.map((v) => ExerciseRecord.fromJson(v as Map)).toList()
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+  }
+
+  static Future<void> deleteExerciseRecord(int id) async {
+    final box = Hive.box(exerciseRecordsBox);
+    await box.delete(id.toString());
   }
 
   // ─── WeightRecord ───
@@ -79,12 +143,75 @@ class LocalDbService {
     await box.put(record.id.toString(), record.toJson());
   }
 
+  static List<WeightRecord> getRecentWeightRecords({int limit = 7}) {
+    final box = Hive.box(weightRecordsBox);
+    final records = box.values
+        .map((v) => WeightRecord.fromJson(v as Map))
+        .toList()
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+    return records.take(limit).toList();
+  }
+
+  static List<WeightRecord> getAllWeightRecords() {
+    final box = Hive.box(weightRecordsBox);
+    return box.values.map((v) => WeightRecord.fromJson(v as Map)).toList()
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+  }
+
+  static Future<void> deleteWeightRecord(int id) async {
+    final box = Hive.box(weightRecordsBox);
+    await box.delete(id.toString());
+  }
+
   // ─── WaterLog ───
 
   static Future<void> addWaterLog(WaterLog log) async {
     log.id = _nextWaterId++;
     final box = Hive.box(waterLogsBox);
     await box.put(log.id.toString(), log.toJson());
+  }
+
+  static List<WaterLog> getWaterLogsByDateRange(DateTime start, DateTime end) {
+    final box = Hive.box(waterLogsBox);
+    return box.values
+        .map((v) => WaterLog.fromJson(v as Map))
+        .where(
+          (log) =>
+              !log.recordedAt.isBefore(start) && log.recordedAt.isBefore(end),
+        )
+        .toList()
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+  }
+
+  static List<WaterLog> getWaterLogsByDate(DateTime date) {
+    final start = DateTime(date.year, date.month, date.day);
+    final end = start.add(const Duration(days: 1));
+    return getWaterLogsByDateRange(start, end);
+  }
+
+  static List<WaterLog> getAllWaterLogs() {
+    final box = Hive.box(waterLogsBox);
+    return box.values.map((v) => WaterLog.fromJson(v as Map)).toList()
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
+  }
+
+  static Future<void> deleteWaterLog(int id) async {
+    final box = Hive.box(waterLogsBox);
+    await box.delete(id.toString());
+  }
+
+  static List<FoodRecord> getFoodRecordsByDateRange(
+      DateTime start, DateTime end) {
+    final box = Hive.box(foodRecordsBox);
+    return box.values
+        .map((v) => FoodRecord.fromJson(v as Map))
+        .where(
+          (record) =>
+              !record.recordedAt.isBefore(start) &&
+              record.recordedAt.isBefore(end),
+        )
+        .toList()
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
   }
 
   // ─── UserProfile ───

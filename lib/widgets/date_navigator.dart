@@ -42,7 +42,7 @@ class DateNavigator extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: AppColors.fill.withOpacity(0.5),
+              color: AppColors.fill.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -76,8 +76,7 @@ class DateNavigator extends StatelessWidget {
                 color: AppColors.primary,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.undo,
-                  size: 14, color: Colors.white),
+              child: const Icon(Icons.undo, size: 14, color: Colors.white),
             ),
           ),
         ],
@@ -95,8 +94,8 @@ class DateNavigator extends StatelessWidget {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: Theme.of(context).colorScheme.copyWith(
-              primary: AppColors.primary,
-            ),
+                  primary: AppColors.primary,
+                ),
           ),
           child: child!,
         );
