@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../config/design_system.dart';
 
-/// 悬浮菜单项数据
 class FloatingMenuItemData {
   final IconData icon;
   final String title;
@@ -16,11 +16,17 @@ class FloatingMenuItemData {
   });
 }
 
-/// 可展开的悬浮菜单 FAB
 class FloatingMenu extends StatefulWidget {
   final List<FloatingMenuItemData> items;
+  final bool? isExpanded;
+  final ValueChanged<bool>? onExpandedChanged;
 
-  const FloatingMenu({super.key, required this.items});
+  const FloatingMenu({
+    super.key,
+    required this.items,
+    this.isExpanded,
+    this.onExpandedChanged,
+  });
 
   @override
   State<FloatingMenu> createState() => _FloatingMenuState();
@@ -28,20 +34,34 @@ class FloatingMenu extends StatefulWidget {
 
 class _FloatingMenuState extends State<FloatingMenu>
     with SingleTickerProviderStateMixin {
-  bool _isExpanded = false;
-  late AnimationController _controller;
-  late Animation<double> _rotation;
+  late final AnimationController _controller;
+  late final Animation<double> _rotation;
+  bool _internalExpanded = false;
+
+  bool get _isControlled => widget.isExpanded != null;
+  bool get _isExpanded => widget.isExpanded ?? _internalExpanded;
 
   @override
   void initState() {
     super.initState();
+    _internalExpanded = widget.isExpanded ?? false;
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
+      value: _isExpanded ? 1 : 0,
     );
     _rotation = Tween<double>(begin: 0, end: 0.125).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOut),
     );
+  }
+
+  @override
+  void didUpdateWidget(covariant FloatingMenu oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isExpanded != null &&
+        widget.isExpanded != oldWidget.isExpanded) {
+      _syncAnimation(widget.isExpanded!);
+    }
   }
 
   @override
@@ -50,19 +70,31 @@ class _FloatingMenuState extends State<FloatingMenu>
     super.dispose();
   }
 
-  void _toggle() {
-    setState(() => _isExpanded = !_isExpanded);
-    if (_isExpanded) {
+  void _syncAnimation(bool expanded) {
+    if (expanded) {
       _controller.forward();
     } else {
       _controller.reverse();
     }
   }
 
+  void _setExpanded(bool expanded) {
+    if (!_isControlled) {
+      setState(() {
+        _internalExpanded = expanded;
+      });
+    }
+    widget.onExpandedChanged?.call(expanded);
+    _syncAnimation(expanded);
+  }
+
+  void _toggle() {
+    _setExpanded(!_isExpanded);
+  }
+
   void _close() {
     if (_isExpanded) {
-      setState(() => _isExpanded = false);
-      _controller.reverse();
+      _setExpanded(false);
     }
   }
 
@@ -72,20 +104,8 @@ class _FloatingMenuState extends State<FloatingMenu>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // 菜单项
-        if (_isExpanded) ...[
-          // 遮罩层
-          GestureDetector(
-            onTap: _close,
-            child: Container(
-              color: Colors.black.withValues(alpha: 0.3),
-            ),
-          ),
-        ],
-        // 菜单项列表
-        ...widget.items.reversed.map((item) => _buildMenuItem(item)),
-        const SizedBox(height: 12),
-        // FAB 按钮
+        ...widget.items.reversed.map(_buildMenuItem),
+        const SizedBox(height: AppSpacing.base),
         RotationTransition(
           turns: _rotation,
           child: GestureDetector(
@@ -96,19 +116,17 @@ class _FloatingMenuState extends State<FloatingMenu>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
-                  colors: [AppColors.primary, Color(0xFFFFCC00)],
+                  colors: [AppColors.primary, AppColors.primaryLight],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.4),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                boxShadow: AppShadows.floating,
               ),
-              child: const Icon(Icons.add, size: 28, color: Colors.white),
+              child: const Icon(
+                Icons.add,
+                size: 28,
+                color: AppColors.cardBg,
+              ),
             ),
           ),
         ),
@@ -118,39 +136,37 @@ class _FloatingMenuState extends State<FloatingMenu>
 
   Widget _buildMenuItem(FloatingMenuItemData item) {
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: _isExpanded ? 1 : 0),
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
+      tween: Tween<double>(begin: 0, end: _isExpanded ? 1 : 0),
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutBack,
       builder: (context, value, child) {
         return Transform.scale(
           scale: value,
           alignment: Alignment.centerRight,
           child: Opacity(
-            opacity: value,
+            opacity: value.clamp(0, 1),
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: AppSpacing.base),
               child: GestureDetector(
-                onTap: () {
-                  _close();
-                  item.onTap();
-                },
+                onTap: !_isExpanded
+                    ? null
+                    : () {
+                        _close();
+                        item.onTap();
+                      },
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // 标签
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
+                        horizontal: AppSpacing.lg,
+                        vertical: AppSpacing.md,
+                      ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.08),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
+                        color: AppColors.cardBg,
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusFull),
+                        boxShadow: AppShadows.card,
                       ),
                       child: Text(
                         item.title,
@@ -160,8 +176,7 @@ class _FloatingMenuState extends State<FloatingMenu>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    // 图标
+                    const SizedBox(width: AppSpacing.sm),
                     Container(
                       width: 44,
                       height: 44,
@@ -170,13 +185,17 @@ class _FloatingMenuState extends State<FloatingMenu>
                         color: item.color,
                         boxShadow: [
                           BoxShadow(
-                            color: item.color.withValues(alpha: 0.3),
-                            blurRadius: 4,
+                            color: item.color.withValues(alpha: 0.28),
+                            blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
                         ],
                       ),
-                      child: Icon(item.icon, color: Colors.white, size: 20),
+                      child: Icon(
+                        item.icon,
+                        size: AppSpacing.xl,
+                        color: AppColors.cardBg,
+                      ),
                     ),
                   ],
                 ),

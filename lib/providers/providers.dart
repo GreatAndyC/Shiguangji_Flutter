@@ -62,7 +62,7 @@ final settingsViewModelProvider =
 /// 首页 ViewModel Provider
 final homeViewModelProvider =
     StateNotifierProvider<HomeViewModel, HomeViewState>((ref) {
-  final viewModel = HomeViewModel(ref.read(selectedDateProvider));
+  final viewModel = HomeViewModel(ref);
   ref.listen<DateTime>(selectedDateProvider, (_, next) {
     viewModel.loadForDate(next);
   });

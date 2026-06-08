@@ -1,19 +1,33 @@
 import 'package:flutter/material.dart';
-import '../config/design_system.dart';
 
-/// 每日活动轮播 — 饮水 + 运动卡片
+import '../config/design_system.dart';
+import '../models/core/exercise_record.dart';
+import '../models/core/water_log.dart';
+
 class ActivityCarousel extends StatefulWidget {
+  final DateTime date;
+  final List<WaterLog> waterLogs;
   final int currentWaterMl;
   final int waterTargetMl;
+  final List<ExerciseRecord> exerciseRecords;
   final double exerciseCalories;
   final int exerciseMinutes;
+  final ValueChanged<int>? onQuickAddWater;
+  final VoidCallback? onAddExercise;
+  final VoidCallback? onOpenExerciseDetail;
 
   const ActivityCarousel({
     super.key,
+    required this.date,
+    this.waterLogs = const [],
     this.currentWaterMl = 0,
     this.waterTargetMl = 2000,
+    this.exerciseRecords = const [],
     this.exerciseCalories = 0,
     this.exerciseMinutes = 0,
+    this.onQuickAddWater,
+    this.onAddExercise,
+    this.onOpenExerciseDetail,
   });
 
   @override
@@ -35,38 +49,45 @@ class _ActivityCarouselState extends State<ActivityCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 200,
+          height: 220,
           child: PageView(
             controller: _pageController,
-            onPageChanged: (i) => setState(() => _currentPage = i),
+            onPageChanged: (index) => setState(() => _currentPage = index),
             children: [
               _WaterCard(
+                date: widget.date,
+                waterLogs: widget.waterLogs,
                 currentWaterMl: widget.currentWaterMl,
                 waterTargetMl: widget.waterTargetMl,
+                onQuickAddWater: widget.onQuickAddWater,
               ),
               _ExerciseCard(
+                date: widget.date,
+                exerciseRecords: widget.exerciseRecords,
                 exerciseCalories: widget.exerciseCalories,
                 exerciseMinutes: widget.exerciseMinutes,
+                onAddExercise: widget.onAddExercise,
+                onOpenDetail: widget.onOpenExerciseDetail,
               ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        // 页面指示器
+        const SizedBox(height: AppSpacing.md),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(2, (i) {
-            final active = _currentPage == i;
+          children: List.generate(2, (index) {
+            final isActive = _currentPage == index;
             return AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: active ? 10 : 8,
-              height: active ? 10 : 8,
+              duration: const Duration(milliseconds: 220),
+              margin:
+                  const EdgeInsets.symmetric(horizontal: AppSpacing.stackXs),
+              width: isActive ? AppSpacing.base : AppSpacing.md,
+              height: isActive ? AppSpacing.base : AppSpacing.md,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: active
+                color: isActive
                     ? AppColors.textPrimary
                     : AppColors.textSecondary.withValues(alpha: 0.3),
+                shape: BoxShape.circle,
               ),
             );
           }),
@@ -76,20 +97,27 @@ class _ActivityCarouselState extends State<ActivityCarousel> {
   }
 }
 
-/// 饮水追踪卡片
 class _WaterCard extends StatelessWidget {
+  final DateTime date;
+  final List<WaterLog> waterLogs;
   final int currentWaterMl;
   final int waterTargetMl;
+  final ValueChanged<int>? onQuickAddWater;
 
   const _WaterCard({
+    required this.date,
+    required this.waterLogs,
     required this.currentWaterMl,
     required this.waterTargetMl,
+    this.onQuickAddWater,
   });
 
   @override
   Widget build(BuildContext context) {
-    final currentGlasses = (currentWaterMl / 250).round();
-    final goalGlasses = waterTargetMl <= 0 ? 8 : (waterTargetMl / 250).ceil();
+    final progress = waterTargetMl <= 0
+        ? 0.0
+        : (currentWaterMl / waterTargetMl).clamp(0.0, 1.0);
+    final recentLogs = waterLogs.take(4).toList();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -104,51 +132,178 @@ class _WaterCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Text(
-                  '今日饮水',
-                  style: AppTextStyles.headline.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.water_drop,
+                      color: AppColors.info,
+                      size: AppSpacing.xl,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      _title(date),
+                      style: AppTextStyles.headline.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
                 ),
                 const Spacer(),
                 Text(
                   '$currentWaterMl / $waterTargetMl ml',
-                  style: AppTextStyles.headline.copyWith(
-                    color: AppColors.water,
+                  style: AppTextStyles.subheadline.copyWith(
+                    color: AppColors.info,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.base),
             Divider(
-                color: AppColors.separator.withValues(alpha: 0.3), height: 1),
+              color: AppColors.separator.withValues(alpha: 0.3),
+              height: 1,
+            ),
             const SizedBox(height: AppSpacing.base),
-            // 水杯图标行
             Expanded(
-              child: Center(
-                child: Wrap(
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: List.generate(goalGlasses, (i) {
-                    final filled = i < currentGlasses;
-                    return Icon(
-                      filled ? Icons.water_drop : Icons.water_drop_outlined,
-                      size: 32,
-                      color: filled
-                          ? AppColors.water
-                          : AppColors.textSecondary.withValues(alpha: 0.3),
-                    );
-                  }),
-                ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 64,
+                    child: _WaterBottle(progress: progress),
+                  ),
+                  const SizedBox(width: AppSpacing.xl),
+                  Expanded(
+                    child: recentLogs.isEmpty
+                        ? Center(
+                            child: Text(
+                              _emptyLabel(date),
+                              style: AppTextStyles.caption1.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: recentLogs.map((log) {
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: AppSpacing.sm,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.water_drop,
+                                      size: AppSpacing.md,
+                                      color:
+                                          AppColors.info.withValues(alpha: 0.7),
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Text(
+                                      _formatTime(log.recordedAt),
+                                      style: AppTextStyles.caption1.copyWith(
+                                        color: AppColors.textSecondary,
+                                      ),
+                                    ),
+                                    const SizedBox(width: AppSpacing.sm),
+                                    Text(
+                                      '${log.amountMl} ml',
+                                      style: AppTextStyles.caption1.copyWith(
+                                        color: AppColors.info,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            Center(
-              child: Text(
-                currentWaterMl == 0 ? '还没有饮水记录' : '继续保持补水节奏',
-                style: AppTextStyles.caption1.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+            Wrap(
+              spacing: AppSpacing.base,
+              runSpacing: AppSpacing.base,
+              children: [250, 350, 500].map((amount) {
+                return _QuickAddButton(
+                  amount: amount,
+                  onTap: onQuickAddWater == null
+                      ? null
+                      : () => onQuickAddWater!(amount),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _title(DateTime date) {
+    final today = DateTime.now();
+    if (today.year == date.year &&
+        today.month == date.month &&
+        today.day == date.day) {
+      return '今日饮水';
+    }
+    return '${date.month}月${date.day}日饮水';
+  }
+
+  String _emptyLabel(DateTime date) {
+    final today = DateTime.now();
+    if (today.year == date.year &&
+        today.month == date.month &&
+        today.day == date.day) {
+      return '今天还没有饮水记录';
+    }
+    return '这一天还没有饮水记录';
+  }
+
+  String _formatTime(DateTime recordedAt) {
+    final hour = recordedAt.hour.toString().padLeft(2, '0');
+    final minute = recordedAt.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+}
+
+class _QuickAddButton extends StatelessWidget {
+  final int amount;
+  final VoidCallback? onTap;
+
+  const _QuickAddButton({
+    required this.amount,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.base,
+          vertical: AppSpacing.md,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.info.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.add_circle_outline,
+              size: AppSpacing.base,
+              color: AppColors.info,
+            ),
+            const SizedBox(width: AppSpacing.stackXs),
+            Text(
+              '$amount ml',
+              style: AppTextStyles.caption1.copyWith(
+                color: AppColors.info,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -158,18 +313,81 @@ class _WaterCard extends StatelessWidget {
   }
 }
 
-/// 运动卡片
-class _ExerciseCard extends StatelessWidget {
-  final double exerciseCalories;
-  final int exerciseMinutes;
+class _WaterBottle extends StatelessWidget {
+  final double progress;
 
-  const _ExerciseCard({
-    required this.exerciseCalories,
-    required this.exerciseMinutes,
+  const _WaterBottle({
+    required this.progress,
   });
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final fillHeight = constraints.maxHeight * progress;
+        return Stack(
+          alignment: Alignment.bottomCenter,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: AppColors.info.withValues(alpha: 0.3),
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+              ),
+            ),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 260),
+              height: fillHeight,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.info.withValues(alpha: 0.35),
+                    AppColors.info,
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg - 2),
+              ),
+            ),
+            Center(
+              child: Text(
+                '${(progress * 100).round()}%',
+                style: AppTextStyles.footnote.copyWith(
+                  color: progress > 0.5 ? AppColors.cardBg : AppColors.info,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _ExerciseCard extends StatelessWidget {
+  final DateTime date;
+  final List<ExerciseRecord> exerciseRecords;
+  final double exerciseCalories;
+  final int exerciseMinutes;
+  final VoidCallback? onAddExercise;
+  final VoidCallback? onOpenDetail;
+
+  const _ExerciseCard({
+    required this.date,
+    required this.exerciseRecords,
+    required this.exerciseCalories,
+    required this.exerciseMinutes,
+    this.onAddExercise,
+    this.onOpenDetail,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final previewRecords = exerciseRecords.take(3).toList();
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Container(
@@ -184,7 +402,7 @@ class _ExerciseCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  '今日运动',
+                  _exerciseTitle(date),
                   style: AppTextStyles.headline.copyWith(
                     color: AppColors.textPrimary,
                   ),
@@ -196,39 +414,133 @@ class _ExerciseCard extends StatelessWidget {
                     color: AppColors.success,
                   ),
                 ),
+                if (exerciseRecords.isNotEmpty) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  GestureDetector(
+                    onTap: onOpenDetail,
+                    child: Container(
+                      padding: const EdgeInsets.all(AppSpacing.sm),
+                      decoration: BoxDecoration(
+                        color: AppColors.textSecondary.withValues(alpha: 0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.chevron_right,
+                        size: AppSpacing.lg,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: AppSpacing.base),
             Divider(
-                color: AppColors.separator.withValues(alpha: 0.3), height: 1),
+              color: AppColors.separator.withValues(alpha: 0.3),
+              height: 1,
+            ),
+            const SizedBox(height: AppSpacing.base),
             Expanded(
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.directions_run,
-                      size: 48,
-                      color: exerciseMinutes > 0
-                          ? AppColors.success
-                          : AppColors.textSecondary,
-                    ),
-                    const SizedBox(height: AppSpacing.md),
-                    Text(
-                      exerciseMinutes > 0
-                          ? '累计 $exerciseMinutes 分钟运动'
-                          : '还没有运动记录',
-                      style: AppTextStyles.caption1.copyWith(
-                        color: AppColors.textSecondary,
+              child: GestureDetector(
+                onTap: onAddExercise,
+                child: exerciseRecords.isEmpty
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.directions_run,
+                              size: AppSpacing.huge + AppSpacing.base,
+                              color: AppColors.textSecondary
+                                  .withValues(alpha: 0.6),
+                            ),
+                            const SizedBox(height: AppSpacing.md),
+                            Text(
+                              _emptyExerciseLabel(date),
+                              style: AppTextStyles.caption1.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          ...previewRecords.map((record) {
+                            return Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.base,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      record.name,
+                                      style: AppTextStyles.subheadline.copyWith(
+                                        color: AppColors.textPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                  Text(
+                                    '${record.durationMinutes} 分钟',
+                                    style: AppTextStyles.caption1.copyWith(
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.base),
+                                  Text(
+                                    '${record.caloriesBurned.toStringAsFixed(0)} kcal',
+                                    style: AppTextStyles.caption1.copyWith(
+                                      color: AppColors.success,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          }),
+                          if (exerciseRecords.length > 3)
+                            Text(
+                              '还有 ${exerciseRecords.length - 3} 条运动记录',
+                              style: AppTextStyles.caption1.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          const Spacer(),
+                          Text(
+                            '累计 $exerciseMinutes 分钟运动',
+                            style: AppTextStyles.caption1.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ],
-                ),
               ),
             ),
           ],
         ),
       ),
     );
+  }
+
+  String _exerciseTitle(DateTime date) {
+    final today = DateTime.now();
+    if (today.year == date.year &&
+        today.month == date.month &&
+        today.day == date.day) {
+      return '今日运动';
+    }
+    return '${date.month}月${date.day}日运动';
+  }
+
+  String _emptyExerciseLabel(DateTime date) {
+    final today = DateTime.now();
+    if (today.year == date.year &&
+        today.month == date.month &&
+        today.day == date.day) {
+      return '今天还没有运动记录';
+    }
+    return '这一天还没有运动记录';
   }
 }
