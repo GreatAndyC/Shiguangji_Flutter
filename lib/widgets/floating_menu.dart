@@ -159,8 +159,8 @@ class _FloatingMenuState extends State<FloatingMenu>
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.lg,
-                        vertical: AppSpacing.md,
+                        horizontal: AppSpacing.base,
+                        vertical: AppSpacing.sm,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.cardBg,
@@ -168,33 +168,38 @@ class _FloatingMenuState extends State<FloatingMenu>
                             BorderRadius.circular(AppSpacing.radiusFull),
                         boxShadow: AppShadows.card,
                       ),
-                      child: Text(
-                        item.title,
-                        style: AppTextStyles.subheadline.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: item.color,
-                        boxShadow: [
-                          BoxShadow(
-                            color: item.color.withValues(alpha: 0.28),
-                            blurRadius: 6,
-                            offset: const Offset(0, 2),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            item.title,
+                            style: AppTextStyles.subheadline.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.base),
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: item.color,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: item.color.withValues(alpha: 0.28),
+                                  blurRadius: AppSpacing.sm,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              item.icon,
+                              size: AppSpacing.xl,
+                              color: AppColors.cardBg,
+                            ),
                           ),
                         ],
-                      ),
-                      child: Icon(
-                        item.icon,
-                        size: AppSpacing.xl,
-                        color: AppColors.cardBg,
                       ),
                     ),
                   ],

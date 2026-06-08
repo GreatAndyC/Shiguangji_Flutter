@@ -39,6 +39,7 @@ class SummaryCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.fill.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           children: [
@@ -164,7 +165,7 @@ class SummaryCard extends StatelessWidget {
                     name: '脂肪',
                     consumed: consumedFat,
                     target: targetFat,
-                    color: const Color(0xFFFFCC00),
+                    color: AppColors.warning,
                   ),
                 ),
               ],
@@ -191,13 +192,11 @@ class _CalorieRing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = goal > 0 ? min(consumed / goal, 1.0) : 0.0;
-    final ringColor = isOverflow ? AppColors.danger : AppColors.primary;
 
     return CustomPaint(
       size: const Size(90, 90),
       painter: _RingPainter(
         progress: progress,
-        color: ringColor,
         isOverflow: isOverflow,
       ),
       child: Center(
@@ -227,12 +226,10 @@ class _CalorieRing extends StatelessWidget {
 
 class _RingPainter extends CustomPainter {
   final double progress;
-  final Color color;
   final bool isOverflow;
 
   _RingPainter({
     required this.progress,
-    required this.color,
     required this.isOverflow,
   });
 
@@ -255,7 +252,7 @@ class _RingPainter extends CustomPainter {
         endAngle: 3 * pi / 2,
         colors: isOverflow
             ? [AppColors.danger, AppColors.danger.withValues(alpha: 0.7)]
-            : [AppColors.primary, const Color(0xFFFFCC00)],
+            : [AppColors.primary, AppColors.warning],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
@@ -297,15 +294,9 @@ class _MacroNutrientBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 2,
-            offset: const Offset(0, 1),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -324,7 +315,7 @@ class _MacroNutrientBar extends StatelessWidget {
               const Spacer(),
               Text(
                 '推荐 $target',
-                style: const TextStyle(
+                style: AppTextStyles.caption2.copyWith(
                   fontSize: 8,
                   color: AppColors.textSecondary,
                 ),
@@ -352,7 +343,7 @@ class _MacroNutrientBar extends StatelessWidget {
               const Spacer(),
               Text(
                 '$consumed / $target g',
-                style: const TextStyle(
+                style: AppTextStyles.caption2.copyWith(
                   fontSize: 10,
                   color: AppColors.textSecondary,
                 ),

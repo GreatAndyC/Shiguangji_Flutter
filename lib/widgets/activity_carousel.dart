@@ -77,17 +77,19 @@ class _ActivityCarouselState extends State<ActivityCarousel> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(2, (index) {
             final isActive = _currentPage == index;
-            return AnimatedContainer(
+            return AnimatedScale(
               duration: const Duration(milliseconds: 220),
-              margin:
-                  const EdgeInsets.symmetric(horizontal: AppSpacing.stackXs),
-              width: isActive ? AppSpacing.base : AppSpacing.md,
-              height: isActive ? AppSpacing.base : AppSpacing.md,
-              decoration: BoxDecoration(
-                color: isActive
-                    ? AppColors.textPrimary
-                    : AppColors.textSecondary.withValues(alpha: 0.3),
-                shape: BoxShape.circle,
+              scale: isActive ? 1.2 : 1,
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                width: AppSpacing.md,
+                height: AppSpacing.md,
+                decoration: BoxDecoration(
+                  color: isActive
+                      ? AppColors.textPrimary
+                      : AppColors.textSecondary.withValues(alpha: 0.3),
+                  shape: BoxShape.circle,
+                ),
               ),
             );
           }),
@@ -126,6 +128,7 @@ class _WaterCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.fill.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -395,6 +398,7 @@ class _ExerciseCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.fill.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

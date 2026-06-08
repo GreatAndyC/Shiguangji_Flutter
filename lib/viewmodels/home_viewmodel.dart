@@ -28,9 +28,9 @@ class HomeViewState {
   final UserProfile? profile;
   final AppSettings? settings;
   final List<FoodRecord> foodRecords;
+  final List<FoodRecord> timelineFoodRecords;
   final List<WaterLog> waterLogs;
   final List<ExerciseRecord> exerciseRecords;
-  final Map<MealType, List<FoodRecord>> groupedFoodRecords;
   final int consumedCalories;
   final int burnedCalories;
   final int remainingCalories;
@@ -50,9 +50,9 @@ class HomeViewState {
     this.profile,
     this.settings,
     this.foodRecords = const [],
+    this.timelineFoodRecords = const [],
     this.waterLogs = const [],
     this.exerciseRecords = const [],
-    this.groupedFoodRecords = const {},
     this.consumedCalories = 0,
     this.burnedCalories = 0,
     this.remainingCalories = 0,
@@ -77,9 +77,9 @@ class HomeViewState {
     UserProfile? profile,
     AppSettings? settings,
     List<FoodRecord>? foodRecords,
+    List<FoodRecord>? timelineFoodRecords,
     List<WaterLog>? waterLogs,
     List<ExerciseRecord>? exerciseRecords,
-    Map<MealType, List<FoodRecord>>? groupedFoodRecords,
     int? consumedCalories,
     int? burnedCalories,
     int? remainingCalories,
@@ -99,9 +99,9 @@ class HomeViewState {
       profile: profile ?? this.profile,
       settings: settings ?? this.settings,
       foodRecords: foodRecords ?? this.foodRecords,
+      timelineFoodRecords: timelineFoodRecords ?? this.timelineFoodRecords,
       waterLogs: waterLogs ?? this.waterLogs,
       exerciseRecords: exerciseRecords ?? this.exerciseRecords,
-      groupedFoodRecords: groupedFoodRecords ?? this.groupedFoodRecords,
       consumedCalories: consumedCalories ?? this.consumedCalories,
       burnedCalories: burnedCalories ?? this.burnedCalories,
       remainingCalories: remainingCalories ?? this.remainingCalories,
@@ -162,6 +162,7 @@ class HomeViewModel extends StateNotifier<HomeViewState> {
           foods.fold<double>(0, (sum, item) => sum + item.fat).round();
       final macroTargets = _buildMacroTargets(profile);
       final suggestedMealType = _resolveSuggestedMealType(settings);
+      final timelineFoodRecords = _sortTimelineFoodRecords(foods);
       final hasAnyData =
           foods.isNotEmpty || waterLogs.isNotEmpty || exercises.isNotEmpty;
 
@@ -171,9 +172,9 @@ class HomeViewModel extends StateNotifier<HomeViewState> {
         profile: profile,
         settings: settings,
         foodRecords: foods,
+        timelineFoodRecords: timelineFoodRecords,
         waterLogs: waterLogs,
         exerciseRecords: exercises,
-        groupedFoodRecords: _groupFoodRecords(foods),
         consumedCalories: consumedCalories,
         burnedCalories: burnedCalories,
         remainingCalories: (profile?.dailyCalorieTarget ?? 2000) -
@@ -223,12 +224,12 @@ class HomeViewModel extends StateNotifier<HomeViewState> {
     await loadForDate(state.selectedDate);
   }
 
-  Map<MealType, List<FoodRecord>> _groupFoodRecords(List<FoodRecord> records) {
-    return {
-      for (final mealType in MealType.values)
-        mealType:
-            records.where((record) => record.mealType == mealType).toList(),
-    };
+  List<FoodRecord> _sortTimelineFoodRecords(List<FoodRecord> records) {
+    final sortedRecords = [...records];
+    sortedRecords.sort(
+      (left, right) => left.recordedAt.compareTo(right.recordedAt),
+    );
+    return sortedRecords;
   }
 
   HomeMacroTargets _buildMacroTargets(UserProfile? profile) {

@@ -17,12 +17,16 @@ class HomeGreetingHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+      padding: const EdgeInsets.only(
+        left: AppSpacing.xxl,
+        right: AppSpacing.xxl,
+        top: AppSpacing.lg,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$userName，$_greeting 👋',
+            '$userName，$_greeting',
             style: AppTextStyles.title1.copyWith(
               fontWeight: FontWeight.w700,
               color: AppColors.textPrimary,
