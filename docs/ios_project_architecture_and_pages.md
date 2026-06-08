@@ -396,6 +396,79 @@
 | 页面 | 覆盖状态 | 截图 |
 | --- | --- | --- |
 | 欢迎页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/01-onboarding-welcome.png` |
+| 性别页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/02-onboarding-gender.png` |
+| 生日页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/03-onboarding-birthday.png` |
+| 身高体重页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/04-onboarding-height-weight.png` |
+| 活动水平页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/05-onboarding-activity-level.png` |
+| 目标页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/06-onboarding-goal.png` |
+| 目标体重页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/07-onboarding-target-weight.png` |
+| 结果页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/08-onboarding-result.png` |
+| 速度页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/09-onboarding-speed.png` |
+| 通知页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/10-onboarding-notification.png` |
+| 生成页 | 已截图，开始态 | `docs/ui-baseline/ios/onboarding/11-onboarding-generating-start.png` |
+| 生成页 | 已截图，完成态 | `docs/ui-baseline/ios/onboarding/11-onboarding-generating-finished.png` |
+| 完成页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/12-onboarding-complete.png` |
+| 计划总结页 | 已截图，顶部 | `docs/ui-baseline/ios/onboarding/13-onboarding-plan-summary-top.png` |
+
+### 7.1.1 Onboarding 交互清单
+
+- 源码：
+  - `Views/Onboarding/OnboradingFlowView.swift`
+  - `Views/Onboarding/01_OnboardingView.swift` 到 `13_OnboardingPlanSummaryView.swift`
+- 流程顺序：
+  1. 欢迎页
+  2. 性别页
+  3. 生日页
+  4. 身高体重页
+  5. 活动水平页
+  6. 目标页
+  7. 目标体重页
+  8. 结果页
+  9. 速度页
+  10. 通知页
+  11. 生成页
+  12. 完成页
+  13. 计划总结页
+- 关键交互：
+  - 欢迎页 `开始使用`
+    - 效果：进入性别页
+  - 欢迎页 `先体验，不填资料`
+    - 效果：直接把 `hasSeenOnboarding` 置为 `true`
+  - 欢迎页 `登录`
+    - 效果：全屏打开 `LoginView`
+  - 性别页
+    - 效果：二选一卡片选中后解锁继续按钮
+  - 生日页
+    - 效果：三列滚轮选择年月日，继续后写入 `birthday` 和 `age`
+  - 身高体重页
+    - 效果：支持公制/英制切换，继续后写入 `height`、`weight` 并保存初始体重记录
+  - 活动水平页
+    - 效果：四档活动卡片，选中后解锁继续
+  - 目标页
+    - 效果：减重 / 维持 / 增重 三选一
+  - 目标体重页
+    - 效果：公英制切换 + 双滚轮选择目标体重
+  - 结果页
+    - 效果：根据当前体重与目标体重动态切换增重 / 减重 / 维持文案
+  - 速度页
+    - 效果：维持模式显示固定状态；增减重模式显示滑杆并计算目标热量
+  - 通知页
+    - `不允许`
+      - 效果：直接进入生成页
+    - `允许`
+      - 效果：触发系统通知权限请求，然后进入生成页
+    - 底部 `继续`
+      - 效果：同样会触发权限请求逻辑
+  - 生成页
+    - 效果：10 秒内逐步从 1% 到 100%，逐个点亮热量/蛋白质/碳水/脂肪/健康评分
+  - 完成页
+    - 效果：点击继续进入计划总结页
+  - 计划总结页
+    - 效果：点击继续执行 `completeOnboarding()`，把 `hasSeenOnboarding` 置为 `true`
+- 当前缺口：
+  - `LoginView` 仍待单独补采
+  - 计划总结页的中段/底部滚动态仍待补采
+  - 通知页的系统权限弹窗仍待补采
 
 #### Main Tabs
 

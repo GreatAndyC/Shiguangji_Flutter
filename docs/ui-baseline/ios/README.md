@@ -50,6 +50,20 @@ docs/ui-baseline/ios/
 - 页面清单与交互清单已整理到
   - `/Users/andycao/Documents/Project/shiguangji_flutter/docs/ios_project_architecture_and_pages.md`
 - 当前已采的主页面截图：
+  - `onboarding/01-onboarding-welcome.png`
+  - `onboarding/02-onboarding-gender.png`
+  - `onboarding/03-onboarding-birthday.png`
+  - `onboarding/04-onboarding-height-weight.png`
+  - `onboarding/05-onboarding-activity-level.png`
+  - `onboarding/06-onboarding-goal.png`
+  - `onboarding/07-onboarding-target-weight.png`
+  - `onboarding/08-onboarding-result.png`
+  - `onboarding/09-onboarding-speed.png`
+  - `onboarding/10-onboarding-notification.png`
+  - `onboarding/11-onboarding-generating-start.png`
+  - `onboarding/11-onboarding-generating-finished.png`
+  - `onboarding/12-onboarding-complete.png`
+  - `onboarding/13-onboarding-plan-summary-top.png`
   - `main-tabs/01-home-top.png`
   - `main-tabs/01-home-middle.png`
   - `main-tabs/01-home-bottom.png`
@@ -60,5 +74,4 @@ docs/ui-baseline/ios/
   - `main-tabs/04-ai-after-consent.png`
   - `main-tabs/05-main-settings.png`
   - `main-tabs/05-settings-scrolled.png`
-  - `onboarding/01-onboarding-welcome.png`
 - 原生 iOS 截图仍在持续补采，未完成项见主文档第 7 节
