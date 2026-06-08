@@ -14,10 +14,11 @@ lib/
 │   ├── theme.dart             # 主题（引用 design_system）
 │   └── design_system.dart     # Design Token（颜色/间距/字体/阴影）
 ├── models/                    # 纯数据结构
+│   ├── ai/                    #   AI 会话与消息
 │   ├── core/                  #   食物/运动/体重/饮水记录
 │   └── user/                  #   用户档案/应用设置
 ├── services/                  # 外部交互层
-│   ├── local_db.dart          #   Hive 本地存储
+│   ├── local_db.dart          #   Hive 本地存储（含 AI 会话）
 │   ├── volcengine_service.dart#   火山引擎图片识别
 │   ├── supabase_service.dart  #   Supabase 配额统计
 │   └── revenue_cat_service.dart # 内购
@@ -81,6 +82,23 @@ lib/
 | amountMl | int | 饮水量 ml |
 | recordedAt | DateTime | 记录时间 |
 
+### AiChatMessage（AI 对话消息）
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | String | 消息唯一标识 |
+| role | AiChatRole | 用户 / 助手 |
+| text | String | 消息内容 |
+| createdAt | DateTime | 发送时间 |
+
+### AiChatSession（AI 对话会话）
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| id | String | 会话唯一标识 |
+| title | String | 会话标题（由首条问题生成） |
+| createdAt | DateTime | 创建时间 |
+| updatedAt | DateTime | 最近更新时间 |
+| messages | List<AiChatMessage> | 会话消息列表 |
+
 ### UserProfile（用户档案）
 | 字段 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
@@ -113,6 +131,7 @@ lib/
 MealType:       breakfast, lunch, dinner, snack
 UserGender:     male, female
 UserGoal:       loseWeight, maintain, gainWeight
+AiChatRole:     user, assistant
 ```
 
 ---
@@ -160,8 +179,9 @@ UserGoal:       loseWeight, maintain, gainWeight
 
 ### AI Advisor（AI 顾问）
 - 入口：Tab 切换
-- 功能：对话式健康建议
-- 状态：idle / loading / streaming / error
+- 功能：本地健康简报 + 快捷提问 + 对话式健康建议 + 会话历史
+- 状态：idle / loading / success / error
+- 数据：Hive 本地保存 `AiChatSession`
 
 ### Settings（设置）
 - 入口：Tab 切换
@@ -227,3 +247,4 @@ enum RecognitionState {
 | 日期 | 变更 |
 |------|------|
 | 2026-05-05 | 初始版本：5 Tab + Hive + 火山引擎 + Supabase |
+| 2026-06-09 | 新增 AI 本地会话模型与顾问页会话历史持久化说明 |

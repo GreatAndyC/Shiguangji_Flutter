@@ -1,4 +1,5 @@
 import 'package:hive_flutter/hive_flutter.dart';
+import '../models/ai/ai_chat_session.dart';
 import '../models/core/food_record.dart';
 import '../models/core/exercise_record.dart';
 import '../models/core/weight_record.dart';
@@ -12,6 +13,7 @@ class LocalDbService {
   static const String exerciseRecordsBox = 'exercise_records';
   static const String weightRecordsBox = 'weight_records';
   static const String waterLogsBox = 'water_logs';
+  static const String aiChatSessionsBox = 'ai_chat_sessions';
   static const String userProfileBox = 'user_profile';
   static const String appSettingsBox = 'app_settings';
 
@@ -27,6 +29,7 @@ class LocalDbService {
     await Hive.openBox(exerciseRecordsBox);
     await Hive.openBox(weightRecordsBox);
     await Hive.openBox(waterLogsBox);
+    await Hive.openBox(aiChatSessionsBox);
     await Hive.openBox(userProfileBox);
     await Hive.openBox(appSettingsBox);
 
@@ -198,6 +201,24 @@ class LocalDbService {
   static Future<void> deleteWaterLog(int id) async {
     final box = Hive.box(waterLogsBox);
     await box.delete(id.toString());
+  }
+
+  // ─── AiChatSession ───
+
+  static List<AiChatSession> getAllAiChatSessions() {
+    final box = Hive.box(aiChatSessionsBox);
+    return box.values.map((v) => AiChatSession.fromJson(v as Map)).toList()
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+  }
+
+  static Future<void> saveAiChatSession(AiChatSession session) async {
+    final box = Hive.box(aiChatSessionsBox);
+    await box.put(session.id, session.toJson());
+  }
+
+  static Future<void> deleteAiChatSession(String id) async {
+    final box = Hive.box(aiChatSessionsBox);
+    await box.delete(id);
   }
 
   static List<FoodRecord> getFoodRecordsByDateRange(
