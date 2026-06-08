@@ -1,0 +1,64 @@
+# iOS 截图目录说明
+
+本目录用于存放 `../ShiguangJi` 原生 iOS 项目的截图基线。
+
+建议目录结构：
+
+```text
+docs/ui-baseline/ios/
+  onboarding/
+  main-tabs/
+  subflows/
+  modals-and-overlays/
+```
+
+建议命名：
+
+```text
+01-onboarding-welcome.png
+02-onboarding-gender.png
+03-home-top.png
+04-home-middle.png
+05-home-bottom.png
+06-home-fab-expanded.png
+07-stats-default.png
+08-history-calendar.png
+09-ai-consent.png
+10-ai-welcome.png
+11-settings-top.png
+12-settings-bottom.png
+```
+
+长页面补图规则：
+
+```text
+同一个页面至少保留：
+- top
+- middle
+- bottom
+
+可交互状态额外保留：
+- fab-expanded
+- drawer-open
+- consent-modal
+- date-picker
+- detail-sheet
+```
+
+当前状态：
+
+- 页面清单与交互清单已整理到
+  - `/Users/andycao/Documents/Project/shiguangji_flutter/docs/ios_project_architecture_and_pages.md`
+- 当前已采的主页面截图：
+  - `main-tabs/01-home-top.png`
+  - `main-tabs/01-home-middle.png`
+  - `main-tabs/01-home-bottom.png`
+  - `main-tabs/01-home-fab-expanded.png`
+  - `main-tabs/02-main-stats.png`
+  - `main-tabs/03-main-history.png`
+  - `main-tabs/04-main-ai-advisor.png`
+  - `main-tabs/04-ai-after-consent.png`
+  - `main-tabs/05-main-settings.png`
+  - `main-tabs/05-settings-scrolled.png`
+  - `onboarding/01-onboarding-welcome.png`
+- 原生 iOS 截图仍在持续补采，未完成项见主文档第 7 节
