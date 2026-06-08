@@ -18,11 +18,13 @@ class AiQuickAction {
   final String title;
   final String description;
   final String prompt;
+  final String tag;
 
   const AiQuickAction({
     required this.title,
     required this.description,
     required this.prompt,
+    required this.tag,
   });
 }
 
@@ -374,21 +376,25 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
         title: '今日热量回顾',
         description: '看看今天还剩多少热量预算',
         prompt: '帮我看看今天的热量还差多少？',
+        tag: '热量',
       ),
       AiQuickAction(
         title: '下一餐建议',
         description: '根据今天记录给出更均衡的搭配',
         prompt: '根据我今天的记录，给我一个下一餐建议。',
+        tag: '饮食',
       ),
       AiQuickAction(
         title: '补水提醒',
         description: '判断今天饮水是否达标',
         prompt: '我今天的饮水情况怎么样？',
+        tag: '饮水',
       ),
       AiQuickAction(
         title: '运动恢复',
         description: '训练后吃什么更合适',
         prompt: '根据我今天的运动记录，给我一个恢复建议。',
+        tag: '恢复',
       ),
     ];
   }

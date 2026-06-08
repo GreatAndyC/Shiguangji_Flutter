@@ -33,6 +33,9 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(aiChatViewModelProvider);
     final viewModel = ref.read(aiChatViewModelProvider.notifier);
+    final userName = (state.profile?.nickname ?? '').trim().isNotEmpty
+        ? state.profile!.nickname.trim()
+        : '你';
 
     if (_controller.text != state.draft) {
       _controller.text = state.draft;
@@ -53,83 +56,56 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
           ),
         _ => Stack(
             children: [
-              SafeArea(
-                bottom: false,
-                child: Column(
-                  children: [
-                    AiTopNavigationBar(
-                      title: state.currentSessionTitle,
-                      onMenuTap: viewModel.toggleSidebar,
-                      onNewChatTap: viewModel.startNewChat,
-                    ),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: FocusScope.of(context).unfocus,
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.pageHorizontal,
-                            AppSpacing.pageTop,
-                            AppSpacing.pageHorizontal,
-                            AppSpacing.huge,
-                          ),
-                          children: [
-                            if (!state.hasMessages) ...[
-                              AiBriefingCard(briefing: state.briefing),
-                              const SizedBox(height: AppSpacing.sectionSpacing),
-                              Text(
-                                '快速开始',
-                                style: AppTextStyles.footnote.copyWith(
-                                  color: AppColors.textSecondary,
-                                  fontWeight: FontWeight.w700,
-                                ),
+              Container(
+                decoration: const BoxDecoration(
+                  color: AppColors.background,
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: Column(
+                    children: [
+                      AiTopNavigationBar(
+                        title: state.currentSessionTitle,
+                        onMenuTap: viewModel.toggleSidebar,
+                        onNewChatTap: viewModel.startNewChat,
+                      ),
+                      Expanded(
+                        child: Container(
+                          color: AppColors.fill.withValues(alpha: 0.22),
+                          child: GestureDetector(
+                            onTap: FocusScope.of(context).unfocus,
+                            child: ListView(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.pageHorizontal,
+                                AppSpacing.pageTop,
+                                AppSpacing.pageHorizontal,
+                                AppSpacing.huge,
                               ),
-                              const SizedBox(height: AppSpacing.md),
-                              ...state.quickActions.map((action) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                      bottom: AppSpacing.base),
-                                  child: AiQuickActionCard(
-                                    action: action,
-                                    onTap: () =>
-                                        viewModel.triggerQuickAction(action),
+                              children: [
+                                AiConversationCanvas(
+                                  hasMessages: state.hasMessages,
+                                  userName: userName,
+                                  briefing: state.briefing,
+                                  quickActions: state.quickActions,
+                                  messages: state.messages,
+                                  onQuickActionTap:
+                                      viewModel.triggerQuickAction,
+                                ),
+                                if (state.composeStatus ==
+                                        AiComposeStatus.error &&
+                                    state.errorMessage != null) ...[
+                                  const SizedBox(height: AppSpacing.base),
+                                  AppInlineErrorBanner(
+                                    message: state.errorMessage!,
                                   ),
-                                );
-                              }),
-                            ] else ...[
-                              AiBriefingCard(briefing: state.briefing),
-                              const SizedBox(height: AppSpacing.sectionSpacing),
-                              ...state.messages.map((message) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(
-                                      bottom: AppSpacing.base),
-                                  child: Align(
-                                    alignment: message.role.name == 'user'
-                                        ? Alignment.centerRight
-                                        : Alignment.centerLeft,
-                                    child: AiChatBubble(message: message),
-                                  ),
-                                );
-                              }),
-                            ],
-                            if (state.composeStatus == AiComposeStatus.error &&
-                                state.errorMessage != null) ...[
-                              const SizedBox(height: AppSpacing.base),
-                              AppInlineErrorBanner(
-                                  message: state.errorMessage!),
-                            ],
-                          ],
+                                ],
+                              ],
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    SafeArea(
-                      top: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.pageHorizontal,
-                          0,
-                          AppSpacing.pageHorizontal,
-                          AppSpacing.pageHorizontal,
-                        ),
+                      SafeArea(
+                        top: false,
                         child: AiInputShell(
                           controller: _controller,
                           onChanged: viewModel.updateDraft,
@@ -138,24 +114,20 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                               state.composeStatus == AiComposeStatus.sending,
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                child: AiSessionDrawer(
-                  key: ValueKey(state.sidebarStatus),
-                  isVisible: state.sidebarStatus == AiSidebarStatus.visible,
-                  currentSessionId: state.currentSessionId,
-                  searchQuery: state.searchQuery,
-                  sessions: state.visibleSessions,
-                  onSearchChanged: viewModel.updateSearchQuery,
-                  onClose: viewModel.hideSidebar,
-                  onNewChat: viewModel.startNewChat,
-                  onSessionTap: viewModel.selectSession,
-                  onDeleteSession: viewModel.deleteSession,
-                ),
+              AiSessionDrawer(
+                isVisible: state.sidebarStatus == AiSidebarStatus.visible,
+                currentSessionId: state.currentSessionId,
+                searchQuery: state.searchQuery,
+                sessions: state.visibleSessions,
+                onSearchChanged: viewModel.updateSearchQuery,
+                onClose: viewModel.hideSidebar,
+                onNewChat: viewModel.startNewChat,
+                onSessionTap: viewModel.selectSession,
+                onDeleteSession: viewModel.deleteSession,
               ),
             ],
           ),
