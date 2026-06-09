@@ -83,6 +83,10 @@ docs/ui-baseline/ios/
   - `subflows/07-settings-health-bottom.png`
   - `subflows/08-settings-app-settings-section.png`
   - `subflows/09-settings-apple-login-alert.png`
+  - `subflows/10-settings-ai-service-top.png`
+  - `subflows/11-settings-general-top.png`
+  - `subflows/12-settings-about-top.png`
+  - `subflows/13-settings-paywall-sheet.png`
 - 原生 iOS 截图仍在持续补采，未完成项见主文档第 7 节
 
 补充规则：
@@ -100,3 +104,12 @@ docs/ui-baseline/ios/
   - `Menu`
   - `System Prompt`
   - `External Link`
+
+当前已验证的设置页交互结果：
+
+- `通过 Apple 登录` -> `System Prompt`
+- `健康信息` -> `Push`
+- `AI 服务设置` -> `Push`
+- `通用设置` -> `Push`
+- `关于 & 帮助` -> `Push`
+- `立即升级` -> `Sheet`

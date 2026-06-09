@@ -534,6 +534,10 @@
 | 设置 - 健康数据页 | 已截图，下半段 | `docs/ui-baseline/ios/subflows/07-settings-health-bottom.png` |
 | 设置 - 应用设置分组区 | 已截图，滚动到分组位置 | `docs/ui-baseline/ios/subflows/08-settings-app-settings-section.png` |
 | 设置 - Apple 登录提示弹窗 | 已截图，按钮点击后状态 | `docs/ui-baseline/ios/subflows/09-settings-apple-login-alert.png` |
+| 设置 - AI 服务设置页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/10-settings-ai-service-top.png` |
+| 设置 - 通用设置页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/11-settings-general-top.png` |
+| 设置 - 关于与帮助页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/12-settings-about-top.png` |
+| 设置 - 付费墙 | 已截图，会员卡点击后状态 | `docs/ui-baseline/ios/subflows/13-settings-paywall-sheet.png` |
 
 ### 7.4 子流程交互清单
 
@@ -590,10 +594,14 @@
   - `健康数据` 顶部与下半段
   - `应用设置` 分组区
   - `通过 Apple 登录` 按钮触发后的系统提示弹窗
+  - `AI 服务设置`
+  - `通用设置`
+  - `关于 & 帮助`
+  - `PaywallView`
 - 关键交互：
   - `立即升级`
     - 效果：打开 `PaywallView` sheet
-    - 当前状态：已从源码确认，仍待截图
+    - 截图：`docs/ui-baseline/ios/subflows/13-settings-paywall-sheet.png`
   - `通过 Apple 登录`
     - 效果：弹出系统提示，要求先在系统设置中登录 Apple 账户
     - 截图：`docs/ui-baseline/ios/subflows/09-settings-apple-login-alert.png`
@@ -602,21 +610,19 @@
     - 截图：`docs/ui-baseline/ios/subflows/07-settings-health-top.png`
   - `AI 服务设置`
     - 效果：Push 到 `AiServiceSettingsView`
-    - 当前状态：已从源码确认，仍待截图
+    - 截图：`docs/ui-baseline/ios/subflows/10-settings-ai-service-top.png`
   - `通用设置`
     - 效果：Push 到 `GeneralSettingsView`
-    - 当前状态：已从源码确认，仍待截图
+    - 截图：`docs/ui-baseline/ios/subflows/11-settings-general-top.png`
   - `关于 & 帮助`
     - 效果：Push 到 `AboutView`
-    - 当前状态：已从源码确认，仍待截图
+    - 截图：`docs/ui-baseline/ios/subflows/12-settings-about-top.png`
   - `关注小红书`
     - 效果：外链打开小红书主页
   - `预览空白数据`
     - 效果：打开调试预览 sheet
 - 当前缺口：
-  - `AiServiceSettingsView`、`GeneralSettingsView`、`AboutView`、`PaywallView` 仍待补采
   - `DataExportView`、`TokenUsageStatsView`、`RedeemCodeView` 仍待补采
-  - 仍待补采 `AddRecordView` 四个分页
 
 #### StatsView
 
@@ -704,11 +710,10 @@
     - 效果：弹确认框，确认后执行 `logout()`
 - 当前缺口：
   - 仍待补采 `QuickLanguageMenu` 弹出态
-  - 仍待补采 `HealthDataEditView`
-  - 仍待补采 `AiServiceSettingsView`
-  - 仍待补采 `GeneralSettingsView`
-  - 仍待补采 `AboutView`
-  - 仍待补采 `PaywallView`
+  - 仍待补采 `DataExportView`
+  - 仍待补采 `AdvancedOptionsView`
+  - 仍待补采 `MealTimeSettingsView`
+  - 仍待补采 `NotificationsView`
 
 ### 已确认可运行的基础条件
 
@@ -718,20 +723,25 @@
 
 ### 当前仍需继续补齐的内容
 
-- Onboarding 剩余 12 个步骤页
-- `AddRecordView` 及其四个分页
+- `OnboardingPlanSummaryView` 中段/底部滚动态
+- `LoginView` 与通知系统权限弹窗
 - `FoodDatabase` 全链路页面
 - 历史详情、AI 侧栏、AI 对话态、运动详情、日期选择器等交互态
-- 设置子页面与付费墙
+- 设置中的 `QuickLanguageMenu / DataExport / AdvancedOptions / MealTimeSettings / Notifications`
 - 页面之间的跳转关系图
 
 ## 8. 下一步建议
 
-1. 先把 `main-tabs/` 下的交互态补齐：
+1. 先把 `FoodDatabase` 和设置内部二级页补齐：
+   - `DataExportView`
+   - `AdvancedOptionsView`
+   - `MealTimeSettingsView`
+   - `NotificationsView`
+   - `SelectedFoodsView / FoodQuantityView`
+2. 再补 `main-tabs/` 下还缺的交互态：
    - `DateNavigator`
    - `DayExerciseDetailView`
    - `HistoryDailyListView`
    - AI 历史侧栏
-   - 设置子页面
-2. 再采集 `AddRecord / FoodDatabase / Settings 子页 / Paywall`。
-3. 最后补完 `Onboarding` 全流程截图，把每一步入口、标题、按钮行为补入文档。
+   - AI 对话态
+3. 最后补 `OnboardingPlanSummary` 的滚动态和 `LoginView`，把引导流文档补成完整闭环。
