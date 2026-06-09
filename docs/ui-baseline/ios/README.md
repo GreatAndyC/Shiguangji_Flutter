@@ -65,6 +65,8 @@ docs/ui-baseline/ios/
   - `onboarding/11-onboarding-generating-finished.png`
   - `onboarding/12-onboarding-complete.png`
   - `onboarding/13-onboarding-plan-summary-top.png`
+  - `onboarding/13-onboarding-plan-summary-middle.png`
+  - `onboarding/14-login-view-top.png`
   - `main-tabs/01-home-top.png`
   - `main-tabs/01-home-middle.png`
   - `main-tabs/01-home-bottom.png`
@@ -133,3 +135,7 @@ docs/ui-baseline/ios/
 当前已验证的引导流通知交互结果：
 
 - 通知页 `允许` -> `System Prompt`
+
+当前已验证的引导流账号入口结果：
+
+- 欢迎页 `登录` -> `FullScreen`

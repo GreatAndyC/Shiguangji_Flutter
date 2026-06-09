@@ -410,6 +410,8 @@
 | 生成页 | 已截图，完成态 | `docs/ui-baseline/ios/onboarding/11-onboarding-generating-finished.png` |
 | 完成页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/12-onboarding-complete.png` |
 | 计划总结页 | 已截图，顶部 | `docs/ui-baseline/ios/onboarding/13-onboarding-plan-summary-top.png` |
+| 计划总结页 | 已截图，中段 | `docs/ui-baseline/ios/onboarding/13-onboarding-plan-summary-middle.png` |
+| 登录页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/14-login-view-top.png` |
 
 ### 7.1.1 Onboarding 交互清单
 
@@ -468,8 +470,7 @@
   - 计划总结页
     - 效果：点击继续执行 `completeOnboarding()`，把 `hasSeenOnboarding` 置为 `true`
 - 当前缺口：
-  - `LoginView` 仍待单独补采
-  - 计划总结页的中段/底部滚动态仍待补采
+  - 计划总结页的底部滚动态仍待补采
 
 #### Main Tabs
 
@@ -765,8 +766,7 @@
 
 ### 当前仍需继续补齐的内容
 
-- `OnboardingPlanSummaryView` 中段/底部滚动态
-- `LoginView`
+- `OnboardingPlanSummaryView` 底部滚动态
 - `FoodDatabase` 的 `CreateMealView / GlobalSearchResultsView`
 - 历史详情、AI 侧栏、AI 对话态、运动详情、日期选择器等交互态
 - 设置中的 `QuickLanguageMenu / DataExport / AdvancedOptions / MealTimeSettings / Notifications`
@@ -786,4 +786,4 @@
    - `HistoryDailyListView`
    - AI 历史侧栏
    - AI 对话态
-3. 最后补 `OnboardingPlanSummary` 的滚动态和 `LoginView`，把引导流文档补成完整闭环。
+3. 最后补 `OnboardingPlanSummary` 的底部滚动态，把引导流文档补成完整闭环。
