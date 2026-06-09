@@ -60,6 +60,7 @@ docs/ui-baseline/ios/
   - `onboarding/08-onboarding-result.png`
   - `onboarding/09-onboarding-speed.png`
   - `onboarding/10-onboarding-notification.png`
+  - `onboarding/10-onboarding-notification-system-prompt.png`
   - `onboarding/11-onboarding-generating-start.png`
   - `onboarding/11-onboarding-generating-finished.png`
   - `onboarding/12-onboarding-complete.png`
@@ -87,6 +88,11 @@ docs/ui-baseline/ios/
   - `subflows/11-settings-general-top.png`
   - `subflows/12-settings-about-top.png`
   - `subflows/13-settings-paywall-sheet.png`
+  - `subflows/14-food-database-search-top.png`
+  - `subflows/15-food-quantity-top.png`
+  - `subflows/16-selected-foods-top.png`
+  - `subflows/17-food-database-meals-tab-empty.png`
+  - `subflows/18-create-food-sheet-top.png`
 - 原生 iOS 截图仍在持续补采，未完成项见主文档第 7 节
 
 补充规则：
@@ -113,3 +119,17 @@ docs/ui-baseline/ios/
 - `通用设置` -> `Push`
 - `关于 & 帮助` -> `Push`
 - `立即升级` -> `Sheet`
+
+当前已验证的食物数据库交互结果：
+
+- `搜索食物数据库` -> `Push`
+- `餐品` 页签 -> `Tab 切换`
+- `创建餐品` -> `Sheet`
+- `我的食物` 页签中的 `创建食物` -> `Sheet`
+- `食物列表项` -> `Push`
+- `添加到列表` -> `本地状态更新`
+- `已选 n 项` -> `Push`
+
+当前已验证的引导流通知交互结果：
+
+- 通知页 `允许` -> `System Prompt`

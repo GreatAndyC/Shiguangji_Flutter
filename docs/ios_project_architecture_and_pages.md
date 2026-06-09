@@ -405,6 +405,7 @@
 | 结果页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/08-onboarding-result.png` |
 | 速度页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/09-onboarding-speed.png` |
 | 通知页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/10-onboarding-notification.png` |
+| 通知页 - 系统权限弹窗 | 已截图，点击允许后的系统弹窗 | `docs/ui-baseline/ios/onboarding/10-onboarding-notification-system-prompt.png` |
 | 生成页 | 已截图，开始态 | `docs/ui-baseline/ios/onboarding/11-onboarding-generating-start.png` |
 | 生成页 | 已截图，完成态 | `docs/ui-baseline/ios/onboarding/11-onboarding-generating-finished.png` |
 | 完成页 | 已截图，首屏 | `docs/ui-baseline/ios/onboarding/12-onboarding-complete.png` |
@@ -457,6 +458,7 @@
       - 效果：直接进入生成页
     - `允许`
       - 效果：触发系统通知权限请求，然后进入生成页
+      - 截图：`docs/ui-baseline/ios/onboarding/10-onboarding-notification-system-prompt.png`
     - 底部 `继续`
       - 效果：同样会触发权限请求逻辑
   - 生成页
@@ -468,7 +470,6 @@
 - 当前缺口：
   - `LoginView` 仍待单独补采
   - 计划总结页的中段/底部滚动态仍待补采
-  - 通知页的系统权限弹窗仍待补采
 
 #### Main Tabs
 
@@ -538,6 +539,11 @@
 | 设置 - 通用设置页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/11-settings-general-top.png` |
 | 设置 - 关于与帮助页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/12-settings-about-top.png` |
 | 设置 - 付费墙 | 已截图，会员卡点击后状态 | `docs/ui-baseline/ios/subflows/13-settings-paywall-sheet.png` |
+| 食物数据库 - 搜索主页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/14-food-database-search-top.png` |
+| 食物数据库 - 调整数量页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/15-food-quantity-top.png` |
+| 食物数据库 - 已选食物页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/16-selected-foods-top.png` |
+| 食物数据库 - 餐品页空状态 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/17-food-database-meals-tab-empty.png` |
+| 食物数据库 - 我的食物创建页 | 已截图，按钮点击后状态 | `docs/ui-baseline/ios/subflows/18-create-food-sheet-top.png` |
 
 ### 7.4 子流程交互清单
 
@@ -565,7 +571,7 @@
     - 当前状态：已从源码确认，仍待真机/模拟器补采
   - 饮食页 `搜索食物数据库`
     - 效果：Push 到 `FoodDatabaseSearchView`
-    - 当前状态：已从源码确认，仍待单独截图
+    - 截图：`docs/ui-baseline/ios/subflows/14-food-database-search-top.png`
   - 运动页 `选择运动类型`
     - 效果：打开 `SelectExerciseView` sheet
   - 运动页 `识别运动`
@@ -579,8 +585,44 @@
   - 饮水页 `保存记录`
     - 效果：保存饮水记录并返回
 - 当前缺口：
-  - `FoodDatabaseSearchView`、`SelectedFoodsView`、`FoodQuantityView` 仍待补采
   - `SelectExerciseView` sheet 仍待补采
+
+#### FoodDatabase
+
+- 源码：
+  - `Views/FoodDatabase/FoodDatabaseSearchView.swift`
+  - `Views/FoodDatabase/SelectedFoodsView.swift`
+  - `Views/FoodDatabase/FoodQuantityView.swift`
+  - `Views/FoodDatabase/CreateFoodView.swift`
+- 已截图：
+  - 搜索主页
+  - 食物数量调节页
+  - 已选食物页
+  - 餐品页空状态
+  - 我的食物创建页
+- 关键交互：
+  - 顶部 `全部 / 我的食物 / 餐品`
+    - 效果：切换搜索分类页签
+  - `餐品` 页签中的 `创建餐品`
+    - 效果：Sheet 打开 `CreateMealView`
+    - 截图：`docs/ui-baseline/ios/subflows/17-food-database-meals-tab-empty.png`
+    - 当前状态：入口已补采，`CreateMealView` 本体仍待补采
+  - `我的食物` 页签中的 `创建食物`
+    - 效果：Sheet 打开 `CreateFoodView`
+    - 截图：`docs/ui-baseline/ios/subflows/18-create-food-sheet-top.png`
+  - 列表项点击
+    - 效果：Push 到 `FoodQuantityView`
+    - 截图：`docs/ui-baseline/ios/subflows/15-food-quantity-top.png`
+  - 单项右侧 `+`
+    - 效果：把该食物加入购物车/已选列表
+  - 底部左侧 `已选 n 项`
+    - 效果：Push 到 `SelectedFoodsView`
+    - 截图：`docs/ui-baseline/ios/subflows/16-selected-foods-top.png`
+  - 底部右侧 `添加`
+    - 效果：确认把当前购物车项目回传到记录页
+- 当前缺口：
+  - `CreateMealView` 仍待补采
+  - `GlobalSearchResultsView` 仍待补采
 
 #### Settings 子页面
 
@@ -724,8 +766,8 @@
 ### 当前仍需继续补齐的内容
 
 - `OnboardingPlanSummaryView` 中段/底部滚动态
-- `LoginView` 与通知系统权限弹窗
-- `FoodDatabase` 全链路页面
+- `LoginView`
+- `FoodDatabase` 的 `CreateMealView / GlobalSearchResultsView`
 - 历史详情、AI 侧栏、AI 对话态、运动详情、日期选择器等交互态
 - 设置中的 `QuickLanguageMenu / DataExport / AdvancedOptions / MealTimeSettings / Notifications`
 - 页面之间的跳转关系图
@@ -737,7 +779,7 @@
    - `AdvancedOptionsView`
    - `MealTimeSettingsView`
    - `NotificationsView`
-   - `SelectedFoodsView / FoodQuantityView`
+   - `CreateMealView / GlobalSearchResultsView`
 2. 再补 `main-tabs/` 下还缺的交互态：
    - `DateNavigator`
    - `DayExerciseDetailView`
