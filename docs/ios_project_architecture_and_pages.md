@@ -518,6 +518,104 @@
 - 当前缺口：
   - 仍待补采 `DateNavigator` sheet
   - 仍待补采 `DayExerciseDetailView`
+
+### 7.3 Subflows 截图状态
+
+#### AddRecord 与设置子流程
+
+| 页面 / 状态 | 覆盖状态 | 截图 |
+| --- | --- | --- |
+| 添加记录 - 饮食页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/02-add-record-food-tab.png` |
+| 添加记录 - 运动页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/03-add-record-exercise-tab.png` |
+| 添加记录 - 体重页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/04-add-record-weight-tab.png` |
+| 添加记录 - 饮水页 | 已截图，首屏 | `docs/ui-baseline/ios/subflows/05-add-record-water-tab.png` |
+| 饮食页 - 相册/照片选择器 | 已截图，按钮点击后状态 | `docs/ui-baseline/ios/subflows/06-food-record-photo-picker.png` |
+| 设置 - 健康数据页 | 已截图，顶部 | `docs/ui-baseline/ios/subflows/07-settings-health-top.png` |
+| 设置 - 健康数据页 | 已截图，下半段 | `docs/ui-baseline/ios/subflows/07-settings-health-bottom.png` |
+| 设置 - 应用设置分组区 | 已截图，滚动到分组位置 | `docs/ui-baseline/ios/subflows/08-settings-app-settings-section.png` |
+| 设置 - Apple 登录提示弹窗 | 已截图，按钮点击后状态 | `docs/ui-baseline/ios/subflows/09-settings-apple-login-alert.png` |
+
+### 7.4 子流程交互清单
+
+#### AddRecord
+
+- 源码：
+  - `Views/AddRecord/AddRecordView.swift`
+  - `Views/AddRecord/FoodRecordSection.swift`
+  - `Views/AddRecord/ExerciseRecordSection.swift`
+  - `Views/AddRecord/WeightRecordSection.swift`
+  - `Views/AddRecord/WaterRecordSection.swift`
+- 已截图：
+  - 饮食 / 运动 / 体重 / 饮水四个分页首屏
+  - 饮食页点相册后的系统照片选择器
+- 关键交互：
+  - 顶部分页 `饮食 / 运动 / 体重 / 饮水`
+    - 效果：切换 `TabView(.page)` 的当前记录页
+  - 饮食页 `早餐 / 午餐 / 晚餐 / 加餐`
+    - 效果：切换当前记录的 `mealType`
+  - 饮食页 `相册`
+    - 效果：打开系统照片选择器
+    - 截图：`docs/ui-baseline/ios/subflows/06-food-record-photo-picker.png`
+  - 饮食页 `拍照`
+    - 效果：打开相机识别流程
+    - 当前状态：已从源码确认，仍待真机/模拟器补采
+  - 饮食页 `搜索食物数据库`
+    - 效果：Push 到 `FoodDatabaseSearchView`
+    - 当前状态：已从源码确认，仍待单独截图
+  - 运动页 `选择运动类型`
+    - 效果：打开 `SelectExerciseView` sheet
+  - 运动页 `识别运动`
+    - 效果：当前为禁用态按钮
+  - 体重页 `+ / -` 与滑杆
+    - 效果：实时修改体重值
+  - 体重页 `保存记录`
+    - 效果：保存体重记录并返回
+  - 饮水页 `200 / 250 / 350 / 500 ml`
+    - 效果：一键累加饮水量
+  - 饮水页 `保存记录`
+    - 效果：保存饮水记录并返回
+- 当前缺口：
+  - `FoodDatabaseSearchView`、`SelectedFoodsView`、`FoodQuantityView` 仍待补采
+  - `SelectExerciseView` sheet 仍待补采
+
+#### Settings 子页面
+
+- 源码：
+  - `Views/Settings/SettingsView.swift`
+  - `Views/Settings/SubPages/HealthDataEditView.swift`
+  - `Views/Settings/SubPages/AiServiceSettingsView.swift`
+  - `Views/Settings/SubPages/GeneralSettingsView.swift`
+  - `Views/Settings/SubPages/AboutView.swift`
+- 已截图：
+  - `健康数据` 顶部与下半段
+  - `应用设置` 分组区
+  - `通过 Apple 登录` 按钮触发后的系统提示弹窗
+- 关键交互：
+  - `立即升级`
+    - 效果：打开 `PaywallView` sheet
+    - 当前状态：已从源码确认，仍待截图
+  - `通过 Apple 登录`
+    - 效果：弹出系统提示，要求先在系统设置中登录 Apple 账户
+    - 截图：`docs/ui-baseline/ios/subflows/09-settings-apple-login-alert.png`
+  - `健康信息`
+    - 效果：Push 到 `HealthDataEditView`
+    - 截图：`docs/ui-baseline/ios/subflows/07-settings-health-top.png`
+  - `AI 服务设置`
+    - 效果：Push 到 `AiServiceSettingsView`
+    - 当前状态：已从源码确认，仍待截图
+  - `通用设置`
+    - 效果：Push 到 `GeneralSettingsView`
+    - 当前状态：已从源码确认，仍待截图
+  - `关于 & 帮助`
+    - 效果：Push 到 `AboutView`
+    - 当前状态：已从源码确认，仍待截图
+  - `关注小红书`
+    - 效果：外链打开小红书主页
+  - `预览空白数据`
+    - 效果：打开调试预览 sheet
+- 当前缺口：
+  - `AiServiceSettingsView`、`GeneralSettingsView`、`AboutView`、`PaywallView` 仍待补采
+  - `DataExportView`、`TokenUsageStatsView`、`RedeemCodeView` 仍待补采
   - 仍待补采 `AddRecordView` 四个分页
 
 #### StatsView

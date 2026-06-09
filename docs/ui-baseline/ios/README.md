@@ -74,4 +74,29 @@ docs/ui-baseline/ios/
   - `main-tabs/04-ai-after-consent.png`
   - `main-tabs/05-main-settings.png`
   - `main-tabs/05-settings-scrolled.png`
+  - `subflows/02-add-record-food-tab.png`
+  - `subflows/03-add-record-exercise-tab.png`
+  - `subflows/04-add-record-weight-tab.png`
+  - `subflows/05-add-record-water-tab.png`
+  - `subflows/06-food-record-photo-picker.png`
+  - `subflows/07-settings-health-top.png`
+  - `subflows/07-settings-health-bottom.png`
+  - `subflows/08-settings-app-settings-section.png`
+  - `subflows/09-settings-apple-login-alert.png`
 - 原生 iOS 截图仍在持续补采，未完成项见主文档第 7 节
+
+补充规则：
+
+- 长页面不仅要保留首屏，还要尽量补到滚动后的下半段。
+- 可交互按钮要同时记录：
+  - 按钮或入口名称
+  - 点按后的结果类型
+  - 对应状态截图
+- 结果类型统一标记为：
+  - `Push`
+  - `Sheet`
+  - `FullScreen`
+  - `Drawer`
+  - `Menu`
+  - `System Prompt`
+  - `External Link`
