@@ -66,6 +66,7 @@ docs/ui-baseline/ios/
   - `onboarding/12-onboarding-complete.png`
   - `onboarding/13-onboarding-plan-summary-top.png`
   - `onboarding/13-onboarding-plan-summary-middle.png`
+  - `onboarding/13-onboarding-plan-summary-bottom.png`
   - `onboarding/14-login-view-top.png`
   - `main-tabs/01-home-top.png`
   - `main-tabs/01-home-middle.png`
@@ -139,3 +140,7 @@ docs/ui-baseline/ios/
 当前已验证的引导流账号入口结果：
 
 - 欢迎页 `登录` -> `FullScreen`
+
+当前已补齐的长页面滚动态：
+
+- `OnboardingPlanSummaryView` -> `top / middle / bottom`
