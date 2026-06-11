@@ -131,7 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       const SizedBox(height: AppSpacing.sectionSpacing),
                       DietTimeline(
                         date: state.selectedDate,
-                        timelineRecords: state.timelineFoodRecords,
+                        mealSections: state.mealSections,
                         totalCalories: state.consumedCalories,
                         totalCarbs: state.consumedCarbs,
                         totalProtein: state.consumedProtein,

@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../config/design_system.dart';
 import '../models/core/food_record.dart';
+import '../models/home/home_meal_section.dart';
 
-/// 首页饮食时间线 — 对齐 iOS 的按时间顺序展示
+/// 首页饮食时间线 — 首页可见餐次中心
 class DietTimeline extends StatelessWidget {
   final DateTime date;
-  final List<FoodRecord> timelineRecords;
+  final List<HomeMealSection> mealSections;
   final int totalCalories;
   final int totalCarbs;
   final int totalProtein;
@@ -15,7 +16,7 @@ class DietTimeline extends StatelessWidget {
   const DietTimeline({
     super.key,
     required this.date,
-    required this.timelineRecords,
+    required this.mealSections,
     required this.totalCalories,
     required this.totalCarbs,
     required this.totalProtein,
@@ -25,7 +26,10 @@ class DietTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isToday = _isToday(date);
-    final totalCount = timelineRecords.length;
+    final totalCount = mealSections.fold<int>(
+      0,
+      (sum, section) => sum + section.records.length,
+    );
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -42,19 +46,15 @@ class DietTimeline extends StatelessWidget {
             totalFat: totalFat,
           ),
           const SizedBox(height: AppSpacing.xl),
-          if (totalCount == 0)
-            _TimelineEmptyState(isToday: isToday)
-          else
-            Column(
-              children: List.generate(
-                timelineRecords.length,
-                (index) => _TimelineItemCard(
-                  record: timelineRecords[index],
-                  isFirst: index == 0,
-                  isLast: index == timelineRecords.length - 1,
-                ),
+          ...mealSections.map((section) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.sectionSpacing),
+              child: _MealSectionCard(
+                section: section,
+                isToday: isToday,
               ),
-            ),
+            );
+          }),
         ],
       ),
     );
@@ -96,15 +96,13 @@ class _TimelineHeader extends StatelessWidget {
                   color: AppColors.textPrimary,
                 ),
               ),
-              if (totalCount > 0) ...[
-                const SizedBox(height: AppSpacing.stackXs),
-                Text(
-                  '共 $totalCount 条记录',
-                  style: AppTextStyles.caption1.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              const SizedBox(height: AppSpacing.stackXs),
+              Text(
+                totalCount == 0 ? '按餐次查看今天还缺哪些记录' : '共 $totalCount 条记录',
+                style: AppTextStyles.caption1.copyWith(
+                  color: AppColors.textSecondary,
                 ),
-              ],
+              ),
             ],
           ),
         ),
@@ -165,10 +163,92 @@ class _TimelineHeader extends StatelessWidget {
   }
 }
 
-class _TimelineEmptyState extends StatelessWidget {
+class _MealSectionCard extends StatelessWidget {
+  final HomeMealSection section;
   final bool isToday;
 
-  const _TimelineEmptyState({
+  const _MealSectionCard({
+    required this.section,
+    required this.isToday,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final style = _mealStyleFor(section.mealType);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: style.color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              ),
+              child: Icon(
+                style.icon,
+                color: style.color,
+                size: AppSpacing.xl,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.base),
+            Expanded(
+              child: Text(
+                style.label,
+                style: AppTextStyles.headline.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (section.records.isNotEmpty)
+              Text(
+                '${section.records.length} 条 · ${section.totalCalories} kcal',
+                style: AppTextStyles.caption1.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              )
+            else
+              Text(
+                '暂无记录',
+                style: AppTextStyles.caption1.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.base),
+        if (section.records.isEmpty)
+          _MealEmptyState(
+            style: style,
+            isToday: isToday,
+          )
+        else
+          Column(
+            children: List.generate(
+              section.records.length,
+              (index) => _TimelineItemCard(
+                record: section.records[index],
+                isFirst: index == 0,
+                isLast: index == section.records.length - 1,
+                forceMealStyle: style,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _MealEmptyState extends StatelessWidget {
+  final _MealTimelineStyle style;
+  final bool isToday;
+
+  const _MealEmptyState({
+    required this.style,
     required this.isToday,
   });
 
@@ -176,45 +256,50 @@ class _TimelineEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xxl,
-        vertical: AppSpacing.huge + AppSpacing.base,
-      ),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.fill.withValues(alpha: 0.4),
+        color: style.color.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        boxShadow: AppShadows.card,
+        border: Border.all(
+          color: style.color.withValues(alpha: 0.18),
+        ),
       ),
-      child: Column(
+      child: Row(
         children: [
           Container(
-            width: 80,
-            height: 80,
+            width: 52,
+            height: 52,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.primary.withValues(alpha: 0.1),
+              color: style.color.withValues(alpha: 0.12),
             ),
             child: Icon(
-              Icons.restaurant_menu_rounded,
-              size: AppSpacing.huge + AppSpacing.base,
-              color: AppColors.primary.withValues(alpha: 0.6),
+              style.icon,
+              color: style.color,
+              size: AppSpacing.xxl,
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            isToday ? '今天还没有饮食记录' : '这一天还没有饮食记录',
-            style: AppTextStyles.subheadline.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
+          const SizedBox(width: AppSpacing.base),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isToday ? '这一餐还没记录' : '这一天的这餐暂无记录',
+                  style: AppTextStyles.subheadline.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.stackSm),
+                Text(
+                  '可以从右下角 + 快速补上 ${style.label}。',
+                  style: AppTextStyles.caption1.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            '点击右下角的 + 按钮开始记录',
-            style: AppTextStyles.footnote.copyWith(
-              color: AppColors.textSecondary,
-            ),
-            textAlign: TextAlign.center,
           ),
         ],
       ),
@@ -226,16 +311,18 @@ class _TimelineItemCard extends StatelessWidget {
   final FoodRecord record;
   final bool isFirst;
   final bool isLast;
+  final _MealTimelineStyle forceMealStyle;
 
   const _TimelineItemCard({
     required this.record,
     required this.isFirst,
     required this.isLast,
+    required this.forceMealStyle,
   });
 
   @override
   Widget build(BuildContext context) {
-    final style = _mealStyleFor(record.mealType);
+    final style = forceMealStyle;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.base),

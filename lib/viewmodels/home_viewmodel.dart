@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/core/exercise_record.dart';
 import '../models/core/food_record.dart';
 import '../models/core/water_log.dart';
+import '../models/home/home_meal_section.dart';
 import '../models/user/app_settings.dart';
 import '../models/user/user_profile.dart';
 import '../providers/refresh_providers.dart';
@@ -29,6 +30,7 @@ class HomeViewState {
   final AppSettings? settings;
   final List<FoodRecord> foodRecords;
   final List<FoodRecord> timelineFoodRecords;
+  final List<HomeMealSection> mealSections;
   final List<WaterLog> waterLogs;
   final List<ExerciseRecord> exerciseRecords;
   final int consumedCalories;
@@ -51,6 +53,7 @@ class HomeViewState {
     this.settings,
     this.foodRecords = const [],
     this.timelineFoodRecords = const [],
+    this.mealSections = const [],
     this.waterLogs = const [],
     this.exerciseRecords = const [],
     this.consumedCalories = 0,
@@ -78,6 +81,7 @@ class HomeViewState {
     AppSettings? settings,
     List<FoodRecord>? foodRecords,
     List<FoodRecord>? timelineFoodRecords,
+    List<HomeMealSection>? mealSections,
     List<WaterLog>? waterLogs,
     List<ExerciseRecord>? exerciseRecords,
     int? consumedCalories,
@@ -100,6 +104,7 @@ class HomeViewState {
       settings: settings ?? this.settings,
       foodRecords: foodRecords ?? this.foodRecords,
       timelineFoodRecords: timelineFoodRecords ?? this.timelineFoodRecords,
+      mealSections: mealSections ?? this.mealSections,
       waterLogs: waterLogs ?? this.waterLogs,
       exerciseRecords: exerciseRecords ?? this.exerciseRecords,
       consumedCalories: consumedCalories ?? this.consumedCalories,
@@ -163,6 +168,7 @@ class HomeViewModel extends StateNotifier<HomeViewState> {
       final macroTargets = _buildMacroTargets(profile);
       final suggestedMealType = _resolveSuggestedMealType(settings);
       final timelineFoodRecords = _sortTimelineFoodRecords(foods);
+      final mealSections = _buildMealSections(timelineFoodRecords);
       final hasAnyData =
           foods.isNotEmpty || waterLogs.isNotEmpty || exercises.isNotEmpty;
 
@@ -173,6 +179,7 @@ class HomeViewModel extends StateNotifier<HomeViewState> {
         settings: settings,
         foodRecords: foods,
         timelineFoodRecords: timelineFoodRecords,
+        mealSections: mealSections,
         waterLogs: waterLogs,
         exerciseRecords: exercises,
         consumedCalories: consumedCalories,
@@ -230,6 +237,21 @@ class HomeViewModel extends StateNotifier<HomeViewState> {
       (left, right) => left.recordedAt.compareTo(right.recordedAt),
     );
     return sortedRecords;
+  }
+
+  List<HomeMealSection> _buildMealSections(List<FoodRecord> records) {
+    return MealType.values.map((mealType) {
+      final mealRecords =
+          records.where((record) => record.mealType == mealType).toList();
+      final totalCalories = mealRecords
+          .fold<double>(0, (sum, record) => sum + record.calories)
+          .round();
+      return HomeMealSection(
+        mealType: mealType,
+        records: mealRecords,
+        totalCalories: totalCalories,
+      );
+    }).toList();
   }
 
   HomeMacroTargets _buildMacroTargets(UserProfile? profile) {
