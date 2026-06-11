@@ -14,6 +14,8 @@ enum AiComposeStatus { idle, sending, error }
 
 enum AiSidebarStatus { hidden, visible }
 
+enum AiConsentStatus { required, accepted, declined }
+
 class AiQuickAction {
   final String title;
   final String description;
@@ -35,6 +37,10 @@ class AiDailyBriefing {
   final String waterSummary;
   final String exerciseSummary;
   final String recommendation;
+  final double consumedCalories;
+  final int calorieTarget;
+  final double calorieProgress;
+  final double? currentWeightKg;
 
   const AiDailyBriefing({
     required this.greeting,
@@ -43,6 +49,10 @@ class AiDailyBriefing {
     required this.waterSummary,
     required this.exerciseSummary,
     required this.recommendation,
+    required this.consumedCalories,
+    required this.calorieTarget,
+    required this.calorieProgress,
+    required this.currentWeightKg,
   });
 }
 
@@ -50,6 +60,7 @@ class AiChatViewState {
   final AiChatPageStatus status;
   final AiComposeStatus composeStatus;
   final AiSidebarStatus sidebarStatus;
+  final AiConsentStatus consentStatus;
   final List<AiQuickAction> quickActions;
   final List<AiChatSession> sessions;
   final List<AiChatSession> visibleSessions;
@@ -69,11 +80,12 @@ class AiChatViewState {
     this.status = AiChatPageStatus.idle,
     this.composeStatus = AiComposeStatus.idle,
     this.sidebarStatus = AiSidebarStatus.hidden,
+    this.consentStatus = AiConsentStatus.required,
     this.quickActions = const [],
     this.sessions = const [],
     this.visibleSessions = const [],
     this.currentSessionId = '',
-    this.currentSessionTitle = '新的对话',
+    this.currentSessionTitle = '新对话',
     this.messages = const [],
     this.searchQuery = '',
     this.draft = '',
@@ -85,6 +97,10 @@ class AiChatViewState {
       waterSummary: '',
       exerciseSummary: '',
       recommendation: '',
+      consumedCalories: 0,
+      calorieTarget: 2000,
+      calorieProgress: 0,
+      currentWeightKg: null,
     ),
     this.todayFoodRecords = const [],
     this.todayWaterLogs = const [],
@@ -98,6 +114,7 @@ class AiChatViewState {
     AiChatPageStatus? status,
     AiComposeStatus? composeStatus,
     AiSidebarStatus? sidebarStatus,
+    AiConsentStatus? consentStatus,
     List<AiQuickAction>? quickActions,
     List<AiChatSession>? sessions,
     List<AiChatSession>? visibleSessions,
@@ -117,6 +134,7 @@ class AiChatViewState {
       status: status ?? this.status,
       composeStatus: composeStatus ?? this.composeStatus,
       sidebarStatus: sidebarStatus ?? this.sidebarStatus,
+      consentStatus: consentStatus ?? this.consentStatus,
       quickActions: quickActions ?? this.quickActions,
       sessions: sessions ?? this.sessions,
       visibleSessions: visibleSessions ?? this.visibleSessions,
@@ -153,7 +171,10 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
       final foodRecords = LocalDbService.getFoodRecordsByDate(today);
       final waterLogs = LocalDbService.getWaterLogsByDate(today);
       final exerciseRecords = LocalDbService.getExerciseRecordsByDate(today);
+      final latestWeightRecord =
+          LocalDbService.getRecentWeightRecords(limit: 1);
       final sessions = LocalDbService.getAllAiChatSessions();
+      final hasAiConsent = LocalDbService.getAiConsentGranted();
       final currentSessionId = _resolveCurrentSessionId(
         currentSessionId: state.currentSessionId,
         sessions: sessions,
@@ -164,11 +185,13 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
         status: AiChatPageStatus.success,
         composeStatus: AiComposeStatus.idle,
         sidebarStatus: state.sidebarStatus,
+        consentStatus:
+            hasAiConsent ? AiConsentStatus.accepted : AiConsentStatus.required,
         quickActions: _buildQuickActions(),
         sessions: sessions,
         visibleSessions: _filterSessions(sessions, state.searchQuery),
         currentSessionId: currentSessionId,
-        currentSessionTitle: currentSession?.title ?? '新的对话',
+        currentSessionTitle: currentSession?.title ?? '新对话',
         messages: currentSession?.messages ?? const [],
         searchQuery: state.searchQuery,
         draft: state.draft,
@@ -178,6 +201,9 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
           foodRecords: foodRecords,
           waterLogs: waterLogs,
           exerciseRecords: exerciseRecords,
+          currentWeightKg: latestWeightRecord.isNotEmpty
+              ? latestWeightRecord.first.weight
+              : profile?.weightKg,
         ),
         todayFoodRecords: foodRecords,
         todayWaterLogs: waterLogs,
@@ -225,7 +251,7 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
   void startNewChat() {
     state = state.copyWith(
       currentSessionId: '',
-      currentSessionTitle: '新的对话',
+      currentSessionTitle: '新对话',
       messages: const [],
       draft: '',
       composeStatus: AiComposeStatus.idle,
@@ -267,7 +293,7 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
         sessions: remainingSessions,
         visibleSessions: _filterSessions(remainingSessions, state.searchQuery),
         currentSessionId: nextCurrentSessionId,
-        currentSessionTitle: nextCurrentSession?.title ?? '新的对话',
+        currentSessionTitle: nextCurrentSession?.title ?? '新对话',
         messages: nextCurrentSession?.messages ?? const [],
         sidebarStatus: remainingSessions.isEmpty
             ? AiSidebarStatus.hidden
@@ -279,6 +305,31 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
         errorMessage: '删除会话失败，请稍后重试',
       );
     }
+  }
+
+  Future<void> acceptConsent() async {
+    await LocalDbService.saveAiConsentGranted(true);
+    state = state.copyWith(
+      consentStatus: AiConsentStatus.accepted,
+      errorMessage: null,
+    );
+  }
+
+  Future<void> declineConsent() async {
+    await LocalDbService.saveAiConsentGranted(false);
+    state = state.copyWith(
+      consentStatus: AiConsentStatus.declined,
+      draft: '',
+      composeStatus: AiComposeStatus.idle,
+      errorMessage: null,
+    );
+  }
+
+  void reopenConsent() {
+    state = state.copyWith(
+      consentStatus: AiConsentStatus.required,
+      errorMessage: null,
+    );
   }
 
   Future<void> triggerQuickAction(AiQuickAction action) async {
@@ -373,28 +424,28 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
   List<AiQuickAction> _buildQuickActions() {
     return const [
       AiQuickAction(
-        title: '今日热量回顾',
-        description: '看看今天还剩多少热量预算',
-        prompt: '帮我看看今天的热量还差多少？',
-        tag: '热量',
+        title: '健康建议',
+        description: '根据今天的饮食和运动给出建议',
+        prompt: '根据我今天的记录，给我一些健康建议。',
+        tag: '建议',
       ),
       AiQuickAction(
-        title: '下一餐建议',
-        description: '根据今天记录给出更均衡的搭配',
-        prompt: '根据我今天的记录，给我一个下一餐建议。',
+        title: '皮肤状态',
+        description: '看看饮食和作息会不会影响皮肤',
+        prompt: '结合我今天的记录，皮肤状态需要注意什么？',
+        tag: '皮肤',
+      ),
+      AiQuickAction(
+        title: '饮食复盘',
+        description: '快速回顾今天饮食结构是否均衡',
+        prompt: '帮我复盘一下今天的饮食结构。',
         tag: '饮食',
       ),
       AiQuickAction(
-        title: '补水提醒',
-        description: '判断今天饮水是否达标',
-        prompt: '我今天的饮水情况怎么样？',
-        tag: '饮水',
-      ),
-      AiQuickAction(
-        title: '运动恢复',
-        description: '训练后吃什么更合适',
-        prompt: '根据我今天的运动记录，给我一个恢复建议。',
-        tag: '恢复',
+        title: '今日总结',
+        description: '总结今天的热量、饮水和运动情况',
+        prompt: '总结一下我今天的健康记录。',
+        tag: '总结',
       ),
     ];
   }
@@ -446,6 +497,7 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
     required List<FoodRecord> foodRecords,
     required List<WaterLog> waterLogs,
     required List<ExerciseRecord> exerciseRecords,
+    required double? currentWeightKg,
   }) {
     final userName = (profile?.nickname ?? '').trim().isNotEmpty
         ? profile!.nickname.trim()
@@ -470,6 +522,9 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
     );
     final remainingCalories = calorieTarget - consumedCalories;
     final remainingWater = waterTarget - waterTotal;
+    final calorieProgress = calorieTarget == 0
+        ? 0.0
+        : (consumedCalories / calorieTarget).clamp(0, 1).toDouble();
     final recommendation = remainingCalories > 400
         ? '今天热量空间还比较充足，下一餐优先补蛋白质和蔬菜，避免随手吃高糖零食。'
         : remainingCalories > 0
@@ -491,6 +546,10 @@ class AiChatViewModel extends StateNotifier<AiChatViewState> {
           ? '今天还没有运动记录，可以考虑安排 20 到 30 分钟轻运动。'
           : '今天累计运动 $exerciseMinutes 分钟，约消耗 ${exerciseCalories.toStringAsFixed(0)} kcal。',
       recommendation: recommendation,
+      consumedCalories: consumedCalories,
+      calorieTarget: calorieTarget,
+      calorieProgress: calorieProgress,
+      currentWeightKg: currentWeightKg,
     );
   }
 

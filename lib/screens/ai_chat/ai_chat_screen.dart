@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/design_system.dart';
+import '../../models/user/user_profile.dart';
 import '../../providers/providers.dart';
 import '../../viewmodels/ai_chat_viewmodel.dart';
 import '../../widgets/ai_chat_widgets.dart';
@@ -33,9 +34,8 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(aiChatViewModelProvider);
     final viewModel = ref.read(aiChatViewModelProvider.notifier);
-    final userName = (state.profile?.nickname ?? '').trim().isNotEmpty
-        ? state.profile!.nickname.trim()
-        : '你';
+    final userName = _displayName(state);
+    final isAiUnlocked = state.consentStatus == AiConsentStatus.accepted;
 
     if (_controller.text != state.draft) {
       _controller.text = state.draft;
@@ -57,9 +57,7 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
         _ => Stack(
             children: [
               Container(
-                decoration: const BoxDecoration(
-                  color: AppColors.background,
-                ),
+                color: AppColors.background,
                 child: SafeArea(
                   bottom: false,
                   child: Column(
@@ -70,48 +68,51 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                         onNewChatTap: viewModel.startNewChat,
                       ),
                       Expanded(
-                        child: Container(
-                          color: AppColors.fill.withValues(alpha: 0.22),
-                          child: GestureDetector(
-                            onTap: FocusScope.of(context).unfocus,
-                            child: ListView(
-                              padding: const EdgeInsets.fromLTRB(
-                                AppSpacing.pageHorizontal,
-                                AppSpacing.pageTop,
-                                AppSpacing.pageHorizontal,
-                                AppSpacing.huge,
-                              ),
-                              children: [
-                                AiConversationCanvas(
-                                  hasMessages: state.hasMessages,
-                                  userName: userName,
-                                  briefing: state.briefing,
-                                  quickActions: state.quickActions,
-                                  messages: state.messages,
-                                  onQuickActionTap:
-                                      viewModel.triggerQuickAction,
-                                ),
-                                if (state.composeStatus ==
-                                        AiComposeStatus.error &&
-                                    state.errorMessage != null) ...[
-                                  const SizedBox(height: AppSpacing.base),
-                                  AppInlineErrorBanner(
-                                    message: state.errorMessage!,
-                                  ),
-                                ],
-                              ],
+                        child: GestureDetector(
+                          onTap: FocusScope.of(context).unfocus,
+                          child: ListView(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.pageHorizontal,
+                              AppSpacing.pageTop,
+                              AppSpacing.pageHorizontal,
+                              AppSpacing.huge,
                             ),
+                            children: [
+                              AiConversationCanvas(
+                                hasMessages: state.hasMessages,
+                                userName: userName,
+                                briefing: state.briefing,
+                                quickActions: state.quickActions,
+                                messages: state.messages,
+                                onQuickActionTap: isAiUnlocked
+                                    ? viewModel.triggerQuickAction
+                                    : (_) => viewModel.reopenConsent(),
+                              ),
+                              if (state.composeStatus ==
+                                      AiComposeStatus.error &&
+                                  state.errorMessage != null) ...[
+                                const SizedBox(height: AppSpacing.base),
+                                AppInlineErrorBanner(
+                                  message: state.errorMessage!,
+                                ),
+                              ],
+                            ],
                           ),
                         ),
                       ),
+                      if (state.consentStatus == AiConsentStatus.declined)
+                        AiConsentReminderBanner(
+                          onReviewTap: viewModel.reopenConsent,
+                        ),
                       SafeArea(
                         top: false,
                         child: AiInputShell(
                           controller: _controller,
                           onChanged: viewModel.updateDraft,
-                          onSend: viewModel.sendMessage,
+                          onSend: isAiUnlocked ? viewModel.sendMessage : null,
                           isSending:
                               state.composeStatus == AiComposeStatus.sending,
+                          enabled: isAiUnlocked,
                         ),
                       ),
                     ],
@@ -129,9 +130,26 @@ class _AiChatScreenState extends ConsumerState<AiChatScreen> {
                 onSessionTap: viewModel.selectSession,
                 onDeleteSession: viewModel.deleteSession,
               ),
+              if (state.consentStatus == AiConsentStatus.required)
+                AiConsentOverlay(
+                  onAccept: viewModel.acceptConsent,
+                  onDecline: viewModel.declineConsent,
+                ),
             ],
           ),
       },
     );
+  }
+
+  String _displayName(AiChatViewState state) {
+    final profile = state.profile;
+    final nickname = (profile?.nickname ?? '').trim();
+    if (nickname.isNotEmpty) {
+      return nickname;
+    }
+    if (profile?.gender == UserGender.female) {
+      return '女士';
+    }
+    return '先生';
   }
 }

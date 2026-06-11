@@ -18,48 +18,44 @@ class AiTopNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.cardBg.withValues(alpha: 0.86),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.base,
-          AppSpacing.xxl,
-          AppSpacing.base,
-          AppSpacing.base,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.cardBg.withValues(alpha: 0.8),
-          border: Border(
-            bottom: BorderSide(
-              color: AppColors.separator.withValues(alpha: 0.5),
-            ),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.base,
+        AppSpacing.huge + AppSpacing.sm,
+        AppSpacing.base,
+        AppSpacing.base,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg.withValues(alpha: 0.92),
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.separator.withValues(alpha: 0.55),
           ),
         ),
-        child: Row(
-          children: [
-            _AiCircleIconButton(
-              icon: Icons.menu_rounded,
-              onTap: onMenuTap,
-            ),
-            const SizedBox(width: AppSpacing.base),
-            Expanded(
-              child: Text(
-                title,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.headline.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+      ),
+      child: Row(
+        children: [
+          _AiIconGhostButton(
+            icon: Icons.menu_rounded,
+            onTap: onMenuTap,
+          ),
+          Expanded(
+            child: Text(
+              title,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.headline.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(width: AppSpacing.base),
-            _AiCircleIconButton(
-              icon: Icons.edit_square,
-              onTap: onNewChatTap,
-            ),
-          ],
-        ),
+          ),
+          _AiIconGhostButton(
+            icon: Icons.edit_square,
+            onTap: onNewChatTap,
+          ),
+        ],
       ),
     );
   }
@@ -85,118 +81,134 @@ class AiConversationCanvas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!hasMessages) {
+      return _AiEmptyState(
+        userName: userName,
+        briefing: briefing,
+        quickActions: quickActions,
+        onQuickActionTap: onQuickActionTap,
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (!hasMessages) ...[
-          AiWelcomeHero(
-            userName: userName,
-            briefing: briefing,
-          ),
-          const SizedBox(height: AppSpacing.sectionSpacing),
-          Text(
-            '你可以从这些方向开始',
-            style: AppTextStyles.footnote.copyWith(
-              color: AppColors.textSecondary,
-              fontWeight: FontWeight.w700,
+        AiOverviewCard(
+          briefing: briefing,
+          compact: true,
+        ),
+        const SizedBox(height: AppSpacing.sectionSpacing),
+        ...messages.map((message) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+            child: Align(
+              alignment: message.role == AiChatRole.user
+                  ? Alignment.centerRight
+                  : Alignment.centerLeft,
+              child: AiChatBubble(message: message),
             ),
-          ),
-          const SizedBox(height: AppSpacing.base),
-          AiQuickActionGrid(
-            actions: quickActions,
-            onTap: onQuickActionTap,
-          ),
-        ] else ...[
-          AiBriefingCard(
-            briefing: briefing,
-            compact: true,
-          ),
-          const SizedBox(height: AppSpacing.sectionSpacing),
-          ...messages.map((message) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.lg),
-              child: Align(
-                alignment: message.role == AiChatRole.user
-                    ? Alignment.centerRight
-                    : Alignment.centerLeft,
-                child: AiChatBubble(message: message),
-              ),
-            );
-          }),
-        ],
+          );
+        }),
       ],
     );
   }
 }
 
-class AiWelcomeHero extends StatelessWidget {
+class _AiEmptyState extends StatelessWidget {
   final String userName;
   final AiDailyBriefing briefing;
+  final List<AiQuickAction> quickActions;
+  final ValueChanged<AiQuickAction> onQuickActionTap;
 
-  const AiWelcomeHero({
-    super.key,
+  const _AiEmptyState({
     required this.userName,
     required this.briefing,
+    required this.quickActions,
+    required this.onQuickActionTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Center(
-          child: Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                colors: [AppColors.primary, AppColors.primaryLight],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              boxShadow: AppShadows.floating,
-            ),
-            child: const Icon(
-              Icons.auto_awesome,
-              size: AppSpacing.huge + AppSpacing.sm,
-              color: AppColors.cardBg,
-            ),
+        const SizedBox(height: AppSpacing.xxl),
+        const _AiHeroSparkles(),
+        const SizedBox(height: AppSpacing.xxl),
+        Text(
+          '$userName，今天想先看哪部分健康情况？',
+          textAlign: TextAlign.center,
+          style: AppTextStyles.largeTitle.copyWith(
+            fontSize: 28,
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0,
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
-        Center(
-          child: Text(
-            '$userName，今天想从哪一块开始聊？',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.title2.copyWith(
-              color: AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+        AiOverviewCard(briefing: briefing),
+        const SizedBox(height: AppSpacing.sectionSpacing + AppSpacing.base),
+        AiQuickActionPanel(
+          actions: quickActions,
+          onTap: onQuickActionTap,
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Center(
-          child: Text(
-            '我会基于你今天的饮食、饮水和运动记录，给你更像教练的建议。',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.subheadline.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.sectionSpacing),
-        AiBriefingCard(briefing: briefing),
       ],
     );
   }
 }
 
-class AiBriefingCard extends StatelessWidget {
+class _AiHeroSparkles extends StatelessWidget {
+  const _AiHeroSparkles();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 96,
+      height: 84,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          const Positioned(
+            top: AppSpacing.sm,
+            left: AppSpacing.base,
+            child: Icon(
+              Icons.auto_awesome,
+              size: 18,
+              color: Color(0xFFFF8F28),
+            ),
+          ),
+          const Positioned(
+            top: 0,
+            child: Icon(
+              Icons.auto_awesome,
+              size: 24,
+              color: Color(0xFFFF7A1A),
+            ),
+          ),
+          ShaderMask(
+            shaderCallback: (bounds) {
+              return const LinearGradient(
+                colors: [Color(0xFFFF8A2A), Color(0xFFFF4F5F)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ).createShader(bounds);
+            },
+            child: const Icon(
+              Icons.auto_awesome,
+              size: 72,
+              color: AppColors.cardBg,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class AiOverviewCard extends StatelessWidget {
   final AiDailyBriefing briefing;
   final bool compact;
 
-  const AiBriefingCard({
+  const AiOverviewCard({
     super.key,
     required this.briefing,
     this.compact = false,
@@ -206,94 +218,175 @@ class AiBriefingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(compact ? AppSpacing.base : AppSpacing.xl),
+      padding: EdgeInsets.all(compact ? AppSpacing.xl : AppSpacing.xxl),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.darkBrown2, AppColors.darkBrown1],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-        boxShadow: AppShadows.floating,
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
+        boxShadow: AppShadows.card,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: compact
-                    ? AppSpacing.xxl + AppSpacing.md
-                    : AppSpacing.huge + AppSpacing.base,
-                height: compact
-                    ? AppSpacing.xxl + AppSpacing.md
-                    : AppSpacing.huge + AppSpacing.base,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                ),
-                child: Icon(
-                  compact ? Icons.insights_rounded : Icons.auto_awesome,
-                  color: AppColors.primaryLight,
-                ),
+          Container(
+            width: compact ? 56 : 72,
+            height: compact ? 56 : 72,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                colors: [Color(0xFFFF7C22), Color(0xFFFF5E38)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              const SizedBox(width: AppSpacing.base),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      compact ? '今日简报' : '今日健康简报',
-                      style: AppTextStyles.caption1.copyWith(
-                        color: AppColors.primaryLight,
-                        fontWeight: FontWeight.w700,
-                      ),
+            ),
+            child: Icon(
+              Icons.local_fire_department_rounded,
+              size: compact ? 28 : 36,
+              color: AppColors.cardBg,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xl),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RichText(
+                  text: TextSpan(
+                    style: AppTextStyles.body.copyWith(
+                      color: AppColors.textSecondary,
                     ),
-                    const SizedBox(height: AppSpacing.stackXs),
-                    Text(
-                      briefing.greeting,
-                      style: (compact
-                              ? AppTextStyles.subheadline
-                              : AppTextStyles.headline)
-                          .copyWith(
-                        color: AppColors.cardBg,
-                        fontWeight: FontWeight.w600,
+                    children: [
+                      TextSpan(
+                        text: briefing.consumedCalories.toStringAsFixed(0),
+                        style: AppTextStyles.title1.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
+                      const TextSpan(text: ' / '),
+                      TextSpan(text: '${briefing.calorieTarget} kcal'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+                  child: LinearProgressIndicator(
+                    value: briefing.calorieProgress,
+                    minHeight: 7,
+                    backgroundColor: AppColors.fill,
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      AppColors.primary,
                     ),
-                  ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: AppSpacing.base),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.monitor_weight_outlined,
+                    size: compact ? AppSpacing.base : AppSpacing.lg,
+                    color: AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: AppSpacing.stackSm),
+                  Text(
+                    '体重',
+                    style: AppTextStyles.subheadline.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              Text(
+                briefing.currentWeightKg == null
+                    ? '--'
+                    : '${briefing.currentWeightKg!.toStringAsFixed(1)} kg',
+                style: AppTextStyles.title3.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
+          ),
+          if (!compact) ...[
+            const SizedBox(width: AppSpacing.stackSm),
+            Icon(
+              Icons.chevron_right,
+              color: AppColors.textSecondary,
+              size: AppSpacing.xxl,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class AiQuickActionPanel extends StatelessWidget {
+  final List<AiQuickAction> actions;
+  final ValueChanged<AiQuickAction> onTap;
+
+  const AiQuickActionPanel({
+    super.key,
+    required this.actions,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xxl,
+        AppSpacing.xxl,
+        AppSpacing.xxl,
+        AppSpacing.xxl,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
+        boxShadow: AppShadows.card,
+      ),
+      child: Column(
+        children: [
+          Text(
+            '快捷提问',
+            style: AppTextStyles.title2.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xl + AppSpacing.base),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: actions.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: AppSpacing.xl,
+              crossAxisSpacing: AppSpacing.xl,
+              childAspectRatio: 0.86,
+            ),
+            itemBuilder: (context, index) {
+              final action = actions[index];
+              return _AiQuickActionTile(
+                action: action,
+                onTap: () => onTap(action),
+              );
+            },
           ),
           const SizedBox(height: AppSpacing.base),
           Text(
-            briefing.summary,
-            style: AppTextStyles.subheadline.copyWith(
-              color: AppColors.cardBg.withValues(alpha: 0.88),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Wrap(
-            runSpacing: AppSpacing.sm,
-            children: [
-              _BriefingLine(text: briefing.calorieSummary),
-              _BriefingLine(text: briefing.waterSummary),
-              _BriefingLine(text: briefing.exerciseSummary),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(AppSpacing.base),
-            decoration: BoxDecoration(
-              color: AppColors.cardBg.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            ),
-            child: Text(
-              briefing.recommendation,
-              style: AppTextStyles.subheadline.copyWith(
-                color: AppColors.cardBg,
-              ),
+            '可以直接点快捷问题，也可以自己输入。',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -302,136 +395,59 @@ class AiBriefingCard extends StatelessWidget {
   }
 }
 
-class _BriefingLine extends StatelessWidget {
-  final String text;
-
-  const _BriefingLine({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.only(top: AppSpacing.xs),
-          child: Icon(
-            Icons.brightness_1,
-            size: AppSpacing.md,
-            color: AppColors.primaryLight,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: Text(
-            text,
-            style: AppTextStyles.footnote.copyWith(
-              color: AppColors.cardBg.withValues(alpha: 0.92),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class AiQuickActionGrid extends StatelessWidget {
-  final List<AiQuickAction> actions;
-  final ValueChanged<AiQuickAction> onTap;
-
-  const AiQuickActionGrid({
-    super.key,
-    required this.actions,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: AppSpacing.base,
-      runSpacing: AppSpacing.base,
-      children: actions.map((action) {
-        return SizedBox(
-          width: (MediaQuery.sizeOf(context).width -
-                  (AppSpacing.pageHorizontal * 2) -
-                  AppSpacing.base) /
-              2,
-          child: AiQuickActionCard(
-            action: action,
-            onTap: () => onTap(action),
-          ),
-        );
-      }).toList(),
-    );
-  }
-}
-
-class AiQuickActionCard extends StatelessWidget {
+class _AiQuickActionTile extends StatelessWidget {
   final AiQuickAction action;
   final VoidCallback onTap;
 
-  const AiQuickActionCard({
-    super.key,
+  const _AiQuickActionTile({
     required this.action,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final accent = _accentFor(action.tag);
+    final palette = _quickActionPaletteFor(action.tag);
+
     return InkWell(
-      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       onTap: onTap,
-      child: Ink(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        decoration: BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          boxShadow: AppShadows.card,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 102,
+            height: 102,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+              gradient: LinearGradient(
+                colors: [palette.color, palette.color.withValues(alpha: 0.82)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
-              decoration: BoxDecoration(
-                color: accent.color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(accent.icon, size: AppSpacing.base, color: accent.color),
-                  const SizedBox(width: AppSpacing.stackSm),
-                  Text(
-                    action.tag,
-                    style: AppTextStyles.caption1.copyWith(
-                      color: accent.color,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
+              boxShadow: [
+                BoxShadow(
+                  color: palette.color.withValues(alpha: 0.22),
+                  blurRadius: AppSpacing.xl,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
-            const SizedBox(height: AppSpacing.base),
-            Text(
-              action.title,
-              style: AppTextStyles.body.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-              ),
+            child: Icon(
+              palette.icon,
+              size: 44,
+              color: AppColors.cardBg,
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Text(
-              action.description,
-              style: AppTextStyles.subheadline.copyWith(
-                color: AppColors.textSecondary,
-              ),
+          ),
+          const SizedBox(height: AppSpacing.base),
+          Text(
+            action.title,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.title2.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -484,7 +500,7 @@ class AiSessionDrawer extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Container(
-                width: 280,
+                width: 296,
                 height: double.infinity,
                 decoration: BoxDecoration(
                   color: AppColors.cardBg,
@@ -515,6 +531,7 @@ class AiSessionDrawer extends StatelessWidget {
                                 '对话历史',
                                 style: AppTextStyles.headline.copyWith(
                                   color: AppColors.textPrimary,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ),
@@ -531,6 +548,9 @@ class AiSessionDrawer extends StatelessWidget {
                           horizontal: AppSpacing.xl,
                         ),
                         child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.base,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.background,
                             borderRadius:
@@ -540,6 +560,9 @@ class AiSessionDrawer extends StatelessWidget {
                             onChanged: onSearchChanged,
                             decoration: InputDecoration(
                               hintText: '搜索对话内容',
+                              hintStyle: AppTextStyles.subheadline.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                               prefixIcon: const Icon(Icons.search),
                               suffixIcon: searchQuery.isEmpty
                                   ? null
@@ -561,11 +584,11 @@ class AiSessionDrawer extends StatelessWidget {
                                 AppColors.primary.withValues(alpha: 0.12),
                             foregroundColor: AppColors.primary,
                             minimumSize: const Size.fromHeight(48),
+                            elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius:
                                   BorderRadius.circular(AppSpacing.radiusMd),
                             ),
-                            elevation: 0,
                           ),
                           icon: const Icon(Icons.add_comment_outlined),
                           label: const Text('新建对话'),
@@ -749,13 +772,17 @@ class AiChatBubble extends StatelessWidget {
             color: isUser ? AppColors.primary : AppColors.cardBg,
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(
-                  isUser ? AppSpacing.radiusLg : AppSpacing.radiusMd),
+                isUser ? AppSpacing.radiusLg : AppSpacing.radiusMd,
+              ),
               topRight: Radius.circular(
-                  isUser ? AppSpacing.radiusMd : AppSpacing.radiusLg),
-              bottomLeft:
-                  Radius.circular(isUser ? AppSpacing.radiusLg : AppSpacing.sm),
-              bottomRight:
-                  Radius.circular(isUser ? AppSpacing.sm : AppSpacing.radiusLg),
+                isUser ? AppSpacing.radiusMd : AppSpacing.radiusLg,
+              ),
+              bottomLeft: Radius.circular(
+                isUser ? AppSpacing.radiusLg : AppSpacing.sm,
+              ),
+              bottomRight: Radius.circular(
+                isUser ? AppSpacing.sm : AppSpacing.radiusLg,
+              ),
             ),
             boxShadow: isUser ? null : AppShadows.card,
           ),
@@ -784,11 +811,76 @@ class AiChatBubble extends StatelessWidget {
   }
 }
 
+class AiConsentReminderBanner extends StatelessWidget {
+  final VoidCallback onReviewTap;
+
+  const AiConsentReminderBanner({
+    super.key,
+    required this.onReviewTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.pageHorizontal,
+        0,
+        AppSpacing.pageHorizontal,
+        AppSpacing.base,
+      ),
+      padding: const EdgeInsets.all(AppSpacing.base),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        boxShadow: AppShadows.card,
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppColors.info.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            ),
+            child: const Icon(
+              Icons.lock_outline,
+              color: AppColors.info,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.base),
+          Expanded(
+            child: Text(
+              '需要同意 AI 服务授权后，才能继续使用顾问对话与快捷提问。',
+              style: AppTextStyles.subheadline.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.base),
+          TextButton(
+            onPressed: onReviewTap,
+            child: Text(
+              '查看授权',
+              style: AppTextStyles.subheadline.copyWith(
+                color: AppColors.info,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class AiInputShell extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onSend;
   final bool isSending;
+  final bool enabled;
 
   const AiInputShell({
     super.key,
@@ -796,6 +888,7 @@ class AiInputShell extends StatelessWidget {
     this.onChanged,
     this.onSend,
     this.isSending = false,
+    this.enabled = true,
   });
 
   @override
@@ -803,62 +896,62 @@ class AiInputShell extends StatelessWidget {
     final hasText = controller.text.trim().isNotEmpty;
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.base,
-        vertical: AppSpacing.base,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.pageHorizontal,
+        AppSpacing.base,
+        AppSpacing.pageHorizontal,
+        AppSpacing.base,
       ),
       decoration: BoxDecoration(
-        color: AppColors.cardBg.withValues(alpha: 0.94),
-        boxShadow: AppShadows.card,
+        color: AppColors.cardBg.withValues(alpha: 0.96),
+        border: Border(
+          top: BorderSide(
+            color: AppColors.separator.withValues(alpha: 0.5),
+          ),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          _AiCircleIconButton(
-            icon: Icons.auto_awesome_outlined,
-            onTap: null,
-            foregroundColor: AppColors.textSecondary,
-            backgroundColor: AppColors.fill.withValues(alpha: 0.8),
-          ),
-          const SizedBox(width: AppSpacing.base),
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.base),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.xl,
+                vertical: AppSpacing.sm,
+              ),
               decoration: BoxDecoration(
-                color: AppColors.cardBg,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-                border: Border.all(
-                  color: AppColors.separator.withValues(alpha: 0.35),
-                ),
+                color: AppColors.background,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
               ),
               child: TextField(
                 controller: controller,
+                enabled: enabled,
                 onChanged: onChanged,
+                minLines: 1,
+                maxLines: 4,
                 decoration: InputDecoration(
-                  hintText: '和顾问聊聊热量、饮食、运动恢复或减脂节奏',
-                  hintStyle: AppTextStyles.subheadline.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
                   border: InputBorder.none,
+                  hintText: enabled ? '可以问我饮食、运动或今日总结' : '同意 AI 授权后可开始提问',
+                  hintStyle: AppTextStyles.body.copyWith(
+                    color: AppColors.textSecondary.withValues(alpha: 0.82),
+                  ),
                 ),
                 style: AppTextStyles.body.copyWith(
                   color: AppColors.textPrimary,
                 ),
-                minLines: 1,
-                maxLines: 4,
               ),
             ),
           ),
           const SizedBox(width: AppSpacing.base),
           GestureDetector(
-            onTap: (!hasText || isSending) ? null : onSend,
+            onTap: (!enabled || !hasText || isSending) ? null : onSend,
             child: Container(
-              width: 44,
-              height: 44,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
-                color: (!hasText || isSending)
-                    ? AppColors.textSecondary.withValues(alpha: 0.35)
-                    : AppColors.primary,
+                color: (!enabled || !hasText || isSending)
+                    ? AppColors.textSecondary.withValues(alpha: 0.42)
+                    : AppColors.textSecondary,
                 shape: BoxShape.circle,
               ),
               child: isSending
@@ -881,73 +974,358 @@ class AiInputShell extends StatelessWidget {
   }
 }
 
-class _AiCircleIconButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback? onTap;
-  final Color? foregroundColor;
-  final Color? backgroundColor;
+class AiConsentOverlay extends StatelessWidget {
+  final VoidCallback onAccept;
+  final VoidCallback onDecline;
 
-  const _AiCircleIconButton({
-    required this.icon,
-    required this.onTap,
-    this.foregroundColor,
-    this.backgroundColor,
+  const AiConsentOverlay({
+    super.key,
+    required this.onAccept,
+    required this.onDecline,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bg = backgroundColor ?? AppColors.fill.withValues(alpha: 0.65);
-    final fg = foregroundColor ?? AppColors.textPrimary;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: bg,
-          shape: BoxShape.circle,
+    return Container(
+      color: AppColors.textPrimary.withValues(alpha: 0.42),
+      alignment: Alignment.center,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxxl),
+        child: Container(
+          constraints: BoxConstraints(
+            maxWidth: 620,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.74,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.cardBg,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+            boxShadow: AppShadows.floating,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: AppSpacing.xxl),
+              Container(
+                width: 84,
+                height: 84,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF2E8BFF), Color(0xFF9B46FF)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.lock_outline_rounded,
+                  color: AppColors.cardBg,
+                  size: 44,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Text(
+                'AI 服务授权',
+                style: AppTextStyles.title1.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.base),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xxl,
+                    AppSpacing.base,
+                    AppSpacing.xxl,
+                    AppSpacing.base,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      _ConsentSection(
+                        icon: Icons.arrow_upward_rounded,
+                        title: '发送的数据',
+                        body:
+                            '为了提供 AI 识别和智能对话功能，我们需要将以下数据发送给第三方 AI 服务提供商（可能包括火山引擎、DeepSeek、OpenAI 等）：',
+                        rows: [
+                          _ConsentRowData(
+                            icon: Icons.photo_outlined,
+                            text: '您拍摄的食物照片',
+                          ),
+                          _ConsentRowData(
+                            icon: Icons.chat_bubble_outline,
+                            text: '您输入的健康问题',
+                          ),
+                          _ConsentRowData(
+                            icon: Icons.person_outline,
+                            text: '您的个人健康信息（如有提供）',
+                          ),
+                        ],
+                      ),
+                      _ConsentDivider(),
+                      _ConsentSection(
+                        icon: Icons.apartment_rounded,
+                        title: '数据接收方',
+                        body: '数据将发送给以下第三方 AI 服务提供商：',
+                        rows: [
+                          _ConsentRowData(
+                            icon: Icons.cloud_outlined,
+                            text: '火山引擎（字节跳动）- 图像识别',
+                          ),
+                          _ConsentRowData(
+                            icon: Icons.memory_outlined,
+                            text: 'DeepSeek / OpenAI - 智能对话',
+                          ),
+                        ],
+                      ),
+                      _ConsentDivider(),
+                      _ConsentSection(
+                        icon: Icons.shield_outlined,
+                        title: '隐私保护',
+                        body: '我们要求所有第三方 AI 服务提供商：',
+                        rows: [
+                          _ConsentRowData(
+                            icon: Icons.verified_user_outlined,
+                            text: '不对数据用于模型训练',
+                          ),
+                          _ConsentRowData(
+                            icon: Icons.history_toggle_off,
+                            text: '在合理期限内保留后删除',
+                          ),
+                          _ConsentRowData(
+                            icon: Icons.gpp_good_outlined,
+                            text: '提供与苹果隐私政策相当的保护',
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xxl,
+                  AppSpacing.xl,
+                  AppSpacing.xxl,
+                  AppSpacing.xxl,
+                ),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: onAccept,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.info,
+                          minimumSize: const Size.fromHeight(56),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusMd),
+                          ),
+                        ),
+                        child: Text(
+                          '同意并继续',
+                          style: AppTextStyles.headline.copyWith(
+                            color: AppColors.cardBg,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.base),
+                    TextButton(
+                      onPressed: onDecline,
+                      child: Text(
+                        '不同意',
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-        child: Icon(icon, color: fg, size: AppSpacing.xl),
       ),
     );
   }
 }
 
-class _QuickActionAccent {
+class _ConsentSection extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  final List<_ConsentRowData> rows;
+
+  const _ConsentSection({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.rows,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              icon,
+              color: AppColors.textPrimary,
+              size: AppSpacing.xxl,
+            ),
+            const SizedBox(width: AppSpacing.base),
+            Expanded(
+              child: Text(
+                title,
+                style: AppTextStyles.title2.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.base),
+        Text(
+          body,
+          style: AppTextStyles.title3.copyWith(
+            color: AppColors.textSecondary,
+            fontWeight: FontWeight.w400,
+            height: 1.35,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xl),
+        ...rows.map((row) => _ConsentDataRow(data: row)),
+      ],
+    );
+  }
+}
+
+class _ConsentDivider extends StatelessWidget {
+  const _ConsentDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      child: Divider(
+        color: AppColors.separator.withValues(alpha: 0.55),
+        height: 1,
+      ),
+    );
+  }
+}
+
+class _ConsentDataRow extends StatelessWidget {
+  final _ConsentRowData data;
+
+  const _ConsentDataRow({
+    required this.data,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      child: Row(
+        children: [
+          Icon(
+            data.icon,
+            size: AppSpacing.xl,
+            color: AppColors.info.withValues(alpha: 0.72),
+          ),
+          const SizedBox(width: AppSpacing.base),
+          Expanded(
+            child: Text(
+              data.text,
+              style: AppTextStyles.title3.copyWith(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ConsentRowData {
+  final IconData icon;
+  final String text;
+
+  const _ConsentRowData({
+    required this.icon,
+    required this.text,
+  });
+}
+
+class _AiIconGhostButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _AiIconGhostButton({
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.base),
+        child: Icon(
+          icon,
+          color: AppColors.textPrimary,
+          size: AppSpacing.xxl,
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickActionPalette {
   final Color color;
   final IconData icon;
 
-  const _QuickActionAccent({
+  const _QuickActionPalette({
     required this.color,
     required this.icon,
   });
 }
 
-_QuickActionAccent _accentFor(String tag) {
+_QuickActionPalette _quickActionPaletteFor(String tag) {
   switch (tag) {
-    case '热量':
-      return const _QuickActionAccent(
-        color: AppColors.primary,
-        icon: Icons.local_fire_department,
+    case '建议':
+      return const _QuickActionPalette(
+        color: Color(0xFFFFA114),
+        icon: Icons.lightbulb_rounded,
+      );
+    case '皮肤':
+      return const _QuickActionPalette(
+        color: Color(0xFFFF3D71),
+        icon: Icons.sentiment_satisfied_alt_rounded,
       );
     case '饮食':
-      return const _QuickActionAccent(
-        color: AppColors.warning,
-        icon: Icons.restaurant_menu,
+      return const _QuickActionPalette(
+        color: Color(0xFF3BCF62),
+        icon: Icons.eco_rounded,
       );
-    case '饮水':
-      return const _QuickActionAccent(
+    case '总结':
+      return const _QuickActionPalette(
         color: AppColors.info,
-        icon: Icons.water_drop,
-      );
-    case '恢复':
-      return const _QuickActionAccent(
-        color: AppColors.success,
-        icon: Icons.fitness_center,
+        icon: Icons.assignment_rounded,
       );
     default:
-      return const _QuickActionAccent(
+      return const _QuickActionPalette(
         color: AppColors.primary,
         icon: Icons.auto_awesome,
       );

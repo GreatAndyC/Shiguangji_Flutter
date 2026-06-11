@@ -16,6 +16,7 @@ class LocalDbService {
   static const String aiChatSessionsBox = 'ai_chat_sessions';
   static const String userProfileBox = 'user_profile';
   static const String appSettingsBox = 'app_settings';
+  static const String aiConsentGrantedKey = 'ai_consent_granted';
 
   static int _nextFoodId = 1;
   static int _nextExerciseId = 1;
@@ -261,5 +262,15 @@ class LocalDbService {
   static Future<void> saveAppSettings(AppSettings settings) async {
     final box = Hive.box(appSettingsBox);
     await box.put('settings', settings.toJson());
+  }
+
+  static bool getAiConsentGranted() {
+    final box = Hive.box(appSettingsBox);
+    return box.get(aiConsentGrantedKey, defaultValue: false) as bool? ?? false;
+  }
+
+  static Future<void> saveAiConsentGranted(bool granted) async {
+    final box = Hive.box(appSettingsBox);
+    await box.put(aiConsentGrantedKey, granted);
   }
 }
