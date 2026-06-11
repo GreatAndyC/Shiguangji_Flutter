@@ -36,9 +36,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final viewModel = ref.read(homeViewModelProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: AppColors.cardBg,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: AppColors.cardBg,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         title: const Text(''),
@@ -62,92 +62,82 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ? const AppLoadingView()
           : Stack(
               children: [
-                AnimatedScale(
-                  duration: const Duration(milliseconds: 220),
-                  scale: _isMenuExpanded ? 0.985 : 1,
-                  child: RefreshIndicator(
-                    onRefresh: viewModel.refresh,
-                    child: ListView(
-                      padding: const EdgeInsets.only(
-                        top: AppSpacing.md,
-                        bottom: 120,
-                      ),
-                      children: [
-                        HomeGreetingHeader(
-                          userName: state.profile?.nickname.isNotEmpty == true
-                              ? state.profile!.nickname
-                              : '朋友',
-                        ),
-                        const SizedBox(height: AppSpacing.sectionSpacing),
-                        if (state.status == HomePageStatus.error &&
-                            state.errorMessage != null)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.xl,
-                            ),
-                            child: AppInlineErrorBanner(
-                                message: state.errorMessage!),
-                          ),
-                        SummaryCard(
-                          consumedCalories: state.consumedCalories,
-                          goalCalories:
-                              state.profile?.dailyCalorieTarget ?? 2000,
-                          burnedCalories: state.burnedCalories,
-                          consumedCarbs: state.consumedCarbs,
-                          consumedProtein: state.consumedProtein,
-                          consumedFat: state.consumedFat,
-                          targetCarbs: state.macroTargets.carbs,
-                          targetProtein: state.macroTargets.protein,
-                          targetFat: state.macroTargets.fat,
-                        ),
-                        const SizedBox(height: AppSpacing.sectionSpacing),
-                        ActivityCarousel(
-                          date: state.selectedDate,
-                          waterLogs: state.waterLogs,
-                          currentWaterMl: state.waterMl,
-                          waterTargetMl:
-                              state.profile?.dailyWaterTarget ?? 2000,
-                          exerciseRecords: state.exerciseRecords,
-                          exerciseCalories: state.burnedCalories.toDouble(),
-                          exerciseMinutes: state.exerciseMinutes,
-                          onQuickAddWater: (amount) async {
-                            await viewModel.quickAddWater(amount);
-                            if (!mounted) {
-                              return;
-                            }
-                            ScaffoldMessenger.of(this.context).showSnackBar(
-                              SnackBar(
-                                content: Text('已快速记录 $amount ml 饮水'),
-                                duration: const Duration(seconds: 1),
-                              ),
-                            );
-                          },
-                          onAddExercise: () {
-                            _openScreen(context, const ExerciseEntryScreen());
-                          },
-                          onOpenExerciseDetail: state.exerciseRecords.isEmpty
-                              ? null
-                              : () => _showExerciseDetailSheet(
-                                    context,
-                                    state.selectedDate,
-                                    state.exerciseRecords,
-                                  ),
-                        ),
-                        const SizedBox(height: AppSpacing.sectionSpacing),
-                        DietTimeline(
-                          date: state.selectedDate,
-                          timelineRecords: state.timelineFoodRecords,
-                          totalCalories: state.consumedCalories,
-                          totalCarbs: state.consumedCarbs,
-                          totalProtein: state.consumedProtein,
-                          totalFat: state.consumedFat,
-                          onAddMeal: (mealType) => _openScreen(
-                            context,
-                            FoodEntryScreen(initialMealType: mealType),
-                          ),
-                        ),
-                      ],
+                RefreshIndicator(
+                  onRefresh: viewModel.refresh,
+                  child: ListView(
+                    padding: const EdgeInsets.only(
+                      top: AppSpacing.stackXs,
+                      bottom: 116,
                     ),
+                    children: [
+                      HomeGreetingHeader(
+                        userName: state.profile?.nickname.isNotEmpty == true
+                            ? state.profile!.nickname
+                            : '朋友',
+                      ),
+                      const SizedBox(height: AppSpacing.sectionSpacing),
+                      if (state.status == HomePageStatus.error &&
+                          state.errorMessage != null)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.xl,
+                          ),
+                          child: AppInlineErrorBanner(
+                              message: state.errorMessage!),
+                        ),
+                      SummaryCard(
+                        consumedCalories: state.consumedCalories,
+                        goalCalories: state.profile?.dailyCalorieTarget ?? 2000,
+                        burnedCalories: state.burnedCalories,
+                        consumedCarbs: state.consumedCarbs,
+                        consumedProtein: state.consumedProtein,
+                        consumedFat: state.consumedFat,
+                        targetCarbs: state.macroTargets.carbs,
+                        targetProtein: state.macroTargets.protein,
+                        targetFat: state.macroTargets.fat,
+                      ),
+                      const SizedBox(height: AppSpacing.sectionSpacing),
+                      ActivityCarousel(
+                        date: state.selectedDate,
+                        waterLogs: state.waterLogs,
+                        currentWaterMl: state.waterMl,
+                        waterTargetMl: state.profile?.dailyWaterTarget ?? 2000,
+                        exerciseRecords: state.exerciseRecords,
+                        exerciseCalories: state.burnedCalories.toDouble(),
+                        exerciseMinutes: state.exerciseMinutes,
+                        onQuickAddWater: (amount) async {
+                          await viewModel.quickAddWater(amount);
+                          if (!mounted) {
+                            return;
+                          }
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            SnackBar(
+                              content: Text('已快速记录 $amount ml 饮水'),
+                              duration: const Duration(seconds: 1),
+                            ),
+                          );
+                        },
+                        onAddExercise: () {
+                          _openScreen(context, const ExerciseEntryScreen());
+                        },
+                        onOpenExerciseDetail: state.exerciseRecords.isEmpty
+                            ? null
+                            : () => _showExerciseDetailSheet(
+                                  context,
+                                  state.selectedDate,
+                                  state.exerciseRecords,
+                                ),
+                      ),
+                      const SizedBox(height: AppSpacing.sectionSpacing),
+                      DietTimeline(
+                        date: state.selectedDate,
+                        timelineRecords: state.timelineFoodRecords,
+                        totalCalories: state.consumedCalories,
+                        totalCarbs: state.consumedCarbs,
+                        totalProtein: state.consumedProtein,
+                        totalFat: state.consumedFat,
+                      ),
+                    ],
                   ),
                 ),
                 if (_isMenuExpanded)

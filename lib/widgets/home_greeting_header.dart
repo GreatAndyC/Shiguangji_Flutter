@@ -34,7 +34,7 @@ class HomeGreetingHeader extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           Text(
-            '今天也要好好吃饭哦',
+            '要开始记录今天的“食光之旅”了吗？',
             style: AppTextStyles.subheadline.copyWith(
               color: AppColors.textSecondary,
             ),

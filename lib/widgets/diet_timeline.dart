@@ -11,7 +11,6 @@ class DietTimeline extends StatelessWidget {
   final int totalCarbs;
   final int totalProtein;
   final int totalFat;
-  final ValueChanged<MealType>? onAddMeal;
 
   const DietTimeline({
     super.key,
@@ -21,7 +20,6 @@ class DietTimeline extends StatelessWidget {
     required this.totalCarbs,
     required this.totalProtein,
     required this.totalFat,
-    this.onAddMeal,
   });
 
   @override
@@ -45,10 +43,7 @@ class DietTimeline extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           if (totalCount == 0)
-            _TimelineEmptyState(
-              isToday: isToday,
-              onAddMeal: onAddMeal,
-            )
+            _TimelineEmptyState(isToday: isToday)
           else
             Column(
               children: List.generate(
@@ -172,11 +167,9 @@ class _TimelineHeader extends StatelessWidget {
 
 class _TimelineEmptyState extends StatelessWidget {
   final bool isToday;
-  final ValueChanged<MealType>? onAddMeal;
 
   const _TimelineEmptyState({
     required this.isToday,
-    this.onAddMeal,
   });
 
   @override
@@ -185,10 +178,10 @@ class _TimelineEmptyState extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xxl,
-        vertical: AppSpacing.huge + AppSpacing.md,
+        vertical: AppSpacing.huge + AppSpacing.base,
       ),
       decoration: BoxDecoration(
-        color: AppColors.cardBg.withValues(alpha: 0.88),
+        color: AppColors.fill.withValues(alpha: 0.4),
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
       ),
@@ -217,69 +210,13 @@ class _TimelineEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            '可以用右下角悬浮按钮快速补一餐，也可以直接从下面的餐次入口开始记录。',
+            '点击右下角的 + 按钮开始记录',
             style: AppTextStyles.footnote.copyWith(
               color: AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
-          if (onAddMeal != null) ...[
-            const SizedBox(height: AppSpacing.xxl),
-            Wrap(
-              spacing: AppSpacing.base,
-              runSpacing: AppSpacing.base,
-              alignment: WrapAlignment.center,
-              children: MealType.values.map((mealType) {
-                return _MealShortcutChip(
-                  mealType: mealType,
-                  onTap: () => onAddMeal!(mealType),
-                );
-              }).toList(),
-            ),
-          ],
         ],
-      ),
-    );
-  }
-}
-
-class _MealShortcutChip extends StatelessWidget {
-  final MealType mealType;
-  final VoidCallback onTap;
-
-  const _MealShortcutChip({
-    required this.mealType,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final style = _mealStyleFor(mealType);
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.base,
-          vertical: AppSpacing.md,
-        ),
-        decoration: BoxDecoration(
-          color: style.color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(style.icon, size: AppSpacing.base, color: style.color),
-            const SizedBox(width: AppSpacing.stackSm),
-            Text(
-              '记录${style.label}',
-              style: AppTextStyles.caption1.copyWith(
-                color: style.color,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
