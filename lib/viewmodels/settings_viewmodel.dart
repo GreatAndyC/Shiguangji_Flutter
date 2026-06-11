@@ -11,12 +11,14 @@ class SettingsViewState {
   final SettingsPageStatus status;
   final AppSettings settings;
   final UserProfile profile;
+  final int daysWithApp;
   final String? errorMessage;
 
   SettingsViewState({
     this.status = SettingsPageStatus.idle,
     AppSettings? settings,
     UserProfile? profile,
+    this.daysWithApp = 1,
     this.errorMessage,
   })  : settings = settings ?? AppSettings(),
         profile = profile ?? UserProfile();
@@ -25,12 +27,14 @@ class SettingsViewState {
     SettingsPageStatus? status,
     AppSettings? settings,
     UserProfile? profile,
+    int? daysWithApp,
     String? errorMessage,
   }) {
     return SettingsViewState(
       status: status ?? this.status,
       settings: settings ?? this.settings,
       profile: profile ?? this.profile,
+      daysWithApp: daysWithApp ?? this.daysWithApp,
       errorMessage: errorMessage,
     );
   }
@@ -52,11 +56,13 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
     try {
       final settings = LocalDbService.getAppSettings() ?? AppSettings();
       final profile = LocalDbService.getUserProfile() ?? UserProfile();
+      final daysWithApp = _resolveDaysWithApp();
 
       state = SettingsViewState(
         status: SettingsPageStatus.success,
         settings: settings,
         profile: profile,
+        daysWithApp: daysWithApp,
       );
     } catch (error) {
       state = state.copyWith(
@@ -144,6 +150,31 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
       updatedSettings,
       errorMessage: '用餐时间保存失败，请稍后重试',
     );
+  }
+
+  int _resolveDaysWithApp() {
+    final timestamps = <DateTime>[
+      ...LocalDbService.getAllFoodRecords().map((record) => record.recordedAt),
+      ...LocalDbService.getAllExerciseRecords()
+          .map((record) => record.recordedAt),
+      ...LocalDbService.getAllWeightRecords()
+          .map((record) => record.recordedAt),
+      ...LocalDbService.getAllWaterLogs().map((record) => record.recordedAt),
+    ];
+
+    if (timestamps.isEmpty) {
+      return 1;
+    }
+
+    timestamps.sort();
+    final firstDay = DateTime(
+      timestamps.first.year,
+      timestamps.first.month,
+      timestamps.first.day,
+    );
+    final today = DateTime.now();
+    final currentDay = DateTime(today.year, today.month, today.day);
+    return currentDay.difference(firstDay).inDays + 1;
   }
 
   Future<void> _saveSettings(
