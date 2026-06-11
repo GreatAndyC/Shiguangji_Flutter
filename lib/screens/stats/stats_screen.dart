@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/design_system.dart';
 import '../../providers/providers.dart';
 import '../../viewmodels/stats_viewmodel.dart';
+import '../../widgets/page_state_views.dart';
 
 class StatsScreen extends ConsumerWidget {
   const StatsScreen({super.key});
@@ -14,68 +17,64 @@ class StatsScreen extends ConsumerWidget {
     final viewModel = ref.read(statsViewModelProvider.notifier);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('统计'),
-      ),
+      backgroundColor: AppColors.cardBg,
       body: switch (state.status) {
-        StatsPageStatus.loading
-            when state.dailyPoints.isEmpty && state.weightRecords.isEmpty =>
-          const _StatsLoadingView(),
-        StatsPageStatus.error
-            when state.dailyPoints.isEmpty && state.weightRecords.isEmpty =>
-          _StatsErrorView(
-            message: state.errorMessage ?? '统计数据加载失败',
-            onRetry: viewModel.load,
+        StatsPageStatus.loading => const SafeArea(child: AppLoadingView()),
+        StatsPageStatus.error => SafeArea(
+            child: AppErrorView(
+              message: state.errorMessage ?? '统计数据加载失败',
+              onRetry: viewModel.load,
+            ),
           ),
-        StatsPageStatus.empty => _StatsEmptyView(onRefresh: viewModel.load),
         _ => RefreshIndicator(
             onRefresh: viewModel.load,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.pageHorizontal,
-                AppSpacing.pageTop,
+                0,
                 AppSpacing.pageHorizontal,
-                AppSpacing.huge,
+                120,
               ),
               children: [
-                _OverviewRow(
-                  averageCalories: state.averageCalories,
-                  averageWaterMl: state.averageWaterMl,
-                  totalExerciseCalories: state.totalExerciseCalories,
+                const SafeArea(bottom: false, child: SizedBox(height: 20)),
+                const SizedBox(height: AppSpacing.xl),
+                _StatsBoard(
+                  bmiValue: state.bmiValue,
+                  bmiLabel: state.bmiLabel,
+                  distanceToTargetKg: state.distanceToTargetKg,
+                  basalMetabolism: state.basalMetabolism,
                 ),
                 const SizedBox(height: AppSpacing.sectionSpacing),
-                _StatsSection(
-                  title: '近 7 天热量趋势',
-                  child: _DailyBarChart(
-                    points: state.dailyPoints,
-                    targetCalories: state.profile?.dailyCalorieTarget ?? 2000,
-                  ),
+                Row(
+                  children: [
+                    Text(
+                      '体重趋势',
+                      style: AppTextStyles.largeTitle.copyWith(
+                        fontSize: 28,
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
+                      ),
+                    ),
+                    const Spacer(),
+                    _RangeSegmentedControl(
+                      selectedRange: state.selectedRange,
+                      onSelected: viewModel.updateRange,
+                    ),
+                  ],
                 ),
                 const SizedBox(height: AppSpacing.sectionSpacing),
-                _StatsSection(
-                  title: '饮食与运动摘要',
-                  child: _SummaryGrid(
-                    averageProtein: state.averageProtein,
-                    waterTargetMl: state.profile?.dailyWaterTarget ?? 2000,
-                    averageWaterMl: state.averageWaterMl,
-                    activeDays: state.dailyPoints
-                        .where((point) => point.exerciseCalories > 0)
-                        .length,
-                  ),
+                _WeightTrendCard(
+                  points: state.visibleTrendPoints,
+                  selectedRange: state.selectedRange,
+                  currentWeightKg: state.currentWeightKg,
+                  trendDeltaKg: state.trendDeltaKg,
                 ),
-                const SizedBox(height: AppSpacing.sectionSpacing),
-                _StatsSection(
-                  title: '最近体重记录',
-                  child: _WeightTrendList(records: state.weightRecords),
-                ),
-                if (state.status == StatsPageStatus.error &&
-                    state.errorMessage != null) ...[
+                if (state.errorMessage != null &&
+                    state.status == StatsPageStatus.error) ...[
                   const SizedBox(height: AppSpacing.sectionSpacing),
-                  _InlineErrorBanner(message: state.errorMessage!),
+                  AppInlineErrorBanner(message: state.errorMessage!),
                 ],
               ],
             ),
@@ -85,15 +84,17 @@ class StatsScreen extends ConsumerWidget {
   }
 }
 
-class _OverviewRow extends StatelessWidget {
-  final double averageCalories;
-  final int averageWaterMl;
-  final double totalExerciseCalories;
+class _StatsBoard extends StatelessWidget {
+  final double bmiValue;
+  final String bmiLabel;
+  final double distanceToTargetKg;
+  final int basalMetabolism;
 
-  const _OverviewRow({
-    required this.averageCalories,
-    required this.averageWaterMl,
-    required this.totalExerciseCalories,
+  const _StatsBoard({
+    required this.bmiValue,
+    required this.bmiLabel,
+    required this.distanceToTargetKg,
+    required this.basalMetabolism,
   });
 
   @override
@@ -101,32 +102,37 @@ class _OverviewRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: _MetricCard(
-            title: '日均热量',
-            value: averageCalories.toStringAsFixed(0),
-            unit: 'kcal',
-            icon: Icons.local_fire_department_outlined,
-            color: AppColors.danger,
+          child: _BoardMetricCard(
+            icon: Icons.health_and_safety,
+            iconColor: AppColors.success,
+            title: 'BMI 指数',
+            value: bmiValue <= 0 ? '--' : bmiValue.toStringAsFixed(1),
+            footer: bmiLabel,
+            footerColor: AppColors.success,
           ),
         ),
         const SizedBox(width: AppSpacing.base),
         Expanded(
-          child: _MetricCard(
-            title: '日均饮水',
-            value: averageWaterMl.toString(),
-            unit: 'ml',
-            icon: Icons.water_drop_outlined,
-            color: AppColors.water,
+          child: _BoardMetricCard(
+            icon: Icons.flag,
+            iconColor: const Color(0xFFAF52DE),
+            title: '距目标',
+            value: distanceToTargetKg <= 0
+                ? '0.0'
+                : distanceToTargetKg.toStringAsFixed(1),
+            footer: 'kg',
+            footerColor: const Color(0xFFAF52DE),
           ),
         ),
         const SizedBox(width: AppSpacing.base),
         Expanded(
-          child: _MetricCard(
-            title: '运动消耗',
-            value: totalExerciseCalories.toStringAsFixed(0),
-            unit: 'kcal',
-            icon: Icons.directions_run,
-            color: AppColors.success,
+          child: _BoardMetricCard(
+            icon: Icons.local_fire_department,
+            iconColor: AppColors.danger,
+            title: '基础代谢',
+            value: basalMetabolism <= 0 ? '--' : '$basalMetabolism',
+            footer: 'kcal',
+            footerColor: AppColors.danger,
           ),
         ),
       ],
@@ -134,19 +140,21 @@ class _OverviewRow extends StatelessWidget {
   }
 }
 
-class _MetricCard extends StatelessWidget {
+class _BoardMetricCard extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
   final String title;
   final String value;
-  final String unit;
-  final IconData icon;
-  final Color color;
+  final String footer;
+  final Color footerColor;
 
-  const _MetricCard({
+  const _BoardMetricCard({
+    required this.icon,
+    required this.iconColor,
     required this.title,
     required this.value,
-    required this.unit,
-    required this.icon,
-    required this.color,
+    required this.footer,
+    required this.footerColor,
   });
 
   @override
@@ -154,468 +162,539 @@ class _MetricCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: iconColor, size: AppSpacing.xxl),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTextStyles.title3.copyWith(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            value,
+            style: AppTextStyles.largeTitle.copyWith(
+              fontSize: 44,
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -1,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            footer,
+            style: AppTextStyles.title2.copyWith(
+              color: footerColor,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RangeSegmentedControl extends StatelessWidget {
+  final StatsTimeRange selectedRange;
+  final ValueChanged<StatsTimeRange> onSelected;
+
+  const _RangeSegmentedControl({
+    required this.selectedRange,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: AppColors.background,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final range in StatsTimeRange.values)
+            _RangeSegmentCell(
+              range: range,
+              isSelected: range == selectedRange,
+              onTap: () => onSelected(range),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RangeSegmentCell extends StatelessWidget {
+  final StatsTimeRange range;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _RangeSegmentCell({
+    required this.range,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        right: range == StatsTimeRange.all ? 0 : AppSpacing.sm,
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        child: Ink(
+          width: 48,
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
+          decoration: BoxDecoration(
+            color: isSelected ? AppColors.cardBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+            boxShadow: isSelected ? AppShadows.card : null,
+          ),
+          child: Text(
+            _rangeLabel(range),
+            textAlign: TextAlign.center,
+            style: AppTextStyles.headline.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeightTrendCard extends StatelessWidget {
+  final List<WeightTrendPoint> points;
+  final StatsTimeRange selectedRange;
+  final double currentWeightKg;
+  final double trendDeltaKg;
+
+  const _WeightTrendCard({
+    required this.points,
+    required this.selectedRange,
+    required this.currentWeightKg,
+    required this.trendDeltaKg,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final domain = _weightDomain(points);
+    final xAxisLabels = _xAxisLabels(points, selectedRange);
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xxl,
+        AppSpacing.xxl,
+        AppSpacing.xxl,
+        AppSpacing.xxl,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
         boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: AppSpacing.xl, color: color),
-          const SizedBox(height: AppSpacing.base),
-          Text(
-            title,
-            style: AppTextStyles.caption1.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.stackSm),
-          Text(
-            value,
-            style: AppTextStyles.headline.copyWith(
-              color: AppColors.textPrimary,
-            ),
-          ),
-          Text(
-            unit,
-            style: AppTextStyles.caption1.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatsSection extends StatelessWidget {
-  final String title;
-  final Widget child;
-
-  const _StatsSection({
-    required this.title,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: AppSpacing.base),
-          child: Text(
-            title,
-            style: AppTextStyles.footnote.copyWith(
-              color: AppColors.textSecondary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Container(
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            boxShadow: AppShadows.card,
-          ),
-          child: child,
-        ),
-      ],
-    );
-  }
-}
-
-class _DailyBarChart extends StatelessWidget {
-  final List<DailyStatPoint> points;
-  final int targetCalories;
-
-  const _DailyBarChart({
-    required this.points,
-    required this.targetCalories,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final maxCalories = points
-        .map((point) => point.calories)
-        .fold<double>(targetCalories.toDouble(), (max, value) {
-      return value > max ? value : max;
-    });
-
-    return Column(
-      children: [
-        SizedBox(
-          height: 180,
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: points.map((point) {
-              final ratio =
-                  maxCalories == 0 ? 0.0 : point.calories / maxCalories;
-              final barHeight = 32 + (112 * ratio);
-
-              return Expanded(
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    points.isEmpty ? '暂无数据' : '最新体重',
+                    style: AppTextStyles.title2.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (points.isNotEmpty)
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: currentWeightKg.toStringAsFixed(1),
+                            style: AppTextStyles.largeTitle.copyWith(
+                              fontSize: 34,
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          TextSpan(
+                            text: ' kg',
+                            style: AppTextStyles.subheadline.copyWith(
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+              const Spacer(),
+              if (points.length >= 2)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.base,
+                    vertical: AppSpacing.sm,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBg,
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                  ),
+                  child: Row(
                     children: [
-                      Text(
-                        point.calories.toStringAsFixed(0),
-                        style: AppTextStyles.caption2.copyWith(
-                          color: AppColors.textSecondary,
-                        ),
+                      Icon(
+                        _trendIcon(trendDeltaKg),
+                        color: _trendColor(trendDeltaKg),
+                        size: AppSpacing.base,
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Container(
-                        height: barHeight,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              AppColors.primaryLight,
-                              AppColors.primary,
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(
-                            AppSpacing.radiusMd,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: AppSpacing.sm),
+                      const SizedBox(width: AppSpacing.stackSm),
                       Text(
-                        _weekdayLabel(point.date.weekday),
-                        style: AppTextStyles.caption2.copyWith(
-                          color: AppColors.textSecondary,
+                        '${trendDeltaKg >= 0 ? '+' : ''}${trendDeltaKg.toStringAsFixed(1)} kg',
+                        style: AppTextStyles.caption1.copyWith(
+                          color: _trendColor(trendDeltaKg),
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
                   ),
                 ),
-              );
-            }).toList(),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.base),
-        Row(
-          children: [
-            const Icon(
-              Icons.flag_outlined,
-              size: AppSpacing.xl,
-              color: AppColors.primary,
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                '当前热量目标 ${targetCalories.toString()} kcal / 天',
-                style: AppTextStyles.footnote.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _SummaryGrid extends StatelessWidget {
-  final double averageProtein;
-  final int waterTargetMl;
-  final int averageWaterMl;
-  final int activeDays;
-
-  const _SummaryGrid({
-    required this.averageProtein,
-    required this.waterTargetMl,
-    required this.averageWaterMl,
-    required this.activeDays,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final hydrationRate = waterTargetMl == 0
-        ? 0
-        : ((averageWaterMl / waterTargetMl) * 100).round();
-
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _MiniInfoCard(
-                label: '日均蛋白质',
-                value: '${averageProtein.toStringAsFixed(0)} g',
-                color: AppColors.info,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.base),
-            Expanded(
-              child: _MiniInfoCard(
-                label: '饮水达成率',
-                value: '$hydrationRate%',
-                color: AppColors.water,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.base),
-        _MiniInfoCard(
-          label: '有运动记录的天数',
-          value: '$activeDays / 7 天',
-          color: AppColors.success,
-        ),
-      ],
-    );
-  }
-}
-
-class _MiniInfoCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _MiniInfoCard({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: AppTextStyles.caption1.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.stackSm),
-          Text(
-            value,
-            style:
-                AppTextStyles.headline.copyWith(color: AppColors.textPrimary),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _WeightTrendList extends StatelessWidget {
-  final List records;
-
-  const _WeightTrendList({required this.records});
-
-  @override
-  Widget build(BuildContext context) {
-    if (records.isEmpty) {
-      return Text(
-        '还没有体重记录，记录后这里会展示最近变化。',
-        style: AppTextStyles.subheadline.copyWith(
-          color: AppColors.textSecondary,
-        ),
-      );
-    }
-
-    return Column(
-      children: records.take(5).map<Widget>((record) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-          child: Row(
-            children: [
-              Container(
-                width: AppSpacing.xxl,
-                height: AppSpacing.xxl,
-                decoration: BoxDecoration(
-                  color: AppColors.info.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-                ),
-                child: const Icon(
-                  Icons.monitor_weight_outlined,
-                  size: AppSpacing.xl,
-                  color: AppColors.info,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.base),
-              Expanded(
-                child: Text(
-                  _formatDate(record.recordedAt),
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-              Text(
-                '${record.weight.toStringAsFixed(1)} kg',
-                style: AppTextStyles.subheadline.copyWith(
-                  color: AppColors.textSecondary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
             ],
           ),
-        );
-      }).toList(),
+          const SizedBox(height: AppSpacing.sectionSpacing),
+          SizedBox(
+            height: 300,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  width: 42,
+                  child: _YAxisLabels(domain: domain),
+                ),
+                const SizedBox(width: AppSpacing.base),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: CustomPaint(
+                          size: Size.infinite,
+                          painter: _WeightTrendPainter(
+                            points: points,
+                            domain: domain,
+                            yTickCount: 3,
+                            xTickCount: math.max(2, xAxisLabels.length),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.base),
+                      SizedBox(
+                        height: 26,
+                        child: Row(
+                          children: xAxisLabels.map((label) {
+                            return Expanded(
+                              child: Text(
+                                label,
+                                textAlign: TextAlign.center,
+                                style: AppTextStyles.title3.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _StatsLoadingView extends StatelessWidget {
-  const _StatsLoadingView();
+class _YAxisLabels extends StatelessWidget {
+  final _WeightDomain domain;
 
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: CircularProgressIndicator(color: AppColors.primary),
-    );
-  }
-}
-
-class _StatsErrorView extends StatelessWidget {
-  final String message;
-  final Future<void> Function() onRetry;
-
-  const _StatsErrorView({
-    required this.message,
-    required this.onRetry,
+  const _YAxisLabels({
+    required this.domain,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxxl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              message,
-              style: AppTextStyles.body.copyWith(
-                color: AppColors.textPrimary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xl),
-            FilledButton(
-              onPressed: onRetry,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.primary,
-              ),
-              child: const Text('重新加载'),
-            ),
-          ],
-        ),
+    final top = domain.maxWeight.round();
+    final middle = ((domain.maxWeight + domain.minWeight) / 2).round();
+    final bottom = domain.minWeight.round();
+
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _axisLabel('$top'),
+        _axisLabel('$middle'),
+        _axisLabel('$bottom'),
+      ],
+    );
+  }
+
+  Widget _axisLabel(String text) {
+    return Text(
+      text,
+      style: AppTextStyles.title3.copyWith(
+        color: AppColors.textSecondary,
       ),
     );
   }
 }
 
-class _StatsEmptyView extends StatelessWidget {
-  final Future<void> Function() onRefresh;
+class _WeightTrendPainter extends CustomPainter {
+  final List<WeightTrendPoint> points;
+  final _WeightDomain domain;
+  final int yTickCount;
+  final int xTickCount;
 
-  const _StatsEmptyView({required this.onRefresh});
+  const _WeightTrendPainter({
+    required this.points,
+    required this.domain,
+    required this.yTickCount,
+    required this.xTickCount,
+  });
 
   @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(AppSpacing.xxxl),
-        children: [
-          const SizedBox(height: 120),
-          Icon(
-            Icons.bar_chart_outlined,
-            size: AppSpacing.huge * 2,
-            color: AppColors.textSecondary.withValues(alpha: 0.6),
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Text(
-            '还没有可统计的数据',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.headline.copyWith(
-              color: AppColors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.base),
-          Text(
-            '记录饮食、饮水、运动或体重后，这里会自动生成近 7 天概览。',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.subheadline.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
+  void paint(Canvas canvas, Size size) {
+    final horizontalPaint = Paint()
+      ..color = AppColors.separator.withValues(alpha: 0.7)
+      ..strokeWidth = 1;
+    final verticalPaint = Paint()
+      ..color = AppColors.separator.withValues(alpha: 0.8)
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+
+    final dashedPath = Path();
+    final yStep = size.height / (yTickCount - 1);
+    for (var i = 0; i < yTickCount; i++) {
+      final y = i * yStep;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), horizontalPaint);
+    }
+
+    final xStep = size.width / (xTickCount - 1);
+    for (var i = 0; i < xTickCount; i++) {
+      final x = i * xStep;
+      dashedPath.reset();
+      var cursor = 0.0;
+      while (cursor < size.height) {
+        dashedPath.moveTo(x, cursor);
+        dashedPath.lineTo(x, math.min(cursor + 6, size.height));
+        cursor += 12;
+      }
+      canvas.drawPath(dashedPath, verticalPaint);
+    }
+
+    if (points.isEmpty) {
+      return;
+    }
+
+    final linePath = Path();
+    final fillPath = Path();
+    final spots = <Offset>[];
+    final denominator = math.max(1, points.length - 1);
+
+    for (var index = 0; index < points.length; index++) {
+      final point = points[index];
+      final x =
+          denominator == 0 ? size.width / 2 : size.width * index / denominator;
+      final ratio = (point.weight - domain.minWeight) /
+          math.max(0.0001, domain.maxWeight - domain.minWeight);
+      final y = size.height - (ratio * size.height);
+      final spot = Offset(x, y);
+      spots.add(spot);
+
+      if (index == 0) {
+        linePath.moveTo(spot.dx, spot.dy);
+        fillPath.moveTo(spot.dx, size.height);
+        fillPath.lineTo(spot.dx, spot.dy);
+      } else {
+        linePath.lineTo(spot.dx, spot.dy);
+        fillPath.lineTo(spot.dx, spot.dy);
+      }
+    }
+
+    fillPath.lineTo(spots.last.dx, size.height);
+    fillPath.close();
+
+    final fillPaint = Paint()
+      ..shader = LinearGradient(
+        colors: [
+          AppColors.primary.withValues(alpha: 0.18),
+          AppColors.primary.withValues(alpha: 0.02),
         ],
-      ),
-    );
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Offset.zero & size);
+    canvas.drawPath(fillPath, fillPaint);
+
+    final linePaint = Paint()
+      ..shader = const LinearGradient(
+        colors: [AppColors.primaryLight, AppColors.primary],
+        begin: Alignment.centerLeft,
+        end: Alignment.centerRight,
+      ).createShader(Offset.zero & size)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(linePath, linePaint);
+
+    final pointFill = Paint()..color = AppColors.cardBg;
+    final pointStroke = Paint()
+      ..color = AppColors.primary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (final spot in spots) {
+      canvas.drawCircle(spot, 5, pointFill);
+      canvas.drawCircle(spot, 5, pointStroke);
+    }
   }
-}
-
-class _InlineErrorBanner extends StatelessWidget {
-  final String message;
-
-  const _InlineErrorBanner({required this.message});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        color: AppColors.danger.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.error_outline, color: AppColors.danger),
-          const SizedBox(width: AppSpacing.base),
-          Expanded(
-            child: Text(
-              message,
-              style: AppTextStyles.footnote.copyWith(
-                color: AppColors.danger,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+  bool shouldRepaint(covariant _WeightTrendPainter oldDelegate) {
+    return oldDelegate.points != points ||
+        oldDelegate.domain != domain ||
+        oldDelegate.xTickCount != xTickCount;
   }
 }
 
-String _weekdayLabel(int weekday) {
-  switch (weekday) {
-    case DateTime.monday:
-      return '一';
-    case DateTime.tuesday:
-      return '二';
-    case DateTime.wednesday:
-      return '三';
-    case DateTime.thursday:
-      return '四';
-    case DateTime.friday:
-      return '五';
-    case DateTime.saturday:
-      return '六';
-    case DateTime.sunday:
-      return '日';
-    default:
-      return '';
+class _WeightDomain {
+  final double minWeight;
+  final double maxWeight;
+
+  const _WeightDomain({
+    required this.minWeight,
+    required this.maxWeight,
+  });
+
+  @override
+  bool operator ==(Object other) {
+    return other is _WeightDomain &&
+        other.minWeight == minWeight &&
+        other.maxWeight == maxWeight;
+  }
+
+  @override
+  int get hashCode => Object.hash(minWeight, maxWeight);
+}
+
+_WeightDomain _weightDomain(List<WeightTrendPoint> points) {
+  if (points.isEmpty) {
+    return const _WeightDomain(minWeight: 50, maxWeight: 100);
+  }
+
+  final weights = points.map((point) => point.weight).toList();
+  final minWeight = weights.reduce(math.min);
+  final maxWeight = weights.reduce(math.max);
+  final range = maxWeight - minWeight;
+  final lowerPadding = math.max(range * 0.2, 2);
+  final upperPadding = math.max(range * 0.3, 5);
+
+  return _WeightDomain(
+    minWeight: minWeight - lowerPadding,
+    maxWeight: maxWeight + upperPadding,
+  );
+}
+
+List<String> _xAxisLabels(
+  List<WeightTrendPoint> points,
+  StatsTimeRange range,
+) {
+  if (points.isEmpty) {
+    return switch (range) {
+      StatsTimeRange.week => const ['-6天', '-4天', '-2天', '今天'],
+      StatsTimeRange.month => const ['月初', '月中', '本周', '今天'],
+      StatsTimeRange.year => const ['去年', '春', '夏', '秋', '冬'],
+      StatsTimeRange.all => const ['最早', '', '', '最近'],
+    };
+  }
+
+  final ticks = switch (range) {
+    StatsTimeRange.week => 4,
+    StatsTimeRange.month => 6,
+    StatsTimeRange.year => 6,
+    StatsTimeRange.all => 6,
+  };
+  final labels = <String>[];
+  for (var index = 0; index < ticks; index++) {
+    final pointIndex = points.length == 1
+        ? 0
+        : ((points.length - 1) * index / (ticks - 1)).round();
+    final point = points[pointIndex];
+    labels.add(_dateLabel(point.date, range));
+  }
+  return labels;
+}
+
+String _dateLabel(DateTime date, StatsTimeRange range) {
+  switch (range) {
+    case StatsTimeRange.week:
+    case StatsTimeRange.month:
+      return '${date.month}/${date.day}';
+    case StatsTimeRange.year:
+    case StatsTimeRange.all:
+      return '${date.month}/${date.day}';
   }
 }
 
-String _formatDate(DateTime date) {
-  return '${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+String _rangeLabel(StatsTimeRange range) {
+  switch (range) {
+    case StatsTimeRange.week:
+      return '周';
+    case StatsTimeRange.month:
+      return '月';
+    case StatsTimeRange.year:
+      return '年';
+    case StatsTimeRange.all:
+      return '全部';
+  }
+}
+
+IconData _trendIcon(double delta) {
+  if (delta > 0) {
+    return Icons.arrow_upward;
+  }
+  if (delta < 0) {
+    return Icons.arrow_downward;
+  }
+  return Icons.arrow_forward;
+}
+
+Color _trendColor(double delta) {
+  if (delta > 0) {
+    return AppColors.danger;
+  }
+  if (delta < 0) {
+    return AppColors.success;
+  }
+  return AppColors.textSecondary;
 }
