@@ -9,6 +9,11 @@ import 'package:shiguangji_flutter/models/user/app_settings.dart';
 import 'package:shiguangji_flutter/models/user/user_profile.dart';
 import 'package:shiguangji_flutter/services/local_db.dart';
 
+const bool _enableInternalScreenshots = bool.fromEnvironment(
+  'ENABLE_INTERNAL_SCREENSHOTS',
+  defaultValue: true,
+);
+
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -18,9 +23,6 @@ void main() {
 
   testWidgets('主导航 UI 基线截图', (tester) async {
     await _resetAndSeedBaselineData();
-    if (!Platform.isIOS) {
-      await binding.convertFlutterSurfaceToImage();
-    }
 
     await tester.pumpWidget(
       const ProviderScope(
@@ -29,31 +31,49 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await binding.takeScreenshot('01-home-main');
+    if (!Platform.isIOS && _enableInternalScreenshots) {
+      // Android 需要在首帧稳定后再切换截图模式，否则容易读不到像素缓冲。
+      await binding.convertFlutterSurfaceToImage();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+    }
+
+    await _captureIfEnabled(binding, '01-home-main');
 
     await tester.tap(find.byKey(const Key('home_floating_menu_toggle')));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('02-home-fab-expanded');
+    await _captureIfEnabled(binding, '02-home-fab-expanded');
 
     await tester.tapAt(const Offset(32, 120));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('统计'));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('03-main-stats');
+    await _captureIfEnabled(binding, '03-main-stats');
 
     await tester.tap(find.text('历史'));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('04-main-history');
+    await _captureIfEnabled(binding, '04-main-history');
 
     await tester.tap(find.text('AI'));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('05-main-ai');
+    await _captureIfEnabled(binding, '05-main-ai');
 
     await tester.tap(find.text('设置'));
     await tester.pumpAndSettle();
-    await binding.takeScreenshot('06-main-settings');
+    await _captureIfEnabled(binding, '06-main-settings');
   });
+}
+
+Future<void> _captureIfEnabled(
+  IntegrationTestWidgetsFlutterBinding binding,
+  String screenshotName,
+) async {
+  if (!_enableInternalScreenshots) {
+    return;
+  }
+  await binding.takeScreenshot(screenshotName);
 }
 
 Future<void> _resetAndSeedBaselineData() async {
