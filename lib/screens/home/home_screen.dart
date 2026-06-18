@@ -156,12 +156,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   right: AppSpacing.xxl,
                   bottom: AppSpacing.xxxl,
                   child: FloatingMenu(
+                    toggleKey: const Key('home_floating_menu_toggle'),
                     isExpanded: _isMenuExpanded,
                     onExpandedChanged: (expanded) {
                       setState(() => _isMenuExpanded = expanded);
                     },
                     items: [
                       FloatingMenuItemData(
+                        itemKey: const Key('home_floating_menu_water'),
                         icon: Icons.water_drop,
                         title: '记录饮水',
                         color: AppColors.water,
@@ -170,6 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         },
                       ),
                       FloatingMenuItemData(
+                        itemKey: const Key('home_floating_menu_weight'),
                         icon: Icons.monitor_weight_outlined,
                         title: '记录体重',
                         color: AppColors.info,
@@ -178,6 +181,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         },
                       ),
                       FloatingMenuItemData(
+                        itemKey: const Key('home_floating_menu_exercise'),
                         icon: Icons.directions_run,
                         title: '记录运动',
                         color: AppColors.success,
@@ -186,6 +190,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         },
                       ),
                       FloatingMenuItemData(
+                        itemKey: const Key('home_floating_menu_food'),
                         icon: Icons.restaurant,
                         title: state.suggestedMealTitle,
                         color: AppColors.primary,

@@ -7,12 +7,14 @@ class FloatingMenuItemData {
   final String title;
   final Color color;
   final VoidCallback onTap;
+  final Key? itemKey;
 
   const FloatingMenuItemData({
     required this.icon,
     required this.title,
     required this.color,
     required this.onTap,
+    this.itemKey,
   });
 }
 
@@ -20,12 +22,14 @@ class FloatingMenu extends StatefulWidget {
   final List<FloatingMenuItemData> items;
   final bool? isExpanded;
   final ValueChanged<bool>? onExpandedChanged;
+  final Key? toggleKey;
 
   const FloatingMenu({
     super.key,
     required this.items,
     this.isExpanded,
     this.onExpandedChanged,
+    this.toggleKey,
   });
 
   @override
@@ -109,22 +113,25 @@ class _FloatingMenuState extends State<FloatingMenu>
         RotationTransition(
           turns: _rotation,
           child: GestureDetector(
+            key: widget.toggleKey,
             onTap: _toggle,
             child: Container(
               width: 56,
               height: 56,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [AppColors.primary, AppColors.primaryLight],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                boxShadow: AppShadows.floating,
+                color: AppColors.primary,
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.4),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: const Icon(
                 Icons.add,
-                size: 28,
+                size: 24,
                 color: AppColors.cardBg,
               ),
             ),
@@ -148,6 +155,7 @@ class _FloatingMenuState extends State<FloatingMenu>
             child: Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.base),
               child: GestureDetector(
+                key: item.itemKey,
                 onTap: !_isExpanded
                     ? null
                     : () {

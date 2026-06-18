@@ -7,7 +7,12 @@ import 'screens/main_shell.dart';
 import 'screens/onboarding/onboarding_flow.dart';
 
 class ShiguangJiApp extends ConsumerWidget {
-  const ShiguangJiApp({super.key});
+  final bool enableErrorBoundary;
+
+  const ShiguangJiApp({
+    super.key,
+    this.enableErrorBoundary = true,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,23 +46,25 @@ class ShiguangJiApp extends ConsumerWidget {
       ],
       home: isComplete ? const MainShell() : const OnboardingFlow(),
       builder: (context, child) {
-        // 错误边界
-        ErrorWidget.builder = (details) {
-          return Material(
-            child: Container(
-              color: Colors.white,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Text(
-                    '启动错误:\n${details.exception}',
-                    style: const TextStyle(color: Colors.red, fontSize: 14),
+        if (enableErrorBoundary) {
+          // 错误边界
+          ErrorWidget.builder = (details) {
+            return Material(
+              child: Container(
+                color: Colors.white,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Text(
+                      '启动错误:\n${details.exception}',
+                      style: const TextStyle(color: Colors.red, fontSize: 14),
+                    ),
                   ),
                 ),
               ),
-            ),
-          );
-        };
+            );
+          };
+        }
         return child ?? const SizedBox();
       },
     );

@@ -273,4 +273,20 @@ class LocalDbService {
     final box = Hive.box(appSettingsBox);
     await box.put(aiConsentGrantedKey, granted);
   }
+
+  /// 清空全部本地数据，供 UI 基线测试与调试脚本复用
+  static Future<void> resetAllData() async {
+    await Hive.box(foodRecordsBox).clear();
+    await Hive.box(exerciseRecordsBox).clear();
+    await Hive.box(weightRecordsBox).clear();
+    await Hive.box(waterLogsBox).clear();
+    await Hive.box(aiChatSessionsBox).clear();
+    await Hive.box(userProfileBox).clear();
+    await Hive.box(appSettingsBox).clear();
+
+    _nextFoodId = 1;
+    _nextExerciseId = 1;
+    _nextWeightId = 1;
+    _nextWaterId = 1;
+  }
 }
