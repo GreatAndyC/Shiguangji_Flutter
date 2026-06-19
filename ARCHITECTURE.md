@@ -112,6 +112,7 @@ lib/
 | dailyCalorieTarget | int | 2000 | 每日热量目标 kcal |
 | dailyWaterTarget | int | 2000 | 每日饮水目标 ml |
 | activityLevel | int | 3 | 活动等级 1-5 |
+| weightChangeSpeed | double | 0.5 | 每周体重变化速度 kg/周，用于健康页计算建议热量缺口/盈余 |
 | hasCompletedOnboarding | bool | false | 是否完成引导 |
 
 ### AppSettings（应用设置）
@@ -125,12 +126,17 @@ lib/
 | dinnerStartHour | int | 18 | 晚餐时间 |
 | isPro | bool | false | 是否 Pro |
 | proExpiryDate | DateTime? | null | 订阅到期时间 |
+| macroStrategy | MacroStrategy | balanced | 营养分配策略 |
+| customCarbRatio | double | 0.50 | 自定义碳水比例 |
+| customProteinRatio | double | 0.20 | 自定义蛋白比例 |
+| customFatRatio | double | 0.30 | 自定义脂肪比例 |
 
 ### 枚举定义
 ```
 MealType:       breakfast, lunch, dinner, snack
 UserGender:     male, female
 UserGoal:       loseWeight, maintain, gainWeight
+MacroStrategy:  balanced, lowCarb, highProtein, custom
 AiChatRole:     user, assistant
 ```
 

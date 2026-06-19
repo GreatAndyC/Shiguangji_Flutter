@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/design_system.dart';
+import '../../models/user/app_settings.dart';
 import '../../models/user/user_profile.dart';
+import '../../providers/providers.dart';
 import '../../viewmodels/settings_viewmodel.dart';
 
 class SettingsHealthScreen extends ConsumerWidget {
@@ -17,169 +19,193 @@ class SettingsHealthScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final profile = state.profile;
-    final bmi = _bmi(profile);
+    final currentState = ref.watch(settingsViewModelProvider);
+    final currentViewModel = ref.read(settingsViewModelProvider.notifier);
+    final profile = currentState.profile;
+    final settings = currentState.settings;
+    final age = _resolveAge(profile.birthday);
+    final bmr = _estimateBmr(profile, age);
+    final tdee = _estimateTdee(profile, age);
+    final dailyAdjustment = _dailyCalorieAdjustment(profile.weightChangeSpeed);
+    final recommendedTarget = _recommendedDailyCalorie(profile, tdee);
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
-        title: const Text('健康信息'),
+        title: const Text('健康数据'),
+        centerTitle: true,
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(
+              '完成',
+              style: AppTextStyles.headline.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
           AppSpacing.pageTop,
           AppSpacing.pageHorizontal,
-          AppSpacing.huge,
+          AppSpacing.huge * 2,
         ),
         children: [
-          _HealthSectionCard(
-            title: '身体资料',
-            children: [
-              _EditableHealthRow(
-                icon: Icons.height,
-                color: AppColors.warning,
-                title: '身高',
-                value: '${profile.heightCm.toStringAsFixed(0)} cm',
-                onTap: () => _showDoubleEditDialog(
-                  context,
+          _HealthGroupSection(
+            title: '身体数据',
+            child: _HealthCard(
+              children: [
+                _ValueRow(
                   title: '身高',
-                  initialValue: profile.heightCm,
-                  suffix: 'cm',
-                  onConfirm: (value) =>
-                      viewModel.updateProfile(heightCm: value),
+                  value: '${profile.heightCm.toStringAsFixed(0)} cm',
+                  onTap: () => _showDoubleEditDialog(
+                    context,
+                    title: '身高',
+                    initialValue: profile.heightCm,
+                    suffix: 'cm',
+                    onConfirm: (value) =>
+                        currentViewModel.updateProfile(heightCm: value),
+                  ),
                 ),
-              ),
-              _EditableHealthRow(
-                icon: Icons.monitor_weight_outlined,
-                color: AppColors.info,
-                title: '当前体重',
-                value: '${profile.weightKg.toStringAsFixed(1)} kg',
-                onTap: () => _showDoubleEditDialog(
-                  context,
+                _ValueRow(
                   title: '当前体重',
-                  initialValue: profile.weightKg,
-                  suffix: 'kg',
-                  onConfirm: (value) =>
-                      viewModel.updateProfile(weightKg: value),
+                  value: '${profile.weightKg.toStringAsFixed(1)} kg',
+                  onTap: () => _showDoubleEditDialog(
+                    context,
+                    title: '当前体重',
+                    initialValue: profile.weightKg,
+                    suffix: 'kg',
+                    onConfirm: (value) =>
+                        currentViewModel.updateProfile(weightKg: value),
+                  ),
                 ),
-              ),
-              _EditableHealthRow(
-                icon: Icons.flag_outlined,
-                color: AppColors.success,
-                title: '目标体重',
-                value: '${profile.targetWeightKg.toStringAsFixed(1)} kg',
-                onTap: () => _showDoubleEditDialog(
-                  context,
+                _ValueRow(
                   title: '目标体重',
-                  initialValue: profile.targetWeightKg,
-                  suffix: 'kg',
-                  onConfirm: (value) =>
-                      viewModel.updateProfile(targetWeightKg: value),
+                  value: '${profile.targetWeightKg.toStringAsFixed(1)} kg',
+                  onTap: () => _showDoubleEditDialog(
+                    context,
+                    title: '目标体重',
+                    initialValue: profile.targetWeightKg,
+                    suffix: 'kg',
+                    onConfirm: (value) =>
+                        currentViewModel.updateProfile(targetWeightKg: value),
+                  ),
+                ),
+                _ValueRow(
+                  title: '年龄',
+                  value: age == null ? '-- 岁' : '$age 岁',
+                  onTap: () => _pickBirthday(
+                    context,
+                    initialDate: profile.birthday ??
+                        DateTime.now().subtract(const Duration(days: 365 * 25)),
+                    onSelected: (value) =>
+                        currentViewModel.updateProfile(birthday: value),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (profile.goal != UserGoal.maintain) ...[
+            const SizedBox(height: AppSpacing.sectionSpacing),
+            _HealthGroupSection(
+              title: profile.goal == UserGoal.loseWeight ? '每周减重目标' : '每周增重目标',
+              footer: _speedDescription(profile.weightChangeSpeed),
+              child: _WeeklyGoalCard(
+                goal: profile.goal,
+                speed: profile.weightChangeSpeed,
+                dailyAdjustment: dailyAdjustment,
+                onChanged: (value) => currentViewModel.updateProfile(
+                  weightChangeSpeed: value,
+                  dailyCalorieTarget: _recommendedDailyCalorie(
+                    profile.copyWith(weightChangeSpeed: value),
+                    tdee,
+                  ),
                 ),
               ),
-              _EditableHealthRow(
-                icon: Icons.bar_chart_outlined,
-                color: AppColors.primary,
-                title: 'BMI',
-                value: bmi,
-              ),
-            ],
+            ),
+          ],
+          const SizedBox(height: AppSpacing.sectionSpacing),
+          _HealthGroupSection(
+            title: '每日卡路里目标',
+            child: _HealthCard(
+              children: [
+                _ValueRow(
+                  title: '目标摄入',
+                  value: '${profile.dailyCalorieTarget} kcal',
+                  onTap: () => _showIntEditDialog(
+                    context,
+                    title: '目标摄入',
+                    initialValue: profile.dailyCalorieTarget,
+                    suffix: 'kcal',
+                    onConfirm: (value) => currentViewModel.updateProfile(
+                        dailyCalorieTarget: value),
+                  ),
+                ),
+                _ActionRow(
+                  icon: Icons.refresh,
+                  title: '根据 TDEE 自动计算',
+                  onTap: () => currentViewModel.updateProfile(
+                    dailyCalorieTarget: recommendedTarget,
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.sectionSpacing),
-          _HealthSectionCard(
-            title: '计划目标',
-            children: [
-              _EditableHealthRow(
-                icon: Icons.track_changes_outlined,
-                color: AppColors.danger,
-                title: '目标类型',
-                value: _goalLabel(profile.goal),
-                onTap: () => _showGoalPicker(
-                  context,
-                  initialGoal: profile.goal,
-                  onSelected: (goal) => viewModel.updateProfile(goal: goal),
-                ),
+          _HealthGroupSection(
+            title: '营养素分配方案',
+            footer: settings.macroStrategy == MacroStrategy.custom
+                ? (_isMacroRatioValid(settings)
+                    ? '当前自定义比例总和为 100%'
+                    : '自定义比例总和需为 100%')
+                : '根据您的目标选择合适的营养素分配方案。',
+            child: _MacroStrategyCard(
+              settings: settings,
+              onStrategyTap: () => _showMacroStrategyPicker(
+                context,
+                initialStrategy: settings.macroStrategy,
+                onSelected: (strategy) => currentViewModel.updateNutritionPlan(
+                    macroStrategy: strategy),
               ),
-              _EditableHealthRow(
-                icon: Icons.local_fire_department_outlined,
-                color: AppColors.warning,
-                title: '每日热量目标',
-                value: '${profile.dailyCalorieTarget} kcal',
-                onTap: () => _showIntEditDialog(
-                  context,
-                  title: '每日热量目标',
-                  initialValue: profile.dailyCalorieTarget,
-                  suffix: 'kcal',
-                  onConfirm: (value) =>
-                      viewModel.updateProfile(dailyCalorieTarget: value),
-                ),
+              onCustomChanged: (carbs, protein, fat) =>
+                  currentViewModel.updateNutritionPlan(
+                customCarbRatio: carbs,
+                customProteinRatio: protein,
+                customFatRatio: fat,
               ),
-              _EditableHealthRow(
-                icon: Icons.water_drop_outlined,
-                color: AppColors.water,
-                title: '每日饮水目标',
-                value: '${profile.dailyWaterTarget} ml',
-                onTap: () => _showIntEditDialog(
-                  context,
-                  title: '每日饮水目标',
-                  initialValue: profile.dailyWaterTarget,
-                  suffix: 'ml',
-                  onConfirm: (value) =>
-                      viewModel.updateProfile(dailyWaterTarget: value),
-                ),
-              ),
-              _EditableHealthRow(
-                icon: Icons.directions_walk_outlined,
-                color: AppColors.primaryDark,
-                title: '活动等级',
-                value: 'Lv.${profile.activityLevel}',
-                onTap: () => _showActivityLevelPicker(
-                  context,
-                  initialLevel: profile.activityLevel,
-                  onSelected: (value) =>
-                      viewModel.updateProfile(activityLevel: value),
-                ),
-              ),
-            ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sectionSpacing),
+          _HealthGroupSection(
+            title: '健康参考',
+            child: _HealthReferenceCard(
+              bmr: bmr,
+              tdee: tdee,
+              goal: profile.goal,
+              recommendedTarget: recommendedTarget,
+            ),
           ),
         ],
       ),
     );
   }
-
-  String _bmi(UserProfile profile) {
-    final heightInMeters = profile.heightCm / 100;
-    if (heightInMeters <= 0) {
-      return '--';
-    }
-    final bmi = profile.weightKg / (heightInMeters * heightInMeters);
-    return '${bmi.toStringAsFixed(1)} (${_bmiCategory(bmi)})';
-  }
-
-  String _bmiCategory(double bmi) {
-    if (bmi < 18.5) {
-      return '偏瘦';
-    }
-    if (bmi < 24) {
-      return '正常';
-    }
-    if (bmi < 28) {
-      return '偏高';
-    }
-    return '较高';
-  }
 }
 
-class _HealthSectionCard extends StatelessWidget {
+class _HealthGroupSection extends StatelessWidget {
   final String title;
-  final List<Widget> children;
+  final Widget child;
+  final String? footer;
 
-  const _HealthSectionCard({
+  const _HealthGroupSection({
     required this.title,
-    required this.children,
+    required this.child,
+    this.footer,
   });
 
   @override
@@ -191,36 +217,63 @@ class _HealthSectionCard extends StatelessWidget {
           padding: const EdgeInsets.only(left: AppSpacing.base),
           child: Text(
             title,
-            style: AppTextStyles.footnote.copyWith(
+            style: AppTextStyles.title3.copyWith(
               color: AppColors.textSecondary,
-              fontWeight: FontWeight.w700,
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            boxShadow: AppShadows.card,
+        const SizedBox(height: AppSpacing.base),
+        child,
+        if (footer != null) ...[
+          const SizedBox(height: AppSpacing.base),
+          Padding(
+            padding: const EdgeInsets.only(left: AppSpacing.base),
+            child: Text(
+              footer!,
+              style: AppTextStyles.subheadline.copyWith(
+                color: AppColors.textSecondary,
+              ),
+            ),
           ),
-          child: Column(children: children),
-        ),
+        ],
       ],
     );
   }
 }
 
-class _EditableHealthRow extends StatelessWidget {
-  final IconData icon;
-  final Color color;
+class _HealthCard extends StatelessWidget {
+  final List<Widget> children;
+
+  const _HealthCard({
+    required this.children,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        boxShadow: AppShadows.card,
+      ),
+      child: Column(
+        children: children
+            .expand((child) => [
+                  child,
+                  if (child != children.last) const _RowDivider(),
+                ])
+            .toList(),
+      ),
+    );
+  }
+}
+
+class _ValueRow extends StatelessWidget {
   final String title;
   final String value;
   final VoidCallback? onTap;
 
-  const _EditableHealthRow({
-    required this.icon,
-    required this.color,
+  const _ValueRow({
     required this.title,
     required this.value,
     this.onTap,
@@ -230,34 +283,26 @@ class _EditableHealthRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.lg,
+          vertical: AppSpacing.xl,
         ),
         child: Row(
           children: [
-            Container(
-              width: AppSpacing.xxxl,
-              height: AppSpacing.xxxl,
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-              ),
-              child: Icon(icon, size: AppSpacing.xl, color: color),
-            ),
-            const SizedBox(width: AppSpacing.base),
             Expanded(
               child: Text(
                 title,
-                style: AppTextStyles.body.copyWith(
+                style: AppTextStyles.title2.copyWith(
                   color: AppColors.textPrimary,
                 ),
               ),
             ),
+            const SizedBox(width: AppSpacing.base),
             Text(
               value,
-              style: AppTextStyles.subheadline.copyWith(
+              style: AppTextStyles.title2.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
@@ -266,11 +311,420 @@ class _EditableHealthRow extends StatelessWidget {
               const Icon(
                 Icons.chevron_right,
                 color: AppColors.textSecondary,
+                size: AppSpacing.xxl,
               ),
             ],
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ActionRow extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  const _ActionRow({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.xl,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: AppColors.primary,
+              size: AppSpacing.xxxl,
+            ),
+            const SizedBox(width: AppSpacing.base),
+            Expanded(
+              child: Text(
+                title,
+                style: AppTextStyles.title2.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WeeklyGoalCard extends StatelessWidget {
+  final UserGoal goal;
+  final double speed;
+  final int dailyAdjustment;
+  final ValueChanged<double> onChanged;
+
+  const _WeeklyGoalCard({
+    required this.goal,
+    required this.speed,
+    required this.dailyAdjustment,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        boxShadow: AppShadows.card,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  goal == UserGoal.loseWeight ? '每周减重' : '每周增重',
+                  style: AppTextStyles.title2.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+              ),
+              Text(
+                '${speed.toStringAsFixed(1)} kg',
+                style: AppTextStyles.title2.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          SliderTheme(
+            data: SliderTheme.of(context).copyWith(
+              activeTrackColor: AppColors.primary,
+              inactiveTrackColor: AppColors.fill,
+              thumbColor: AppColors.cardBg,
+              overlayColor: AppColors.primary.withValues(alpha: 0.12),
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 18),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 0),
+            ),
+            child: Slider(
+              value: speed.clamp(0.1, 1.5),
+              min: 0.1,
+              max: 1.5,
+              divisions: 14,
+              onChanged: onChanged,
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  goal == UserGoal.loseWeight ? '每日热量缺口：' : '每日热量盈余：',
+                  style: AppTextStyles.title3.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+              Text(
+                '$dailyAdjustment kcal',
+                style: AppTextStyles.title3.copyWith(
+                  color: goal == UserGoal.loseWeight
+                      ? AppColors.success
+                      : AppColors.primary,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MacroStrategyCard extends StatelessWidget {
+  final AppSettings settings;
+  final VoidCallback onStrategyTap;
+  final void Function(double carbs, double protein, double fat) onCustomChanged;
+
+  const _MacroStrategyCard({
+    required this.settings,
+    required this.onStrategyTap,
+    required this.onCustomChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final preview = settings.macroStrategy == MacroStrategy.custom
+        ? (
+            carbs: settings.customCarbRatio,
+            protein: settings.customProteinRatio,
+            fat: settings.customFatRatio,
+          )
+        : settings.macroStrategy.ratios;
+
+    return _HealthCard(
+      children: [
+        _ValueRow(
+          title: '分配策略',
+          value: settings.macroStrategy == MacroStrategy.balanced
+              ? '${settings.macroStrategy.label}（默认）'
+              : settings.macroStrategy.label,
+          onTap: onStrategyTap,
+        ),
+        if (settings.macroStrategy == MacroStrategy.custom)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.base,
+              AppSpacing.xl,
+              AppSpacing.xl,
+            ),
+            child: Column(
+              children: [
+                _MacroSliderRow(
+                  label: '碳水',
+                  color: AppColors.info,
+                  value: settings.customCarbRatio,
+                  onChanged: (value) => _rebalanceCustomRatios(
+                    source: _MacroField.carbs,
+                    settings: settings,
+                    newValue: value,
+                    onChanged: onCustomChanged,
+                  ),
+                ),
+                _MacroSliderRow(
+                  label: '蛋白',
+                  color: AppColors.danger,
+                  value: settings.customProteinRatio,
+                  onChanged: (value) => _rebalanceCustomRatios(
+                    source: _MacroField.protein,
+                    settings: settings,
+                    newValue: value,
+                    onChanged: onCustomChanged,
+                  ),
+                ),
+                _MacroSliderRow(
+                  label: '脂肪',
+                  color: AppColors.warning,
+                  value: settings.customFatRatio,
+                  onChanged: (value) => _rebalanceCustomRatios(
+                    source: _MacroField.fat,
+                    settings: settings,
+                    newValue: value,
+                    onChanged: onCustomChanged,
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xl,
+              AppSpacing.base,
+              AppSpacing.xl,
+              AppSpacing.xl,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _MacroPreviewItem(
+                    label: '碳水',
+                    color: AppColors.info,
+                    ratio: preview.carbs,
+                  ),
+                ),
+                Expanded(
+                  child: _MacroPreviewItem(
+                    label: '蛋白',
+                    color: AppColors.danger,
+                    ratio: preview.protein,
+                  ),
+                ),
+                Expanded(
+                  child: _MacroPreviewItem(
+                    label: '脂肪',
+                    color: AppColors.warning,
+                    ratio: preview.fat,
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+enum _MacroField { carbs, protein, fat }
+
+class _MacroSliderRow extends StatelessWidget {
+  final String label;
+  final Color color;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  const _MacroSliderRow({
+    required this.label,
+    required this.color,
+    required this.value,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Text(
+              label,
+              style: AppTextStyles.body.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              '${(value * 100).round()}%',
+              style: AppTextStyles.headline.copyWith(
+                color: color,
+              ),
+            ),
+          ],
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: color,
+            inactiveTrackColor: AppColors.fill,
+            thumbColor: color,
+          ),
+          child: Slider(
+            value: value.clamp(0.1, 0.8),
+            min: 0.1,
+            max: 0.8,
+            divisions: 14,
+            onChanged: onChanged,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MacroPreviewItem extends StatelessWidget {
+  final String label;
+  final Color color;
+  final double ratio;
+
+  const _MacroPreviewItem({
+    required this.label,
+    required this.color,
+    required this.ratio,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Container(
+          width: AppSpacing.lg,
+          height: AppSpacing.lg,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Flexible(
+          child: Text(
+            '$label ${(ratio * 100).round()}%',
+            style: AppTextStyles.title3.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HealthReferenceCard extends StatelessWidget {
+  final double? bmr;
+  final double? tdee;
+  final UserGoal goal;
+  final int recommendedTarget;
+
+  const _HealthReferenceCard({
+    required this.bmr,
+    required this.tdee,
+    required this.goal,
+    required this.recommendedTarget,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        boxShadow: AppShadows.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '您的 BMR（基础代谢）：${bmr == null ? '--' : bmr!.round()} kcal',
+            style: AppTextStyles.title3.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.base),
+          Text(
+            '您的 TDEE（每日消耗）：${tdee == null ? '--' : tdee!.round()} kcal',
+            style: AppTextStyles.title3.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          if (goal != UserGoal.maintain) ...[
+            const SizedBox(height: AppSpacing.base),
+            Text(
+              '${goal == UserGoal.loseWeight ? '减重' : '增重'}建议摄入：$recommendedTarget kcal',
+              style: AppTextStyles.title3.copyWith(
+                color: goal == UserGoal.loseWeight
+                    ? AppColors.success
+                    : AppColors.primary,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RowDivider extends StatelessWidget {
+  const _RowDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Divider(
+      height: 1,
+      indent: AppSpacing.xl,
+      endIndent: AppSpacing.xl,
+      color: AppColors.separator.withValues(alpha: 0.7),
     );
   }
 }
@@ -282,7 +736,8 @@ Future<void> _showDoubleEditDialog(
   required String suffix,
   required Future<void> Function(double value) onConfirm,
 }) async {
-  final controller = TextEditingController(text: initialValue.toString());
+  final controller =
+      TextEditingController(text: initialValue.toStringAsFixed(1));
   final value = await showDialog<double>(
     context: context,
     builder: (context) {
@@ -302,9 +757,8 @@ Future<void> _showDoubleEditDialog(
             child: const Text('取消'),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(
-              context,
-            ).pop(double.tryParse(controller.text.trim())),
+            onPressed: () => Navigator.of(context)
+                .pop(double.tryParse(controller.text.trim())),
             child: const Text('保存'),
           ),
         ],
@@ -344,9 +798,8 @@ Future<void> _showIntEditDialog(
             child: const Text('取消'),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(
-              context,
-            ).pop(int.tryParse(controller.text.trim())),
+            onPressed: () =>
+                Navigator.of(context).pop(int.tryParse(controller.text.trim())),
             child: const Text('保存'),
           ),
         ],
@@ -359,25 +812,50 @@ Future<void> _showIntEditDialog(
   }
 }
 
-Future<void> _showGoalPicker(
+Future<void> _pickBirthday(
   BuildContext context, {
-  required UserGoal initialGoal,
-  required Future<void> Function(UserGoal goal) onSelected,
+  required DateTime initialDate,
+  required Future<void> Function(DateTime value) onSelected,
 }) async {
-  final selected = await showModalBottomSheet<UserGoal>(
+  final now = DateTime.now();
+  final selected = await showDatePicker(
+    context: context,
+    initialDate: initialDate,
+    firstDate: DateTime(1950),
+    lastDate: now,
+    locale: const Locale('zh'),
+  );
+
+  if (selected != null) {
+    await onSelected(selected);
+  }
+}
+
+Future<void> _showMacroStrategyPicker(
+  BuildContext context, {
+  required MacroStrategy initialStrategy,
+  required Future<void> Function(MacroStrategy strategy) onSelected,
+}) async {
+  final selected = await showModalBottomSheet<MacroStrategy>(
     context: context,
     backgroundColor: AppColors.cardBg,
     builder: (context) {
       return SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: UserGoal.values.map((goal) {
+          children: MacroStrategy.values.map((strategy) {
+            final ratios = strategy.ratios;
             return ListTile(
-              title: Text(_goalLabel(goal)),
-              trailing: goal == initialGoal
+              title: Text(strategy.label),
+              subtitle: strategy == MacroStrategy.custom
+                  ? const Text('手动调整碳水 / 蛋白 / 脂肪比例')
+                  : Text(
+                      '碳水 ${(ratios.carbs * 100).round()}% · 蛋白 ${(ratios.protein * 100).round()}% · 脂肪 ${(ratios.fat * 100).round()}%',
+                    ),
+              trailing: strategy == initialStrategy
                   ? const Icon(Icons.check, color: AppColors.primary)
                   : null,
-              onTap: () => Navigator.of(context).pop(goal),
+              onTap: () => Navigator.of(context).pop(strategy),
             );
           }).toList(),
         ),
@@ -390,62 +868,124 @@ Future<void> _showGoalPicker(
   }
 }
 
-Future<void> _showActivityLevelPicker(
-  BuildContext context, {
-  required int initialLevel,
-  required Future<void> Function(int value) onSelected,
-}) async {
-  final selected = await showModalBottomSheet<int>(
-    context: context,
-    backgroundColor: AppColors.cardBg,
-    builder: (context) {
-      return SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: List.generate(5, (index) => index + 1).map((level) {
-            return ListTile(
-              title: Text('活动等级 Lv.$level'),
-              subtitle: Text(_activityLabel(level)),
-              trailing: level == initialLevel
-                  ? const Icon(Icons.check, color: AppColors.primary)
-                  : null,
-              onTap: () => Navigator.of(context).pop(level),
-            );
-          }).toList(),
-        ),
-      );
-    },
-  );
-
-  if (selected != null) {
-    await onSelected(selected);
+int? _resolveAge(DateTime? birthday) {
+  if (birthday == null) {
+    return null;
   }
+
+  final now = DateTime.now();
+  var age = now.year - birthday.year;
+  final hasHadBirthday = now.month > birthday.month ||
+      (now.month == birthday.month && now.day >= birthday.day);
+  if (!hasHadBirthday) {
+    age -= 1;
+  }
+  return age.clamp(0, 150);
 }
 
-String _goalLabel(UserGoal goal) {
-  switch (goal) {
+double? _estimateBmr(UserProfile profile, int? age) {
+  if (age == null) {
+    return null;
+  }
+
+  final genderAdjustment = profile.gender == UserGender.male ? 5 : -161;
+  return 10 * profile.weightKg +
+      6.25 * profile.heightCm -
+      5 * age +
+      genderAdjustment;
+}
+
+double? _estimateTdee(UserProfile profile, int? age) {
+  final bmr = _estimateBmr(profile, age);
+  if (bmr == null) {
+    return null;
+  }
+
+  const multipliers = {
+    1: 1.2,
+    2: 1.375,
+    3: 1.55,
+    4: 1.725,
+    5: 1.9,
+  };
+  return bmr * (multipliers[profile.activityLevel] ?? 1.55);
+}
+
+int _dailyCalorieAdjustment(double speed) {
+  return ((speed * 7700) / 7).round();
+}
+
+int _recommendedDailyCalorie(UserProfile profile, double? tdee) {
+  final base = (tdee ?? profile.dailyCalorieTarget.toDouble()).round();
+  final adjustment = _dailyCalorieAdjustment(profile.weightChangeSpeed);
+  switch (profile.goal) {
     case UserGoal.loseWeight:
-      return '减脂';
-    case UserGoal.maintain:
-      return '维持';
+      return base - adjustment;
     case UserGoal.gainWeight:
-      return '增重';
+      return base + adjustment;
+    case UserGoal.maintain:
+      return base;
   }
 }
 
-String _activityLabel(int level) {
-  switch (level) {
-    case 1:
-      return '久坐少动';
-    case 2:
-      return '轻度活动';
-    case 3:
-      return '中等活动';
-    case 4:
-      return '高频训练';
-    case 5:
-      return '高强度训练';
-    default:
-      return '未设置';
+String _speedDescription(double speed) {
+  if (speed <= 0.3) {
+    return '推荐：更平缓的调整速度，更容易长期坚持。';
   }
+  if (speed <= 0.7) {
+    return '推荐：健康且有效的调整速度。';
+  }
+  if (speed <= 1.0) {
+    return '当前速度偏快，请留意恢复和饱腹感。';
+  }
+  return '当前速度较激进，建议结合实际身体反馈谨慎调整。';
+}
+
+bool _isMacroRatioValid(AppSettings settings) {
+  final total = settings.customCarbRatio +
+      settings.customProteinRatio +
+      settings.customFatRatio;
+  return (total - 1).abs() < 0.01;
+}
+
+void _rebalanceCustomRatios({
+  required _MacroField source,
+  required AppSettings settings,
+  required double newValue,
+  required void Function(double carbs, double protein, double fat) onChanged,
+}) {
+  final clampedValue = newValue.clamp(0.1, 0.8);
+  double carbs = settings.customCarbRatio;
+  double protein = settings.customProteinRatio;
+  double fat = settings.customFatRatio;
+
+  switch (source) {
+    case _MacroField.carbs:
+      carbs = clampedValue;
+      final remaining = 1 - carbs;
+      final totalOther = protein + fat;
+      protein = remaining * (protein / totalOther);
+      fat = remaining * (fat / totalOther);
+      break;
+    case _MacroField.protein:
+      protein = clampedValue;
+      final remaining = 1 - protein;
+      final totalOther = carbs + fat;
+      carbs = remaining * (carbs / totalOther);
+      fat = remaining * (fat / totalOther);
+      break;
+    case _MacroField.fat:
+      fat = clampedValue;
+      final remaining = 1 - fat;
+      final totalOther = carbs + protein;
+      carbs = remaining * (carbs / totalOther);
+      protein = remaining * (protein / totalOther);
+      break;
+  }
+
+  onChanged(
+    double.parse(carbs.toStringAsFixed(4)),
+    double.parse(protein.toStringAsFixed(4)),
+    double.parse(fat.toStringAsFixed(4)),
+  );
 }

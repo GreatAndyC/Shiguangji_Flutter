@@ -1,3 +1,33 @@
+enum MacroStrategy { balanced, lowCarb, highProtein, custom }
+
+extension MacroStrategyX on MacroStrategy {
+  String get label {
+    switch (this) {
+      case MacroStrategy.balanced:
+        return '均衡膳食';
+      case MacroStrategy.lowCarb:
+        return '低碳优先';
+      case MacroStrategy.highProtein:
+        return '高蛋白';
+      case MacroStrategy.custom:
+        return '自定义';
+    }
+  }
+
+  ({double carbs, double protein, double fat}) get ratios {
+    switch (this) {
+      case MacroStrategy.balanced:
+        return (carbs: 0.50, protein: 0.20, fat: 0.30);
+      case MacroStrategy.lowCarb:
+        return (carbs: 0.30, protein: 0.30, fat: 0.40);
+      case MacroStrategy.highProtein:
+        return (carbs: 0.35, protein: 0.35, fat: 0.30);
+      case MacroStrategy.custom:
+        return (carbs: 0.50, protein: 0.20, fat: 0.30);
+    }
+  }
+}
+
 class AppSettings {
   bool isDarkMode;
   String language;
@@ -7,6 +37,10 @@ class AppSettings {
   int dinnerStartHour;
   bool isPro;
   DateTime? proExpiryDate;
+  MacroStrategy macroStrategy;
+  double customCarbRatio;
+  double customProteinRatio;
+  double customFatRatio;
 
   AppSettings({
     this.isDarkMode = false,
@@ -17,6 +51,10 @@ class AppSettings {
     this.dinnerStartHour = 18,
     this.isPro = false,
     this.proExpiryDate,
+    this.macroStrategy = MacroStrategy.balanced,
+    this.customCarbRatio = 0.50,
+    this.customProteinRatio = 0.20,
+    this.customFatRatio = 0.30,
   });
 
   AppSettings copyWith({
@@ -29,6 +67,10 @@ class AppSettings {
     bool? isPro,
     DateTime? proExpiryDate,
     bool clearProExpiryDate = false,
+    MacroStrategy? macroStrategy,
+    double? customCarbRatio,
+    double? customProteinRatio,
+    double? customFatRatio,
   }) {
     return AppSettings(
       isDarkMode: isDarkMode ?? this.isDarkMode,
@@ -40,6 +82,10 @@ class AppSettings {
       isPro: isPro ?? this.isPro,
       proExpiryDate:
           clearProExpiryDate ? null : proExpiryDate ?? this.proExpiryDate,
+      macroStrategy: macroStrategy ?? this.macroStrategy,
+      customCarbRatio: customCarbRatio ?? this.customCarbRatio,
+      customProteinRatio: customProteinRatio ?? this.customProteinRatio,
+      customFatRatio: customFatRatio ?? this.customFatRatio,
     );
   }
 
@@ -52,6 +98,10 @@ class AppSettings {
         'dinnerStartHour': dinnerStartHour,
         'isPro': isPro,
         'proExpiryDate': proExpiryDate?.toIso8601String(),
+        'macroStrategy': macroStrategy.name,
+        'customCarbRatio': customCarbRatio,
+        'customProteinRatio': customProteinRatio,
+        'customFatRatio': customFatRatio,
       };
 
   factory AppSettings.fromJson(Map<dynamic, dynamic> json) => AppSettings(
@@ -65,5 +115,12 @@ class AppSettings {
         proExpiryDate: json['proExpiryDate'] != null
             ? DateTime.parse(json['proExpiryDate'] as String)
             : null,
+        macroStrategy: MacroStrategy.values.byName(
+          json['macroStrategy'] as String? ?? MacroStrategy.balanced.name,
+        ),
+        customCarbRatio: (json['customCarbRatio'] as num?)?.toDouble() ?? 0.50,
+        customProteinRatio:
+            (json['customProteinRatio'] as num?)?.toDouble() ?? 0.20,
+        customFatRatio: (json['customFatRatio'] as num?)?.toDouble() ?? 0.30,
       );
 }

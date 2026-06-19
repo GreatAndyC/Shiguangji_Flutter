@@ -13,6 +13,7 @@ class UserProfile {
   int dailyCalorieTarget;
   int dailyWaterTarget;
   int activityLevel;
+  double weightChangeSpeed;
   String? supabaseUserId;
   bool hasCompletedOnboarding;
 
@@ -27,6 +28,7 @@ class UserProfile {
     this.dailyCalorieTarget = 2000,
     this.dailyWaterTarget = 2000,
     this.activityLevel = 3,
+    this.weightChangeSpeed = 0.5,
     this.supabaseUserId,
     this.hasCompletedOnboarding = false,
   });
@@ -43,6 +45,7 @@ class UserProfile {
     int? dailyCalorieTarget,
     int? dailyWaterTarget,
     int? activityLevel,
+    double? weightChangeSpeed,
     String? supabaseUserId,
     bool clearSupabaseUserId = false,
     bool? hasCompletedOnboarding,
@@ -58,6 +61,7 @@ class UserProfile {
       dailyCalorieTarget: dailyCalorieTarget ?? this.dailyCalorieTarget,
       dailyWaterTarget: dailyWaterTarget ?? this.dailyWaterTarget,
       activityLevel: activityLevel ?? this.activityLevel,
+      weightChangeSpeed: weightChangeSpeed ?? this.weightChangeSpeed,
       supabaseUserId:
           clearSupabaseUserId ? null : supabaseUserId ?? this.supabaseUserId,
       hasCompletedOnboarding:
@@ -76,6 +80,7 @@ class UserProfile {
         'dailyCalorieTarget': dailyCalorieTarget,
         'dailyWaterTarget': dailyWaterTarget,
         'activityLevel': activityLevel,
+        'weightChangeSpeed': weightChangeSpeed,
         'supabaseUserId': supabaseUserId,
         'hasCompletedOnboarding': hasCompletedOnboarding,
       };
@@ -93,6 +98,8 @@ class UserProfile {
         dailyCalorieTarget: json['dailyCalorieTarget'] as int? ?? 2000,
         dailyWaterTarget: json['dailyWaterTarget'] as int? ?? 2000,
         activityLevel: json['activityLevel'] as int? ?? 3,
+        weightChangeSpeed:
+            (json['weightChangeSpeed'] as num?)?.toDouble() ?? 0.5,
         supabaseUserId: json['supabaseUserId'] as String?,
         hasCompletedOnboarding:
             json['hasCompletedOnboarding'] as bool? ?? false,

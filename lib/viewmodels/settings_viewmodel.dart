@@ -115,20 +115,26 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
     double? heightCm,
     double? weightKg,
     double? targetWeightKg,
+    DateTime? birthday,
+    bool clearBirthday = false,
     UserGoal? goal,
     int? dailyCalorieTarget,
     int? dailyWaterTarget,
     int? activityLevel,
+    double? weightChangeSpeed,
   }) async {
     final updatedProfile = state.profile.copyWith(
       nickname: nickname,
       heightCm: heightCm,
       weightKg: weightKg,
       targetWeightKg: targetWeightKg,
+      birthday: birthday,
+      clearBirthday: clearBirthday,
       goal: goal,
       dailyCalorieTarget: dailyCalorieTarget,
       dailyWaterTarget: dailyWaterTarget,
       activityLevel: activityLevel,
+      weightChangeSpeed: weightChangeSpeed,
     );
     await _saveProfile(
       updatedProfile,
@@ -149,6 +155,24 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
     await _saveSettings(
       updatedSettings,
       errorMessage: '用餐时间保存失败，请稍后重试',
+    );
+  }
+
+  Future<void> updateNutritionPlan({
+    MacroStrategy? macroStrategy,
+    double? customCarbRatio,
+    double? customProteinRatio,
+    double? customFatRatio,
+  }) async {
+    final updatedSettings = state.settings.copyWith(
+      macroStrategy: macroStrategy,
+      customCarbRatio: customCarbRatio,
+      customProteinRatio: customProteinRatio,
+      customFatRatio: customFatRatio,
+    );
+    await _saveSettings(
+      updatedSettings,
+      errorMessage: '营养分配保存失败，请稍后重试',
     );
   }
 
