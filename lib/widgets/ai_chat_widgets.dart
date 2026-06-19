@@ -36,7 +36,7 @@ class AiTopNavigationBar extends StatelessWidget {
       child: Row(
         children: [
           _AiIconGhostButton(
-            icon: Icons.menu_rounded,
+            icon: Icons.menu,
             onTap: onMenuTap,
           ),
           Expanded(
@@ -54,7 +54,7 @@ class AiTopNavigationBar extends StatelessWidget {
             ),
           ),
           _AiIconGhostButton(
-            icon: Icons.edit_square,
+            icon: Icons.edit_outlined,
             onTap: onNewChatTap,
           ),
         ],
@@ -1019,10 +1019,20 @@ class AiConsentOverlay extends StatelessWidget {
                     end: Alignment.bottomRight,
                   ),
                 ),
-                child: const Icon(
-                  Icons.lock_outline_rounded,
-                  color: AppColors.cardBg,
-                  size: 44,
+                child: const Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      Icons.shield_rounded,
+                      color: AppColors.cardBg,
+                      size: 56,
+                    ),
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      color: Color(0xFFB9D4FF),
+                      size: 34,
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -1287,7 +1297,7 @@ class _AiIconGhostButton extends StatelessWidget {
         child: Icon(
           icon,
           color: AppColors.textPrimary,
-          size: 30,
+          size: 28,
         ),
       ),
     );
