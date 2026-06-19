@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/design_system.dart';
 import '../../providers/providers.dart';
 import '../../viewmodels/settings_viewmodel.dart';
+import 'settings_page_scaffold.dart';
 
 class SettingsGeneralScreen extends ConsumerWidget {
   final SettingsViewState state;
@@ -21,15 +22,9 @@ class SettingsGeneralScreen extends ConsumerWidget {
     final currentViewModel = ref.read(settingsViewModelProvider.notifier);
     final settings = currentState.settings;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('通用设置'),
-        centerTitle: true,
-      ),
-      body: ListView(
+    return SettingsPageScaffold(
+      title: '通用设置',
+      child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
           AppSpacing.pageTop,

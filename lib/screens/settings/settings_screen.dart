@@ -291,12 +291,12 @@ class _ProfileHeader extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
         child: Column(
           children: [
             Container(
-              width: 80,
-              height: 80,
+              width: 92,
+              height: 92,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
@@ -313,13 +313,14 @@ class _ProfileHeader extends StatelessWidget {
               child: const Icon(
                 Icons.person,
                 color: AppColors.cardBg,
-                size: 36,
+                size: 40,
               ),
             ),
-            const SizedBox(height: AppSpacing.base),
+            const SizedBox(height: AppSpacing.xl),
             Text(
               displayName,
               style: AppTextStyles.title2.copyWith(
+                fontSize: 22,
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
@@ -355,7 +356,7 @@ class _MembershipBanner extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
       onTap: onTap,
       child: Ink(
-        padding: const EdgeInsets.all(AppSpacing.xl),
+        padding: const EdgeInsets.all(AppSpacing.xl + AppSpacing.sm),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
@@ -365,7 +366,7 @@ class _MembershipBanner extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
           border: Border.all(
             color: AppColors.separator.withValues(alpha: 0.45),
           ),
@@ -380,6 +381,7 @@ class _MembershipBanner extends StatelessWidget {
                   Text(
                     isPro ? '你已开启食光机 Pro' : '加入会员，获得完整体验',
                     style: AppTextStyles.headline.copyWith(
+                      fontSize: 22,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
@@ -420,7 +422,7 @@ class _MembershipBanner extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
                       border: Border.all(
                         color: AppColors.textSecondary.withValues(alpha: 0.35),
                       ),
@@ -511,6 +513,7 @@ class _SectionHeader extends StatelessWidget {
     return Text(
       title,
       style: AppTextStyles.title2.copyWith(
+        fontSize: 22,
         color: AppColors.textPrimary,
         fontWeight: FontWeight.w700,
       ),
@@ -579,9 +582,9 @@ class _AccountCard extends StatelessWidget {
                 onPressed: onAppleSignInTap,
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.textPrimary,
-                  minimumSize: const Size.fromHeight(44),
+                  minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
                   ),
                 ),
                 icon: const Icon(
@@ -628,6 +631,7 @@ class _HealthInfoSection extends StatelessWidget {
               Text(
                 '健康信息',
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 22,
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
@@ -696,7 +700,8 @@ class _HealthInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      padding:
+          const EdgeInsets.symmetric(vertical: AppSpacing.xl + AppSpacing.sm),
       child: Row(
         children: [
           Icon(
@@ -769,7 +774,8 @@ class _SettingsNavRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+        padding:
+            const EdgeInsets.symmetric(vertical: AppSpacing.xl + AppSpacing.sm),
         child: Row(
           children: [
             Icon(
@@ -809,10 +815,10 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.xl + AppSpacing.sm),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         border: Border.all(
           color: AppColors.separator.withValues(alpha: 0.45),
         ),

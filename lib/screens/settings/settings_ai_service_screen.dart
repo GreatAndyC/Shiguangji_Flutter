@@ -5,6 +5,7 @@ import '../../config/design_system.dart';
 import '../../models/user/app_settings.dart';
 import '../../providers/providers.dart';
 import '../../viewmodels/settings_viewmodel.dart';
+import 'settings_page_scaffold.dart';
 
 class SettingsAiServiceScreen extends ConsumerWidget {
   final SettingsViewState state;
@@ -22,15 +23,9 @@ class SettingsAiServiceScreen extends ConsumerWidget {
     final currentViewModel = ref.read(settingsViewModelProvider.notifier);
     final settings = currentState.settings;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('AI 服务设置'),
-        centerTitle: true,
-      ),
-      body: ListView(
+    return SettingsPageScaffold(
+      title: 'AI 服务设置',
+      child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
           AppSpacing.pageTop,

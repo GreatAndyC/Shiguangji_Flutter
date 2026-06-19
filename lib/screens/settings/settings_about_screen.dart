@@ -1,20 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../config/design_system.dart';
+import 'settings_page_scaffold.dart';
 
 class SettingsAboutScreen extends StatelessWidget {
   const SettingsAboutScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('关于 & 帮助'),
-      ),
-      body: ListView(
+    return SettingsPageScaffold(
+      title: '关于 & 帮助',
+      child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
           AppSpacing.pageTop,

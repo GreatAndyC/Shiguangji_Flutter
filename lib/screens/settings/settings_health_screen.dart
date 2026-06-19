@@ -6,6 +6,7 @@ import '../../models/user/app_settings.dart';
 import '../../models/user/user_profile.dart';
 import '../../providers/providers.dart';
 import '../../viewmodels/settings_viewmodel.dart';
+import 'settings_page_scaffold.dart';
 
 class SettingsHealthScreen extends ConsumerWidget {
   final SettingsViewState state;
@@ -29,27 +30,19 @@ class SettingsHealthScreen extends ConsumerWidget {
     final dailyAdjustment = _dailyCalorieAdjustment(profile.weightChangeSpeed);
     final recommendedTarget = _recommendedDailyCalorie(profile, tdee);
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('健康数据'),
-        centerTitle: true,
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(
-              '完成',
-              style: AppTextStyles.headline.copyWith(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+    return SettingsPageScaffold(
+      title: '健康数据',
+      trailing: TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(
+          '完成',
+          style: AppTextStyles.headline.copyWith(
+            color: AppColors.primary,
+            fontWeight: FontWeight.w700,
           ),
-        ],
+        ),
       ),
-      body: ListView(
+      child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
           AppSpacing.pageTop,
