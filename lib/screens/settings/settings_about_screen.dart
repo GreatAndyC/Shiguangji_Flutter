@@ -105,11 +105,11 @@ class _GroupedCard extends StatelessWidget {
       if (index > 0) {
         items.add(
           const Divider(
-            height: 0.5,
+            height: 1,
             thickness: 0.5,
             color: AppColors.separator,
-            indent: AppSpacing.xxl,
-            endIndent: AppSpacing.xxl,
+            indent: AppSpacing.xl,
+            endIndent: AppSpacing.xl,
           ),
         );
       }
@@ -169,7 +169,7 @@ class _LinkRow extends StatelessWidget {
       trailing: const Icon(
         Icons.open_in_new_rounded,
         color: AppColors.textSecondary,
-        size: AppSpacing.xxxl,
+        size: AppSpacing.xl + 2,
       ),
     );
   }
@@ -190,8 +190,8 @@ class _BaseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = Padding(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xxl,
-        vertical: AppSpacing.xxl,
+        horizontal: AppSpacing.xl + AppSpacing.sm,
+        vertical: AppSpacing.xl,
       ),
       child: Row(
         children: [
