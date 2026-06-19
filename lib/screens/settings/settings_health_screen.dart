@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../config/design_system.dart';
 import '../../models/user/app_settings.dart';
@@ -7,6 +8,8 @@ import '../../models/user/user_profile.dart';
 import '../../providers/providers.dart';
 import '../../viewmodels/settings_viewmodel.dart';
 import 'settings_page_scaffold.dart';
+
+final NumberFormat _numberFormat = NumberFormat('#,##0');
 
 class SettingsHealthScreen extends ConsumerWidget {
   final SettingsViewState state;
@@ -265,11 +268,13 @@ class _ValueRow extends StatelessWidget {
   final String title;
   final String value;
   final VoidCallback? onTap;
+  final bool showChevron;
 
   const _ValueRow({
     required this.title,
     required this.value,
     this.onTap,
+    this.showChevron = false,
   });
 
   @override
@@ -299,7 +304,7 @@ class _ValueRow extends StatelessWidget {
                 color: AppColors.textSecondary,
               ),
             ),
-            if (onTap != null) ...[
+            if (showChevron) ...[
               const SizedBox(width: AppSpacing.sm),
               const Icon(
                 Icons.chevron_right,
@@ -429,7 +434,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                 ),
               ),
               Text(
-                '$dailyAdjustment kcal',
+                '${_numberFormat.format(dailyAdjustment)} kcal',
                 style: AppTextStyles.title3.copyWith(
                   color: goal == UserGoal.loseWeight
                       ? AppColors.success
@@ -473,6 +478,7 @@ class _MacroStrategyCard extends StatelessWidget {
               ? '${settings.macroStrategy.label}（默认）'
               : settings.macroStrategy.label,
           onTap: onStrategyTap,
+          showChevron: true,
         ),
         if (settings.macroStrategy == MacroStrategy.custom)
           Padding(
@@ -679,14 +685,14 @@ class _HealthReferenceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '您的 BMR（基础代谢）：${bmr == null ? '--' : bmr!.round()} kcal',
+            'BMR（基础代谢）${bmr == null ? '--' : _numberFormat.format(bmr!.round())} kcal',
             style: AppTextStyles.title3.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: AppSpacing.base),
           Text(
-            '您的 TDEE（每日消耗）：${tdee == null ? '--' : tdee!.round()} kcal',
+            'TDEE（每日消耗）${tdee == null ? '--' : _numberFormat.format(tdee!.round())} kcal',
             style: AppTextStyles.title3.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -694,7 +700,7 @@ class _HealthReferenceCard extends StatelessWidget {
           if (goal != UserGoal.maintain) ...[
             const SizedBox(height: AppSpacing.base),
             Text(
-              '${goal == UserGoal.loseWeight ? '减重' : '增重'}建议摄入：$recommendedTarget kcal',
+              '${goal == UserGoal.loseWeight ? '减重' : '增重'}建议摄入 ${_numberFormat.format(recommendedTarget)} kcal',
               style: AppTextStyles.title3.copyWith(
                 color: goal == UserGoal.loseWeight
                     ? AppColors.success
