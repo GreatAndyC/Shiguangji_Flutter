@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../config/design_system.dart';
 
@@ -13,7 +12,7 @@ class SettingsAboutScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
-        title: const Text('关于食光机'),
+        title: const Text('关于 & 帮助'),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -23,92 +22,50 @@ class SettingsAboutScreen extends StatelessWidget {
           AppSpacing.huge,
         ),
         children: [
-          Container(
-            padding: const EdgeInsets.all(AppSpacing.xxl),
-            decoration: BoxDecoration(
-              color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-              boxShadow: AppShadows.card,
-            ),
-            child: Column(
-              children: [
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.primary, AppColors.primaryLight],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-                  ),
-                  child: const Icon(
-                    Icons.restaurant_menu,
-                    color: AppColors.cardBg,
-                    size: 36,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                Text(
-                  '食光机 Flutter',
-                  style: AppTextStyles.title3.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.stackXs),
-                Text(
-                  '版本 1.0.0',
-                  style: AppTextStyles.subheadline.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.base),
-                Text(
-                  '围绕饮食记录、运动管理、健康建议和目标追踪打造的移动端体验。',
-                  style: AppTextStyles.subheadline.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sectionSpacing),
-          _AboutSection(
-            title: '当前能力',
-            children: const [
-              _AboutBullet(text: '记录饮食、饮水、体重和运动数据'),
-              _AboutBullet(text: '查看首页、历史、顾问和设置四个主功能页'),
-              _AboutBullet(text: '本地保存 AI 顾问对话与当天健康简报'),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sectionSpacing),
-          _AboutSection(
-            title: '联系我们',
+          const _SectionHeader(title: '应用信息'),
+          const SizedBox(height: AppSpacing.md),
+          const _GroupedCard(
             children: [
-              _ContactRow(
-                title: '小红书',
-                value: '5kkn1c1xoRs',
-                onTap: () async {
-                  await Clipboard.setData(
-                    const ClipboardData(text: '5kkn1c1xoRs'),
-                  );
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('已复制小红书账号')),
-                    );
-                  }
-                },
+              _InfoRow(
+                title: '应用名称',
+                value: '食光机',
               ),
-              const SizedBox(height: AppSpacing.base),
-              _ContactRow(
-                title: '反馈建议',
-                value: '欢迎继续在当前项目里补充需求',
-                onTap: null,
+              _InfoRow(
+                title: '版本号',
+                value: '1.0.0 (1)',
               ),
             ],
+          ),
+          const SizedBox(height: AppSpacing.sectionSpacing),
+          const _SectionHeader(title: '法律信息'),
+          const SizedBox(height: AppSpacing.md),
+          _GroupedCard(
+            children: [
+              _LinkRow(
+                title: '隐私政策',
+                onTap: () => _showComingSoonSheet(
+                  context,
+                  title: '隐私政策即将补齐',
+                  description: 'Flutter 版当前先对齐关于页结构，正式的隐私政策页面会在后续批次接入。',
+                ),
+              ),
+              _LinkRow(
+                title: '服务条款',
+                onTap: () => _showComingSoonSheet(
+                  context,
+                  title: '服务条款即将补齐',
+                  description: 'Flutter 版当前先对齐关于页结构，正式的服务条款页面会在后续批次接入。',
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.huge * 2),
+          Text(
+            '© 2025 食光机。保留所有权利。',
+            style: AppTextStyles.title3.copyWith(
+              color: AppColors.textSecondary,
+              fontWeight: FontWeight.w400,
+            ),
           ),
         ],
       ),
@@ -116,126 +73,213 @@ class SettingsAboutScreen extends StatelessWidget {
   }
 }
 
-class _AboutSection extends StatelessWidget {
+class _SectionHeader extends StatelessWidget {
   final String title;
-  final List<Widget> children;
 
-  const _AboutSection({
+  const _SectionHeader({
     required this.title,
-    required this.children,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: AppSpacing.base),
-          child: Text(
-            title,
-            style: AppTextStyles.footnote.copyWith(
-              color: AppColors.textSecondary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.md),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(AppSpacing.xl),
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-            boxShadow: AppShadows.card,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: children,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _AboutBullet extends StatelessWidget {
-  final String text;
-
-  const _AboutBullet({
-    required this.text,
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.base),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(top: AppSpacing.stackXs),
-            child: Icon(
-              Icons.brightness_1,
-              size: AppSpacing.md,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Expanded(
-            child: Text(
-              text,
-              style: AppTextStyles.subheadline.copyWith(
-                color: AppColors.textPrimary,
-              ),
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.only(left: AppSpacing.base),
+      child: Text(
+        title,
+        style: AppTextStyles.title3.copyWith(
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w400,
+        ),
       ),
     );
   }
 }
 
-class _ContactRow extends StatelessWidget {
+class _GroupedCard extends StatelessWidget {
+  final List<Widget> children;
+
+  const _GroupedCard({
+    required this.children,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final items = <Widget>[];
+    for (var index = 0; index < children.length; index++) {
+      if (index > 0) {
+        items.add(
+          const Divider(
+            height: 0.5,
+            thickness: 0.5,
+            color: AppColors.separator,
+            indent: AppSpacing.xxl,
+            endIndent: AppSpacing.xxl,
+          ),
+        );
+      }
+      items.add(children[index]);
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+      ),
+      child: Column(
+        children: items,
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
   final String title;
   final String value;
-  final VoidCallback? onTap;
 
-  const _ContactRow({
+  const _InfoRow({
     required this.title,
     required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _BaseRow(
+      title: title,
+      trailing: Text(
+        value,
+        style: AppTextStyles.title2.copyWith(
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w400,
+        ),
+      ),
+    );
+  }
+}
+
+class _LinkRow extends StatelessWidget {
+  final String title;
+  final VoidCallback onTap;
+
+  const _LinkRow({
+    required this.title,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _BaseRow(
+      title: title,
+      onTap: onTap,
+      trailing: const Icon(
+        Icons.open_in_new_rounded,
+        color: AppColors.textSecondary,
+        size: AppSpacing.xxxl,
+      ),
+    );
+  }
+}
+
+class _BaseRow extends StatelessWidget {
+  final String title;
+  final Widget trailing;
+  final VoidCallback? onTap;
+
+  const _BaseRow({
+    required this.title,
+    required this.trailing,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: AppTextStyles.body.copyWith(
-                  color: AppColors.textPrimary,
-                ),
+    final content = Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xxl,
+        vertical: AppSpacing.xxl,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: AppTextStyles.title2.copyWith(
+                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w400,
               ),
             ),
-            Text(
-              value,
-              style: AppTextStyles.subheadline.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            if (onTap != null) ...[
-              const SizedBox(width: AppSpacing.sm),
-              const Icon(Icons.copy, size: AppSpacing.lg),
-            ],
-          ],
-        ),
+          ),
+          trailing,
+        ],
+      ),
+    );
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        child: content,
       ),
     );
   }
+}
+
+void _showComingSoonSheet(
+  BuildContext context, {
+  required String title,
+  required String description,
+}) {
+  showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: AppColors.cardBg,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(
+        top: Radius.circular(AppSpacing.radiusXl),
+      ),
+    ),
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xxxl,
+        AppSpacing.xxxl,
+        AppSpacing.xxxl,
+        AppSpacing.huge,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: AppTextStyles.title3.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.base),
+          Text(
+            description,
+            style: AppTextStyles.body.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xxl),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: AppColors.cardBg,
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                ),
+              ),
+              onPressed: () => Navigator.of(sheetContext).pop(),
+              child: const Text('知道了'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

@@ -183,7 +183,7 @@ capture_window "$OUTPUT_DIR/06-android-settings-window.png"
 capture_settings_subpage "健康信息" "健康数据" "07-android-settings-health-window.png"
 capture_settings_subpage "AI 服务设置" "AI 服务设置" "08-android-settings-ai-service-window.png"
 capture_settings_subpage "通用设置" "通用设置" "09-android-settings-general-window.png"
-capture_settings_subpage "关于 & 帮助" "关于食光机" "10-android-settings-about-window.png"
+capture_settings_subpage "关于 & 帮助" "关于 & 帮助" "10-android-settings-about-window.png"
 
 echo "4/4 Android UI 流程完成"
 echo "输出目录: $OUTPUT_DIR"
