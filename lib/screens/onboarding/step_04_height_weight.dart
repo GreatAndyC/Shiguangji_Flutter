@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+
 import '../../config/design_system.dart';
 import '../../models/user/user_profile.dart';
 import 'onboarding_layout.dart';
@@ -21,17 +23,51 @@ class Step04HeightWeight extends StatefulWidget {
 }
 
 class _Step04HeightWeightState extends State<Step04HeightWeight> {
-  bool _useMetric = true;
-  late int _selectedHeight;
-  late double _selectedWeight;
+  static const double _metricHeightMin = 100;
+  static const double _metricHeightMax = 220;
+  static const double _metricWeightMin = 30.0;
+  static const double _metricWeightMax = 150.0;
+  static const double _imperialHeightMin = 48;
+  static const double _imperialHeightMax = 84;
+  static const double _imperialWeightMin = 66.0;
+  static const double _imperialWeightMax = 330.0;
+
+  WeightUnitSystem _unitSystem = WeightUnitSystem.metric;
+  late final FixedExtentScrollController _heightController;
+  late final FixedExtentScrollController _weightController;
+  late int _selectedHeightIndex;
+  late int _selectedWeightIndex;
+  late double _selectedHeightValue;
+  late double _selectedWeightValue;
 
   @override
   void initState() {
     super.initState();
-    _selectedHeight =
-        widget.profile.heightCm > 0 ? widget.profile.heightCm.toInt() : 175;
-    _selectedWeight =
+    final initialHeightCm =
+        widget.profile.heightCm > 0 ? widget.profile.heightCm : 175.0;
+    final initialWeightKg =
         widget.profile.weightKg > 0 ? widget.profile.weightKg : 70.0;
+    _selectedHeightValue = initialHeightCm;
+    _selectedWeightValue = initialWeightKg;
+    _selectedHeightIndex = (initialHeightCm - _metricHeightMin)
+        .round()
+        .clamp(0, _metricHeightCount - 1);
+    _selectedWeightIndex = ((initialWeightKg - _metricWeightMin) / 0.1)
+        .round()
+        .clamp(0, _metricWeightCount - 1);
+    _heightController = FixedExtentScrollController(
+      initialItem: _selectedHeightIndex,
+    );
+    _weightController = FixedExtentScrollController(
+      initialItem: _selectedWeightIndex,
+    );
+  }
+
+  @override
+  void dispose() {
+    _heightController.dispose();
+    _weightController.dispose();
+    super.dispose();
   }
 
   @override
@@ -43,128 +79,391 @@ class _Step04HeightWeightState extends State<Step04HeightWeight> {
       showBack: true,
       onBack: widget.onBack,
       onNext: () {
-        widget.profile.heightCm =
-            _useMetric ? _selectedHeight.toDouble() : _selectedHeight * 2.54;
-        widget.profile.weightKg =
-            _useMetric ? _selectedWeight : _selectedWeight * 0.4536;
+        widget.profile.heightCm = _unitSystem == WeightUnitSystem.metric
+            ? _selectedHeightValue
+            : _selectedHeightValue * 2.54;
+        widget.profile.weightKg = _unitSystem == WeightUnitSystem.metric
+            ? _selectedWeightValue
+            : _selectedWeightValue * 0.45359237;
         widget.onNext();
       },
       content: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // 单位切换
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text('英制',
-                  style: TextStyle(
-                    color: _useMetric
-                        ? AppColors.textSecondary
-                        : AppColors.textPrimary,
-                  )),
-              const SizedBox(width: 10),
-              Switch(
-                value: _useMetric,
-                onChanged: (v) => setState(() => _useMetric = v),
-                activeThumbColor: AppColors.primary,
-              ),
-              const SizedBox(width: 10),
-              Text('公制',
-                  style: TextStyle(
-                    color: _useMetric
-                        ? AppColors.textPrimary
-                        : AppColors.textSecondary,
-                  )),
-            ],
+          _UnitToggle(
+            unitSystem: _unitSystem,
+            onChanged: _handleUnitChanged,
           ),
-          const SizedBox(height: 30),
-
-          // 滚轮选择器
-          SizedBox(
-            height: 150,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // 身高
-                Column(
-                  children: [
-                    const Text('身高', style: AppTextStyles.headline),
-                    SizedBox(
-                      width: 120,
-                      height: 120,
-                      child: ListWheelScrollView.useDelegate(
-                        itemExtent: 40,
-                        onSelectedItemChanged: (i) {
-                          setState(() {
-                            _selectedHeight = _useMetric ? (100 + i) : (48 + i);
-                          });
-                        },
-                        controller: FixedScrollController(
-                          initialItem: _useMetric
-                              ? (_selectedHeight - 100)
-                              : (_selectedHeight ~/ 2.54 - 48),
-                        ),
-                        childDelegate: ListWheelChildBuilderDelegate(
-                          builder: (context, index) {
-                            if (_useMetric) {
-                              final cm = 100 + index;
-                              if (cm < 100 || cm > 220) return null;
-                              return Center(child: Text('$cm cm'));
-                            } else {
-                              final inches = 48 + index;
-                              if (inches < 48 || inches > 84) return null;
-                              final ft = inches ~/ 12;
-                              final inch = inches % 12;
-                              return Center(child: Text("$ft′$inch″"));
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
+          const SizedBox(height: 36),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: _PickerColumn(
+                  title: '身高',
+                  controller: _heightController,
+                  itemExtent: 48,
+                  visibleItemCount: 5,
+                  itemCount: _heightItemCount,
+                  selectedIndex: _selectedHeightIndex,
+                  onSelected: _handleHeightChanged,
+                  itemBuilder: _buildHeightItem,
                 ),
-                const SizedBox(width: 40),
-                // 体重
-                Column(
-                  children: [
-                    const Text('体重', style: AppTextStyles.headline),
-                    SizedBox(
-                      width: 120,
-                      height: 120,
-                      child: ListWheelScrollView.useDelegate(
-                        itemExtent: 40,
-                        onSelectedItemChanged: (i) {
-                          setState(() {
-                            _selectedWeight = _useMetric
-                                ? (30.0 + i * 0.1)
-                                : (66.0 + i * 0.2);
-                            _selectedWeight = double.parse(
-                                _selectedWeight.toStringAsFixed(1));
-                          });
-                        },
-                        childDelegate: ListWheelChildBuilderDelegate(
-                          builder: (context, index) {
-                            if (index < 0 || index > 1200) return null;
-                            final w = _useMetric
-                                ? (30.0 + index * 0.1)
-                                : (66.0 + index * 0.2);
-                            final unit = _useMetric ? 'kg' : 'lbs';
-                            return Center(
-                                child: Text('${w.toStringAsFixed(1)} $unit'));
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
+              ),
+              const SizedBox(width: AppSpacing.xl),
+              Expanded(
+                child: _PickerColumn(
+                  title: '体重',
+                  controller: _weightController,
+                  itemExtent: 48,
+                  visibleItemCount: 5,
+                  itemCount: _weightItemCount,
+                  selectedIndex: _selectedWeightIndex,
+                  onSelected: _handleWeightChanged,
+                  itemBuilder: _buildWeightItem,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
+
+  void _handleUnitChanged(WeightUnitSystem value) {
+    if (_unitSystem == value) return;
+
+    final nextHeight = value == WeightUnitSystem.metric
+        ? _selectedHeightValue * 2.54
+        : _selectedHeightValue / 2.54;
+    final nextWeight = value == WeightUnitSystem.metric
+        ? _selectedWeightValue * 0.45359237
+        : _selectedWeightValue / 0.45359237;
+
+    setState(() {
+      _unitSystem = value;
+      _selectedHeightValue = value == WeightUnitSystem.metric
+          ? _clamp(nextHeight, _metricHeightMin, _metricHeightMax)
+          : _clamp(nextHeight, _imperialHeightMin, _imperialHeightMax);
+      _selectedWeightValue = value == WeightUnitSystem.metric
+          ? _clamp(nextWeight, _metricWeightMin, _metricWeightMax)
+          : _clamp(nextWeight, _imperialWeightMin, _imperialWeightMax);
+
+      _selectedHeightIndex = _heightIndexFromValue(_selectedHeightValue);
+      _selectedWeightIndex = _weightIndexFromValue(_selectedWeightValue);
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _heightController.jumpToItem(_selectedHeightIndex);
+      _weightController.jumpToItem(_selectedWeightIndex);
+    });
+  }
+
+  void _handleHeightChanged(int index) {
+    setState(() {
+      _selectedHeightIndex = index;
+      _selectedHeightValue = _heightValueFromIndex(index);
+    });
+  }
+
+  void _handleWeightChanged(int index) {
+    setState(() {
+      _selectedWeightIndex = index;
+      _selectedWeightValue = _weightValueFromIndex(index);
+    });
+  }
+
+  Widget _buildHeightItem(BuildContext context, int index) {
+    final value = _heightValueFromIndex(index);
+    final label = _unitSystem == WeightUnitSystem.metric
+        ? '${value.toInt()} cm'
+        : _formatFeetInches(value);
+    return _PickerItem(
+      label: label,
+      selected: index == _selectedHeightIndex,
+    );
+  }
+
+  Widget _buildWeightItem(BuildContext context, int index) {
+    final value = _weightValueFromIndex(index);
+    final label = _unitSystem == WeightUnitSystem.metric
+        ? '${value.toStringAsFixed(1)} kg'
+        : '${value.toStringAsFixed(1)} lbs';
+    return _PickerItem(
+      label: label,
+      selected: index == _selectedWeightIndex,
+    );
+  }
+
+  int get _heightItemCount => _unitSystem == WeightUnitSystem.metric
+      ? _metricHeightCount
+      : _imperialHeightCount;
+
+  int get _weightItemCount => _unitSystem == WeightUnitSystem.metric
+      ? _metricWeightCount
+      : _imperialWeightCount;
+
+  static int get _metricHeightCount =>
+      (_metricHeightMax - _metricHeightMin).round() + 1;
+  static int get _imperialHeightCount =>
+      (_imperialHeightMax - _imperialHeightMin).round() + 1;
+  static int get _metricWeightCount =>
+      ((_metricWeightMax - _metricWeightMin) / 0.1).round() + 1;
+  static int get _imperialWeightCount =>
+      ((_imperialWeightMax - _imperialWeightMin) / 0.1).round() + 1;
+
+  double _heightValueFromIndex(int index) {
+    if (_unitSystem == WeightUnitSystem.metric) {
+      return _clamp(
+        _metricHeightMin + index,
+        _metricHeightMin,
+        _metricHeightMax,
+      );
+    }
+    return _clamp(
+      _imperialHeightMin + index,
+      _imperialHeightMin,
+      _imperialHeightMax,
+    );
+  }
+
+  double _weightValueFromIndex(int index) {
+    if (_unitSystem == WeightUnitSystem.metric) {
+      return _roundToOneDecimal(
+        _clamp(
+          _metricWeightMin + index * 0.1,
+          _metricWeightMin,
+          _metricWeightMax,
+        ),
+      );
+    }
+    return _roundToOneDecimal(
+      _clamp(
+        _imperialWeightMin + index * 0.1,
+        _imperialWeightMin,
+        _imperialWeightMax,
+      ),
+    );
+  }
+
+  int _heightIndexFromValue(double value) {
+    if (_unitSystem == WeightUnitSystem.metric) {
+      return (value - _metricHeightMin)
+          .round()
+          .clamp(0, _metricHeightCount - 1);
+    }
+    return (value - _imperialHeightMin)
+        .round()
+        .clamp(0, _imperialHeightCount - 1);
+  }
+
+  int _weightIndexFromValue(double value) {
+    if (_unitSystem == WeightUnitSystem.metric) {
+      return ((value - _metricWeightMin) / 0.1)
+          .round()
+          .clamp(0, _metricWeightCount - 1);
+    }
+    return ((value - _imperialWeightMin) / 0.1)
+        .round()
+        .clamp(0, _imperialWeightCount - 1);
+  }
+
+  double _clamp(double value, double min, double max) {
+    return value.clamp(min, max).toDouble();
+  }
+
+  double _roundToOneDecimal(double value) {
+    return double.parse(value.toStringAsFixed(1));
+  }
+
+  String _formatFeetInches(double inches) {
+    final rounded = inches.round();
+    final feet = rounded ~/ 12;
+    final remain = rounded % 12;
+    return '$feet′$remain″';
+  }
 }
 
-class FixedScrollController extends FixedExtentScrollController {
-  FixedScrollController({super.initialItem});
+enum WeightUnitSystem { metric, imperial }
+
+class _UnitToggle extends StatelessWidget {
+  final WeightUnitSystem unitSystem;
+  final ValueChanged<WeightUnitSystem> onChanged;
+
+  const _UnitToggle({
+    required this.unitSystem,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          '英制',
+          style: AppTextStyles.title3.copyWith(
+            color: unitSystem == WeightUnitSystem.imperial
+                ? AppColors.textPrimary
+                : AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.base),
+        CupertinoSwitch(
+          value: unitSystem == WeightUnitSystem.metric,
+          onChanged: (value) {
+            onChanged(
+              value ? WeightUnitSystem.metric : WeightUnitSystem.imperial,
+            );
+          },
+          activeTrackColor: AppColors.primary,
+        ),
+        const SizedBox(width: AppSpacing.base),
+        Text(
+          '公制',
+          style: AppTextStyles.title3.copyWith(
+            color: unitSystem == WeightUnitSystem.metric
+                ? AppColors.textPrimary
+                : AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PickerColumn extends StatelessWidget {
+  final String title;
+  final FixedExtentScrollController controller;
+  final double itemExtent;
+  final int visibleItemCount;
+  final int itemCount;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+  final Widget Function(BuildContext context, int index) itemBuilder;
+
+  const _PickerColumn({
+    required this.title,
+    required this.controller,
+    required this.itemExtent,
+    required this.visibleItemCount,
+    required this.itemCount,
+    required this.selectedIndex,
+    required this.onSelected,
+    required this.itemBuilder,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          title,
+          style: AppTextStyles.title3.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.huge),
+        SizedBox(
+          height: itemExtent * visibleItemCount,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              IgnorePointer(
+                child: Container(
+                  height: itemExtent,
+                  margin: const EdgeInsets.symmetric(horizontal: 18),
+                  decoration: BoxDecoration(
+                    color: AppColors.fill.withValues(alpha: 0.45),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                ),
+              ),
+              NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification is ScrollUpdateNotification ||
+                      notification is UserScrollNotification) {
+                    final index = (controller.selectedItem % itemCount).clamp(
+                      0,
+                      itemCount - 1,
+                    );
+                    if (index != selectedIndex) {
+                      onSelected(index);
+                    }
+                  }
+                  return false;
+                },
+                child: ListWheelScrollView.useDelegate(
+                  controller: controller,
+                  itemExtent: itemExtent,
+                  physics: const FixedExtentScrollPhysics(),
+                  useMagnifier: true,
+                  magnification: 1.08,
+                  squeeze: 1.02,
+                  diameterRatio: 1.4,
+                  overAndUnderCenterOpacity: 0.25,
+                  onSelectedItemChanged: onSelected,
+                  childDelegate: ListWheelChildBuilderDelegate(
+                    builder: itemBuilder,
+                    childCount: itemCount,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PickerItem extends StatelessWidget {
+  final String label;
+  final bool selected;
+
+  const _PickerItem({
+    required this.label,
+    required this.selected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final baseStyle = selected
+        ? AppTextStyles.title2.copyWith(
+            color: AppColors.textPrimary,
+            fontWeight: FontWeight.w400,
+            fontSize: 30,
+            height: 1,
+          )
+        : AppTextStyles.title3.copyWith(
+            color: AppColors.textSecondary.withValues(alpha: 0.35),
+            fontWeight: FontWeight.w400,
+            fontSize: 22,
+            height: 1,
+          );
+
+    return Center(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.sm,
+        ),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppColors.fill.withValues(alpha: 0.5)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(
+          label,
+          style: baseStyle,
+        ),
+      ),
+    );
+  }
 }
