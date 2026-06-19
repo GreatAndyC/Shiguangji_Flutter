@@ -127,6 +127,19 @@ lib/
 | isPro | bool | false | 是否 Pro |
 | proExpiryDate | DateTime? | null | 订阅到期时间 |
 | autoSaveToFoodLibrary | bool | false | 是否自动保存识别出的新食物到我的食物库 |
+| volcengineImageDetail | String | 'low' | 图片分析模式，`low/high` |
+| volcengineThinkingMode | String | 'disabled' | 估重推理模式，`disabled/enabled` |
+| llmProvider | LlmProvider | supabase | 当前对话服务提供商 |
+| geminiApiKey | String | '' | Gemini API Key |
+| geminiModelName | String | 'gemini-2.0-flash' | Gemini 模型名 |
+| deepSeekApiKey | String | '' | DeepSeek API Key |
+| deepSeekModelName | String | 'deepseek-chat' | DeepSeek 模型名 |
+| openAiApiKey | String | '' | OpenAI API Key |
+| openAiModelName | String | 'gpt-4o-mini' | OpenAI 模型名 |
+| customBaseUrl | String | '' | 自定义 LLM 服务地址 |
+| customApiKey | String | '' | 自定义 LLM 服务 API Key |
+| customModelName | String | '' | 自定义 LLM 模型名 |
+| customSystemPrompt | String | '' | 追加给 AI 顾问的自定义提示词 |
 | macroStrategy | MacroStrategy | balanced | 营养分配策略 |
 | customCarbRatio | double | 0.50 | 自定义碳水比例 |
 | customProteinRatio | double | 0.20 | 自定义蛋白比例 |
@@ -137,6 +150,7 @@ lib/
 MealType:       breakfast, lunch, dinner, snack
 UserGender:     male, female
 UserGoal:       loseWeight, maintain, gainWeight
+LlmProvider:    supabase, gemini, deepSeek, openAI, custom
 MacroStrategy:  balanced, lowCarb, highProtein, custom
 AiChatRole:     user, assistant
 ```

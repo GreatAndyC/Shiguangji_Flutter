@@ -188,6 +188,42 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
     );
   }
 
+  Future<void> updateAiSettings({
+    String? volcengineImageDetail,
+    String? volcengineThinkingMode,
+    LlmProvider? llmProvider,
+    String? geminiApiKey,
+    String? geminiModelName,
+    String? deepSeekApiKey,
+    String? deepSeekModelName,
+    String? openAiApiKey,
+    String? openAiModelName,
+    String? customBaseUrl,
+    String? customApiKey,
+    String? customModelName,
+    String? customSystemPrompt,
+  }) async {
+    final updatedSettings = state.settings.copyWith(
+      volcengineImageDetail: volcengineImageDetail,
+      volcengineThinkingMode: volcengineThinkingMode,
+      llmProvider: llmProvider,
+      geminiApiKey: geminiApiKey,
+      geminiModelName: geminiModelName,
+      deepSeekApiKey: deepSeekApiKey,
+      deepSeekModelName: deepSeekModelName,
+      openAiApiKey: openAiApiKey,
+      openAiModelName: openAiModelName,
+      customBaseUrl: customBaseUrl,
+      customApiKey: customApiKey,
+      customModelName: customModelName,
+      customSystemPrompt: customSystemPrompt,
+    );
+    await _saveSettings(
+      updatedSettings,
+      errorMessage: 'AI 服务设置保存失败，请稍后重试',
+    );
+  }
+
   int _resolveDaysWithApp() {
     final timestamps = <DateTime>[
       ...LocalDbService.getAllFoodRecords().map((record) => record.recordedAt),

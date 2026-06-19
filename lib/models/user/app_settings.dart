@@ -1,5 +1,7 @@
 enum MacroStrategy { balanced, lowCarb, highProtein, custom }
 
+enum LlmProvider { supabase, gemini, deepSeek, openAI, custom }
+
 extension MacroStrategyX on MacroStrategy {
   String get label {
     switch (this) {
@@ -28,6 +30,23 @@ extension MacroStrategyX on MacroStrategy {
   }
 }
 
+extension LlmProviderX on LlmProvider {
+  String get label {
+    switch (this) {
+      case LlmProvider.supabase:
+        return '食光机 AI（官方）';
+      case LlmProvider.gemini:
+        return 'Google Gemini';
+      case LlmProvider.deepSeek:
+        return 'DeepSeek';
+      case LlmProvider.openAI:
+        return 'OpenAI';
+      case LlmProvider.custom:
+        return '自定义服务';
+    }
+  }
+}
+
 class AppSettings {
   bool isDarkMode;
   String language;
@@ -38,6 +57,19 @@ class AppSettings {
   bool isPro;
   DateTime? proExpiryDate;
   bool autoSaveToFoodLibrary;
+  String volcengineImageDetail;
+  String volcengineThinkingMode;
+  LlmProvider llmProvider;
+  String geminiApiKey;
+  String geminiModelName;
+  String deepSeekApiKey;
+  String deepSeekModelName;
+  String openAiApiKey;
+  String openAiModelName;
+  String customBaseUrl;
+  String customApiKey;
+  String customModelName;
+  String customSystemPrompt;
   MacroStrategy macroStrategy;
   double customCarbRatio;
   double customProteinRatio;
@@ -53,6 +85,19 @@ class AppSettings {
     this.isPro = false,
     this.proExpiryDate,
     this.autoSaveToFoodLibrary = false,
+    this.volcengineImageDetail = 'low',
+    this.volcengineThinkingMode = 'disabled',
+    this.llmProvider = LlmProvider.supabase,
+    this.geminiApiKey = '',
+    this.geminiModelName = 'gemini-2.0-flash',
+    this.deepSeekApiKey = '',
+    this.deepSeekModelName = 'deepseek-chat',
+    this.openAiApiKey = '',
+    this.openAiModelName = 'gpt-4o-mini',
+    this.customBaseUrl = '',
+    this.customApiKey = '',
+    this.customModelName = '',
+    this.customSystemPrompt = '',
     this.macroStrategy = MacroStrategy.balanced,
     this.customCarbRatio = 0.50,
     this.customProteinRatio = 0.20,
@@ -70,6 +115,19 @@ class AppSettings {
     DateTime? proExpiryDate,
     bool clearProExpiryDate = false,
     bool? autoSaveToFoodLibrary,
+    String? volcengineImageDetail,
+    String? volcengineThinkingMode,
+    LlmProvider? llmProvider,
+    String? geminiApiKey,
+    String? geminiModelName,
+    String? deepSeekApiKey,
+    String? deepSeekModelName,
+    String? openAiApiKey,
+    String? openAiModelName,
+    String? customBaseUrl,
+    String? customApiKey,
+    String? customModelName,
+    String? customSystemPrompt,
     MacroStrategy? macroStrategy,
     double? customCarbRatio,
     double? customProteinRatio,
@@ -87,6 +145,21 @@ class AppSettings {
           clearProExpiryDate ? null : proExpiryDate ?? this.proExpiryDate,
       autoSaveToFoodLibrary:
           autoSaveToFoodLibrary ?? this.autoSaveToFoodLibrary,
+      volcengineImageDetail:
+          volcengineImageDetail ?? this.volcengineImageDetail,
+      volcengineThinkingMode:
+          volcengineThinkingMode ?? this.volcengineThinkingMode,
+      llmProvider: llmProvider ?? this.llmProvider,
+      geminiApiKey: geminiApiKey ?? this.geminiApiKey,
+      geminiModelName: geminiModelName ?? this.geminiModelName,
+      deepSeekApiKey: deepSeekApiKey ?? this.deepSeekApiKey,
+      deepSeekModelName: deepSeekModelName ?? this.deepSeekModelName,
+      openAiApiKey: openAiApiKey ?? this.openAiApiKey,
+      openAiModelName: openAiModelName ?? this.openAiModelName,
+      customBaseUrl: customBaseUrl ?? this.customBaseUrl,
+      customApiKey: customApiKey ?? this.customApiKey,
+      customModelName: customModelName ?? this.customModelName,
+      customSystemPrompt: customSystemPrompt ?? this.customSystemPrompt,
       macroStrategy: macroStrategy ?? this.macroStrategy,
       customCarbRatio: customCarbRatio ?? this.customCarbRatio,
       customProteinRatio: customProteinRatio ?? this.customProteinRatio,
@@ -104,6 +177,19 @@ class AppSettings {
         'isPro': isPro,
         'proExpiryDate': proExpiryDate?.toIso8601String(),
         'autoSaveToFoodLibrary': autoSaveToFoodLibrary,
+        'volcengineImageDetail': volcengineImageDetail,
+        'volcengineThinkingMode': volcengineThinkingMode,
+        'llmProvider': llmProvider.name,
+        'geminiApiKey': geminiApiKey,
+        'geminiModelName': geminiModelName,
+        'deepSeekApiKey': deepSeekApiKey,
+        'deepSeekModelName': deepSeekModelName,
+        'openAiApiKey': openAiApiKey,
+        'openAiModelName': openAiModelName,
+        'customBaseUrl': customBaseUrl,
+        'customApiKey': customApiKey,
+        'customModelName': customModelName,
+        'customSystemPrompt': customSystemPrompt,
         'macroStrategy': macroStrategy.name,
         'customCarbRatio': customCarbRatio,
         'customProteinRatio': customProteinRatio,
@@ -122,6 +208,25 @@ class AppSettings {
             ? DateTime.parse(json['proExpiryDate'] as String)
             : null,
         autoSaveToFoodLibrary: json['autoSaveToFoodLibrary'] as bool? ?? false,
+        volcengineImageDetail:
+            json['volcengineImageDetail'] as String? ?? 'low',
+        volcengineThinkingMode:
+            json['volcengineThinkingMode'] as String? ?? 'disabled',
+        llmProvider: LlmProvider.values.byName(
+          json['llmProvider'] as String? ?? LlmProvider.supabase.name,
+        ),
+        geminiApiKey: json['geminiApiKey'] as String? ?? '',
+        geminiModelName:
+            json['geminiModelName'] as String? ?? 'gemini-2.0-flash',
+        deepSeekApiKey: json['deepSeekApiKey'] as String? ?? '',
+        deepSeekModelName:
+            json['deepSeekModelName'] as String? ?? 'deepseek-chat',
+        openAiApiKey: json['openAiApiKey'] as String? ?? '',
+        openAiModelName: json['openAiModelName'] as String? ?? 'gpt-4o-mini',
+        customBaseUrl: json['customBaseUrl'] as String? ?? '',
+        customApiKey: json['customApiKey'] as String? ?? '',
+        customModelName: json['customModelName'] as String? ?? '',
+        customSystemPrompt: json['customSystemPrompt'] as String? ?? '',
         macroStrategy: MacroStrategy.values.byName(
           json['macroStrategy'] as String? ?? MacroStrategy.balanced.name,
         ),
