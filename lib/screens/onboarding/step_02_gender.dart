@@ -48,15 +48,15 @@ class _Step02GenderState extends State<Step02Gender> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           _GenderCard(
-            symbol: '♂️',
-            title: '男',
+            icon: Icons.male_rounded,
+            title: '男性',
             isSelected: _selected == UserGender.male,
             onTap: () => setState(() => _selected = UserGender.male),
           ),
-          const SizedBox(width: 20),
+          const SizedBox(width: AppSpacing.xl),
           _GenderCard(
-            symbol: '♀️',
-            title: '女',
+            icon: Icons.female_rounded,
+            title: '女性',
             isSelected: _selected == UserGender.female,
             onTap: () => setState(() => _selected = UserGender.female),
           ),
@@ -67,13 +67,13 @@ class _Step02GenderState extends State<Step02Gender> {
 }
 
 class _GenderCard extends StatelessWidget {
-  final String symbol;
+  final IconData icon;
   final String title;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _GenderCard({
-    required this.symbol,
+    required this.icon,
     required this.title,
     required this.isSelected,
     required this.onTap,
@@ -87,36 +87,49 @@ class _GenderCard extends StatelessWidget {
         scale: isSelected ? 1.05 : 1.0,
         duration: const Duration(milliseconds: 250),
         child: Container(
-          width: 140,
-          height: 160,
+          width: 150,
+          height: 170,
           decoration: BoxDecoration(
-            gradient: isSelected
-                ? const LinearGradient(
-                    colors: [AppColors.primary, Color(0xFFFFD60A)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  )
-                : null,
-            color: isSelected ? null : AppColors.fill,
-            borderRadius: BorderRadius.circular(20),
+            color: isSelected ? Colors.white : Colors.white,
+            borderRadius: BorderRadius.circular(26),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isSelected ? 0.15 : 0.05),
-                blurRadius: isSelected ? 8 : 3,
+                color: Colors.black.withValues(alpha: isSelected ? 0.14 : 0.08),
+                blurRadius: isSelected ? 14 : 10,
+                offset: const Offset(0, 4),
               ),
             ],
+            border: Border.all(
+              color: isSelected
+                  ? AppColors.primary.withValues(alpha: 0.28)
+                  : AppColors.fill.withValues(alpha: 0.5),
+              width: isSelected ? 1.5 : 1,
+            ),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(symbol, style: const TextStyle(fontSize: 48)),
-              const SizedBox(height: 12),
+              Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(
+                  color: AppColors.fill.withValues(alpha: 0.45),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 48,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.base),
               Text(
                 title,
-                style: TextStyle(
-                  fontSize: 17,
+                style: AppTextStyles.headline.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : AppColors.textSecondary,
+                  color: isSelected
+                      ? AppColors.textPrimary
+                      : AppColors.textSecondary,
                 ),
               ),
             ],
