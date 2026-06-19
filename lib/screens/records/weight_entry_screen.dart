@@ -97,47 +97,46 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
                       Text(
                         weightValue.toStringAsFixed(1),
                         style: AppTextStyles.largeTitle.copyWith(
-                          fontSize: 92,
+                          fontSize: 90,
                           height: 0.92,
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: -2.4,
+                          letterSpacing: -2.1,
                         ),
                       ),
                       const SizedBox(width: AppSpacing.base),
                       Padding(
-                        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                        padding: const EdgeInsets.only(bottom: 22),
                         child: Text(
                           'kg',
                           style: AppTextStyles.largeTitle.copyWith(
                             color: AppColors.textSecondary,
                             fontWeight: FontWeight.w400,
-                            fontSize: 34,
+                            fontSize: 32,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.xxxl),
+                  const SizedBox(height: AppSpacing.huge),
                   Row(
                     children: [
                       _RoundActionButton(
                         icon: Icons.remove_rounded,
                         onTap: viewModel.decreaseWeight,
                       ),
-                      const SizedBox(width: AppSpacing.xxxl),
+                      const SizedBox(width: AppSpacing.xxl),
                       Expanded(
                         child: Column(
                           children: [
                             SliderTheme(
                               data: SliderTheme.of(context).copyWith(
-                                activeTrackColor: AppColors.warmTint,
-                                inactiveTrackColor:
-                                    AppColors.warmTint.withValues(alpha: 0.9),
-                                trackHeight: AppSpacing.lg,
+                                activeTrackColor: AppColors.primaryLight,
+                                inactiveTrackColor: AppColors.warmTint,
+                                trackHeight: 8,
                                 thumbColor: AppColors.primary,
                                 thumbShape: const RoundSliderThumbShape(
-                                  enabledThumbRadius: 24,
+                                  enabledThumbRadius: 22,
                                 ),
                                 overlayShape: SliderComponentShape.noOverlay,
                               ),
@@ -148,12 +147,12 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
                                 onChanged: viewModel.updateWeightFromSlider,
                               ),
                             ),
-                            const SizedBox(height: AppSpacing.xl),
+                            const SizedBox(height: AppSpacing.huge),
                             const _ScaleHint(),
                           ],
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.xxxl),
+                      const SizedBox(width: AppSpacing.xxl),
                       _RoundActionButton(
                         icon: Icons.add_rounded,
                         onTap: viewModel.increaseWeight,
@@ -252,18 +251,26 @@ class _RoundActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 110,
-      height: 110,
-      child: FilledButton(
-        onPressed: onTap,
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.background,
-          foregroundColor: AppColors.textPrimary,
-          elevation: 0,
-          shape: const CircleBorder(),
-          padding: EdgeInsets.zero,
+      width: 100,
+      height: 100,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: AppColors.background.withValues(alpha: 0.85),
+              shape: BoxShape.circle,
+              boxShadow: AppShadows.card,
+            ),
+            child: Icon(
+              icon,
+              size: 48,
+              color: AppColors.textPrimary,
+            ),
+          ),
         ),
-        child: Icon(icon, size: 52),
       ),
     );
   }
@@ -277,7 +284,7 @@ class _ScaleHint extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(5, (index) {
-        final height = index.isEven ? AppSpacing.xxl : AppSpacing.base;
+        final height = index.isEven ? AppSpacing.xxxl : AppSpacing.base;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.stackXs),
           child: Container(
@@ -327,7 +334,7 @@ class _SaveButton extends StatelessWidget {
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
           foregroundColor: AppColors.cardBg,
-          minimumSize: const Size.fromHeight(76),
+          minimumSize: const Size.fromHeight(72),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
           ),
