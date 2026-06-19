@@ -252,9 +252,9 @@ class _LanguageMenuChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.language,
+              Icons.public_outlined,
               color: AppColors.textPrimary,
-              size: AppSpacing.xxl,
+              size: AppSpacing.xl,
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
@@ -295,25 +295,20 @@ class _ProfileHeader extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              width: 92,
-              height: 92,
+              width: 88,
+              height: 88,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
-                  colors: [AppColors.primaryLight, AppColors.goldLight],
+                  colors: [Color(0xFFF9C74F), Color(0xFFFFD56A)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
-                border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.28),
-                  width: 2,
-                ),
-                boxShadow: AppShadows.card,
               ),
               child: const Icon(
                 Icons.person,
                 color: AppColors.cardBg,
-                size: 40,
+                size: 38,
               ),
             ),
             const SizedBox(height: AppSpacing.xl),
@@ -381,10 +376,12 @@ class _MembershipBanner extends StatelessWidget {
                   Text(
                     isPro ? '你已开启食光机 Pro' : '加入会员，获得完整体验',
                     style: AppTextStyles.headline.copyWith(
-                      fontSize: 22,
+                      fontSize: 20,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   if (isPro)
@@ -459,12 +456,12 @@ class _MembershipIconCluster extends StatelessWidget {
           icon: Icons.eco,
           color: AppColors.success,
         ),
-        SizedBox(width: AppSpacing.sm),
+        SizedBox(width: AppSpacing.stackXs),
         _MiniFeatureIcon(
           icon: Icons.local_fire_department,
           color: AppColors.primary,
         ),
-        SizedBox(width: AppSpacing.sm),
+        SizedBox(width: AppSpacing.stackXs),
         _MiniFeatureIcon(
           icon: Icons.directions_run,
           color: AppColors.premium,
@@ -486,8 +483,8 @@ class _MiniFeatureIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 34,
-      height: 34,
+      width: 32,
+      height: 32,
       decoration: BoxDecoration(
         color: AppColors.cardBg.withValues(alpha: 0.82),
         shape: BoxShape.circle,
@@ -495,7 +492,7 @@ class _MiniFeatureIcon extends StatelessWidget {
       child: Icon(
         icon,
         color: color,
-        size: AppSpacing.lg,
+        size: AppSpacing.base + 1,
       ),
     );
   }
