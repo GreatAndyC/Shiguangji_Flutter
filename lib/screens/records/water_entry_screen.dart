@@ -102,15 +102,15 @@ class _WaterEntryScreenState extends ConsumerState<WaterEntryScreen> {
                       onSelected: viewModel.updateRecordedAt,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xxxl),
+                  const SizedBox(height: AppSpacing.huge),
                   const AddRecordSectionTitle(title: '快速添加'),
                   const SizedBox(height: AppSpacing.xxl),
                   GridView.count(
                     shrinkWrap: true,
                     crossAxisCount: 2,
                     mainAxisSpacing: AppSpacing.base,
-                    crossAxisSpacing: AppSpacing.xl,
-                    childAspectRatio: 1.22,
+                    crossAxisSpacing: AppSpacing.base,
+                    childAspectRatio: 1.08,
                     physics: const NeverScrollableScrollPhysics(),
                     children: _quickOptions.map((option) {
                       final selected =
@@ -124,7 +124,7 @@ class _WaterEntryScreenState extends ConsumerState<WaterEntryScreen> {
                   ),
                   const SizedBox(height: AppSpacing.xxxl),
                   const AddRecordSectionTitle(title: '自定义'),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.base),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -174,15 +174,16 @@ class _QuickAmountCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        borderRadius: BorderRadius.circular(24),
         child: Ink(
           decoration: BoxDecoration(
-            color: AppColors.background,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+            color: AppColors.background.withValues(alpha: 0.9),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: AppShadows.card,
             border: selected
                 ? Border.all(
                     color: AppColors.info.withValues(alpha: 0.3),
-                    width: 1.5,
+                    width: 1.2,
                   )
                 : null,
           ),
@@ -190,8 +191,8 @@ class _QuickAmountCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 72,
-                height: 72,
+                width: 84,
+                height: 84,
                 decoration: BoxDecoration(
                   color: AppColors.info.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
@@ -199,7 +200,7 @@ class _QuickAmountCard extends StatelessWidget {
                 child: Icon(
                   option.icon,
                   color: AppColors.info,
-                  size: 36,
+                  size: 38,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -208,7 +209,7 @@ class _QuickAmountCard extends StatelessWidget {
                 style: AppTextStyles.title1.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: -0.8,
+                  letterSpacing: -0.6,
                 ),
               ),
             ],
@@ -235,36 +236,38 @@ class _CustomAmountField extends StatelessWidget {
       controller: controller,
       keyboardType: TextInputType.number,
       onChanged: onChanged,
-      style: AppTextStyles.largeTitle.copyWith(
+      style: AppTextStyles.title1.copyWith(
         color: AppColors.textPrimary,
         fontWeight: FontWeight.w400,
+        fontSize: 28,
       ),
       decoration: InputDecoration(
         hintText: '输入数量...',
-        hintStyle: AppTextStyles.largeTitle.copyWith(
+        hintStyle: AppTextStyles.title1.copyWith(
           color: AppColors.separator,
           fontWeight: FontWeight.w400,
+          fontSize: 28,
         ),
         filled: true,
-        fillColor: AppColors.background,
+        fillColor: AppColors.background.withValues(alpha: 0.8),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          borderRadius: BorderRadius.circular(24),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          borderRadius: BorderRadius.circular(24),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          borderRadius: BorderRadius.circular(24),
           borderSide: const BorderSide(
             color: AppColors.info,
             width: 1.2,
           ),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xxl,
-          vertical: AppSpacing.xxl,
+          horizontal: AppSpacing.xxxl,
+          vertical: 22,
         ),
       ),
     );
@@ -283,33 +286,51 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 110,
-      height: 110,
-      child: FilledButton(
-        key: const Key('water_add_button'),
-        onPressed: onTap,
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.fill,
-          foregroundColor: AppColors.cardBg,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
-          ),
-          padding: EdgeInsets.zero,
-        ),
-        child: isLoading
-            ? const SizedBox(
-                width: AppSpacing.xl,
-                height: AppSpacing.xl,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.cardBg,
-                ),
-              )
-            : const Icon(
-                Icons.add_rounded,
-                color: AppColors.cardBg,
-                size: 44,
+      width: 88,
+      height: 88,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const Key('water_add_button'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(24),
+          child: Ink(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.primary,
+                  AppColors.primaryDark,
+                ],
               ),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.28),
+                  blurRadius: 18,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: isLoading
+                ? const Center(
+                    child: SizedBox(
+                      width: AppSpacing.xl,
+                      height: AppSpacing.xl,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.cardBg,
+                      ),
+                    ),
+                  )
+                : const Icon(
+                    Icons.add_rounded,
+                    color: AppColors.cardBg,
+                    size: 38,
+                  ),
+          ),
+        ),
       ),
     );
   }
