@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../config/design_system.dart';
 import '../../models/user/user_profile.dart';
 import 'onboarding_layout.dart';
@@ -21,14 +22,32 @@ class Step07TargetWeight extends StatefulWidget {
 }
 
 class _Step07TargetWeightState extends State<Step07TargetWeight> {
+  static const double _minWeight = 30.0;
+  static const double _maxWeight = 150.0;
+
+  late final FixedExtentScrollController _wholeController;
+  late final FixedExtentScrollController _decimalController;
   late double _targetWeight;
+  late int _wholeIndex;
+  late int _decimalIndex;
 
   @override
   void initState() {
     super.initState();
     _targetWeight = widget.profile.targetWeightKg > 0
         ? widget.profile.targetWeightKg
-        : widget.profile.weightKg;
+        : (widget.profile.weightKg > 0 ? widget.profile.weightKg : 70.0);
+    _syncIndexesFromWeight(_targetWeight);
+    _wholeController = FixedExtentScrollController(initialItem: _wholeIndex);
+    _decimalController =
+        FixedExtentScrollController(initialItem: _decimalIndex);
+  }
+
+  @override
+  void dispose() {
+    _wholeController.dispose();
+    _decimalController.dispose();
+    super.dispose();
   }
 
   @override
@@ -44,7 +63,7 @@ class _Step07TargetWeightState extends State<Step07TargetWeight> {
       diffColor = AppColors.success;
     } else {
       diffText = '维持当前体重';
-      diffColor = AppColors.textSecondary;
+      diffColor = AppColors.primary;
     }
 
     return OnboardingLayout(
@@ -58,41 +77,248 @@ class _Step07TargetWeightState extends State<Step07TargetWeight> {
         widget.onNext();
       },
       content: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // 大数字显示
           Text(
-            _targetWeight.toStringAsFixed(1),
-            style: const TextStyle(fontSize: 80, fontWeight: FontWeight.w700),
-          ),
-          Text('kg', style: AppTextStyles.title2.copyWith(color: AppColors.textSecondary)),
-
-          const SizedBox(height: 20),
-
-          // 差异提示
-          Text(diffText, style: TextStyle(fontSize: 17, color: diffColor)),
-
-          const SizedBox(height: 20),
-
-          // 滑块
-          SliderTheme(
-            data: SliderThemeData(
-              activeTrackColor: AppColors.primary,
-              thumbColor: AppColors.primary,
-              overlayColor: AppColors.primary.withValues(alpha: 0.2),
-            ),
-            child: Slider(
-              value: _targetWeight,
-              min: 30,
-              max: 150,
-              divisions: 1200,
-              onChanged: (v) => setState(() => _targetWeight = double.parse(v.toStringAsFixed(1))),
+            _formatWeight(_targetWeight),
+            style: AppTextStyles.largeTitle.copyWith(
+              color: AppColors.primary,
+              fontSize: 34,
+              fontWeight: FontWeight.w700,
             ),
           ),
-
-          const SizedBox(height: 10),
-          const Text('这将帮助你确定合适的增/减重计划', style: AppTextStyles.caption1),
+          const SizedBox(height: AppSpacing.xl),
+          _WeightWheelShell(
+            wholeController: _wholeController,
+            decimalController: _decimalController,
+            wholeIndex: _wholeIndex,
+            decimalIndex: _decimalIndex,
+            onWholeChanged: _handleWholeChanged,
+            onDecimalChanged: _handleDecimalChanged,
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Text(
+            diffText,
+            style: AppTextStyles.headline.copyWith(
+              color: diffColor,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.base),
+          GestureDetector(
+            onTap: _resetToCurrentWeight,
+            child: Text(
+              '维持当前体重',
+              style: AppTextStyles.headline.copyWith(
+                color: AppColors.info,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
         ],
       ),
+    );
+  }
+
+  void _handleWholeChanged(int index) {
+    setState(() {
+      _wholeIndex = index;
+      _targetWeight = _buildWeightFromIndexes();
+    });
+  }
+
+  void _handleDecimalChanged(int index) {
+    setState(() {
+      _decimalIndex = index;
+      _targetWeight = _buildWeightFromIndexes();
+    });
+  }
+
+  void _resetToCurrentWeight() {
+    setState(() {
+      _targetWeight =
+          widget.profile.weightKg > 0 ? widget.profile.weightKg : 70.0;
+      _syncIndexesFromWeight(_targetWeight);
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _wholeController.jumpToItem(_wholeIndex);
+      _decimalController.jumpToItem(_decimalIndex);
+    });
+  }
+
+  void _syncIndexesFromWeight(double weight) {
+    final clamped = weight.clamp(_minWeight, _maxWeight);
+    final whole = clamped.floor().clamp(_minWeight.toInt(), _maxWeight.toInt());
+    final decimal = ((clamped - whole) * 10).round().clamp(0, 9);
+    _wholeIndex = whole - _minWeight.toInt();
+    _decimalIndex = decimal;
+  }
+
+  double _buildWeightFromIndexes() {
+    final whole = _minWeight.toInt() + _wholeIndex;
+    final weight = whole + (_decimalIndex / 10.0);
+    return double.parse(
+        weight.clamp(_minWeight, _maxWeight).toStringAsFixed(1));
+  }
+
+  String _formatWeight(double value) {
+    return '${value.toStringAsFixed(1)} kg';
+  }
+}
+
+class _WeightWheelShell extends StatelessWidget {
+  final FixedExtentScrollController wholeController;
+  final FixedExtentScrollController decimalController;
+  final int wholeIndex;
+  final int decimalIndex;
+  final ValueChanged<int> onWholeChanged;
+  final ValueChanged<int> onDecimalChanged;
+
+  const _WeightWheelShell({
+    required this.wholeController,
+    required this.decimalController,
+    required this.wholeIndex,
+    required this.decimalIndex,
+    required this.onWholeChanged,
+    required this.onDecimalChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xxl,
+        vertical: AppSpacing.xl,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: AppShadows.card,
+      ),
+      child: SizedBox(
+        height: 220,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: _WheelColumn(
+                    controller: wholeController,
+                    itemExtent: 44,
+                    selectedIndex: wholeIndex,
+                    onSelectedItemChanged: onWholeChanged,
+                    childDelegate: ListWheelChildBuilderDelegate(
+                      childCount: (_Step07TargetWeightState._maxWeight -
+                                  _Step07TargetWeightState._minWeight)
+                              .toInt() +
+                          1,
+                      builder: (context, index) {
+                        final whole =
+                            _Step07TargetWeightState._minWeight.toInt() + index;
+                        return Center(
+                          child: Text(
+                            '$whole',
+                            style: AppTextStyles.title2.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 86),
+                  child: Text(
+                    '.',
+                    style: AppTextStyles.largeTitle.copyWith(
+                      color: AppColors.textPrimary,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: _WheelColumn(
+                    controller: decimalController,
+                    itemExtent: 44,
+                    selectedIndex: decimalIndex,
+                    onSelectedItemChanged: onDecimalChanged,
+                    childDelegate: ListWheelChildBuilderDelegate(
+                      childCount: 10,
+                      builder: (context, index) {
+                        return Center(
+                          child: Text(
+                            '$index',
+                            style: AppTextStyles.title2.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 86),
+                  child: Text(
+                    'kg',
+                    style: AppTextStyles.title2.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            IgnorePointer(
+              child: Container(
+                height: 44,
+                margin: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  color: AppColors.fill.withValues(alpha: 0.38),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WheelColumn extends StatelessWidget {
+  final FixedExtentScrollController controller;
+  final double itemExtent;
+  final int selectedIndex;
+  final ValueChanged<int> onSelectedItemChanged;
+  final ListWheelChildDelegate childDelegate;
+
+  const _WheelColumn({
+    required this.controller,
+    required this.itemExtent,
+    required this.selectedIndex,
+    required this.onSelectedItemChanged,
+    required this.childDelegate,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListWheelScrollView.useDelegate(
+      controller: controller,
+      itemExtent: itemExtent,
+      physics: const FixedExtentScrollPhysics(),
+      useMagnifier: true,
+      magnification: 1.08,
+      diameterRatio: 1.5,
+      squeeze: 1.02,
+      overAndUnderCenterOpacity: 0.28,
+      onSelectedItemChanged: onSelectedItemChanged,
+      childDelegate: childDelegate,
     );
   }
 }
