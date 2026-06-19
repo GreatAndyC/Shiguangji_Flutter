@@ -24,6 +24,10 @@ capture_window() {
 tell application "System Events"
   tell process "qemu-system-aarch64"
     set emulatorWindow to first window whose name contains "Android Emulator -"
+    set frontmost to true
+    set position of emulatorWindow to {100, 100}
+    perform action "AXRaise" of emulatorWindow
+    delay 0.2
     set {xPos, yPos} to position of emulatorWindow
     set {windowWidth, windowHeight} to size of emulatorWindow
     return (xPos as text) & "," & (yPos as text) & "," & (windowWidth as text) & "," & (windowHeight as text)

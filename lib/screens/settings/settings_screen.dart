@@ -117,7 +117,7 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     _SettingsNavRow(
                       icon: Icons.auto_awesome,
-                      iconColor: const Color(0xFFAF52DE),
+                      iconColor: AppColors.premium,
                       title: 'AI 服务设置',
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
@@ -160,7 +160,7 @@ class SettingsScreen extends ConsumerWidget {
                   children: [
                     _SettingsNavRow(
                       icon: Icons.bookmark,
-                      iconColor: const Color(0xFFFF2D55),
+                      iconColor: AppColors.xiaohongshu,
                       title: '关注小红书',
                       onTap: () async {
                         await Clipboard.setData(
@@ -291,39 +291,43 @@ class _ProfileHeader extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Column(
           children: [
             Container(
-              width: 96,
-              height: 96,
-              decoration: const BoxDecoration(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [Color(0xFFFFB53A), Color(0xFFFFDE73)],
+                gradient: const LinearGradient(
+                  colors: [AppColors.primaryLight, AppColors.goldLight],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.28),
+                  width: 2,
+                ),
+                boxShadow: AppShadows.card,
               ),
               child: const Icon(
                 Icons.person,
                 color: AppColors.cardBg,
-                size: 44,
+                size: 36,
               ),
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.base),
             Text(
               displayName,
-              style: AppTextStyles.largeTitle.copyWith(
-                fontSize: 30,
+              style: AppTextStyles.title2.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: AppSpacing.stackSm),
+            const SizedBox(height: AppSpacing.stackXs),
             Text(
               '已陪伴食光机 $daysWithApp 天',
-              style: AppTextStyles.title3.copyWith(
+              style: AppTextStyles.subheadline.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
@@ -351,17 +355,17 @@ class _MembershipBanner extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
       onTap: onTap,
       child: Ink(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              const Color(0xFFFFF4E8),
+              AppColors.warmTint,
               AppColors.background,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           border: Border.all(
             color: AppColors.separator.withValues(alpha: 0.45),
           ),
@@ -375,39 +379,57 @@ class _MembershipBanner extends StatelessWidget {
                 children: [
                   Text(
                     isPro ? '你已开启食光机 Pro' : '加入会员，获得完整体验',
-                    style: AppTextStyles.title2.copyWith(
+                    style: AppTextStyles.headline.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    isPro
-                        ? '当前会员有效期至 ${_formatDate(expiryDate)}'
-                        : '月卡 ¥12 · 年卡 ¥98 首发特惠，省一半',
-                    style: AppTextStyles.title3.copyWith(
-                      color:
-                          isPro ? AppColors.textSecondary : AppColors.primary,
-                      fontWeight: isPro ? FontWeight.w400 : FontWeight.w600,
+                  if (isPro)
+                    Text(
+                      '当前会员有效期至 ${_formatDate(expiryDate)}',
+                      style: AppTextStyles.caption1.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
+                    )
+                  else
+                    RichText(
+                      text: TextSpan(
+                        style: AppTextStyles.caption1.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                        children: [
+                          const TextSpan(text: '月卡 ¥12'),
+                          const TextSpan(text: '  ·  '),
+                          TextSpan(
+                            text: '年卡 ¥98',
+                            style: AppTextStyles.caption1.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const TextSpan(text: ' 首发特惠，省一半'),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.base),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xxl,
-                      vertical: AppSpacing.base,
+                      horizontal: AppSpacing.xl,
+                      vertical: AppSpacing.md,
                     ),
                     decoration: BoxDecoration(
                       color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                       border: Border.all(
                         color: AppColors.textSecondary.withValues(alpha: 0.35),
                       ),
                     ),
                     child: Text(
                       isPro ? '管理会员' : '立即升级',
-                      style: AppTextStyles.headline.copyWith(
+                      style: AppTextStyles.subheadline.copyWith(
                         color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -443,7 +465,7 @@ class _MembershipIconCluster extends StatelessWidget {
         SizedBox(width: AppSpacing.sm),
         _MiniFeatureIcon(
           icon: Icons.directions_run,
-          color: Color(0xFFAF52DE),
+          color: AppColors.premium,
         ),
       ],
     );
@@ -465,13 +487,13 @@ class _MiniFeatureIcon extends StatelessWidget {
       width: 34,
       height: 34,
       decoration: BoxDecoration(
-        color: AppColors.cardBg.withValues(alpha: 0.72),
+        color: AppColors.cardBg.withValues(alpha: 0.82),
         shape: BoxShape.circle,
       ),
       child: Icon(
         icon,
         color: color,
-        size: AppSpacing.xl,
+        size: AppSpacing.lg,
       ),
     );
   }
@@ -488,7 +510,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: AppTextStyles.title1.copyWith(
+      style: AppTextStyles.title2.copyWith(
         color: AppColors.textPrimary,
         fontWeight: FontWeight.w700,
       ),
@@ -516,7 +538,7 @@ class _AccountCard extends StatelessWidget {
               Icon(
                 isSynced ? Icons.verified_user_outlined : Icons.person_search,
                 color: isSynced ? AppColors.success : AppColors.primary,
-                size: 34,
+                size: AppSpacing.xxxl,
               ),
               const SizedBox(width: AppSpacing.base),
               Expanded(
@@ -525,17 +547,17 @@ class _AccountCard extends StatelessWidget {
                   children: [
                     Text(
                       isSynced ? '已连接同步账户' : '当前为游客模式',
-                      style: AppTextStyles.title2.copyWith(
+                      style: AppTextStyles.body.copyWith(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.stackSm),
+                    const SizedBox(height: AppSpacing.stackXs),
                     Text(
                       isSynced
                           ? '基础记录与设置已可关联到账户，同步能力会在后续批次继续补齐。'
                           : '数据仅保存在本机，建议绑定账号以同步数据。',
-                      style: AppTextStyles.title3.copyWith(
+                      style: AppTextStyles.caption1.copyWith(
                         color: AppColors.textSecondary,
                       ),
                     ),
@@ -557,9 +579,9 @@ class _AccountCard extends StatelessWidget {
                 onPressed: onAppleSignInTap,
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.textPrimary,
-                  minimumSize: const Size.fromHeight(56),
+                  minimumSize: const Size.fromHeight(44),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                   ),
                 ),
                 icon: const Icon(
@@ -605,7 +627,7 @@ class _HealthInfoSection extends StatelessWidget {
             children: [
               Text(
                 '健康信息',
-                style: AppTextStyles.title1.copyWith(
+                style: AppTextStyles.title2.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
@@ -687,6 +709,7 @@ class _HealthInfoRow extends StatelessWidget {
             child: Text(
               title,
               style: AppTextStyles.title2.copyWith(
+                fontSize: 18,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -695,6 +718,7 @@ class _HealthInfoRow extends StatelessWidget {
           Text(
             value,
             style: AppTextStyles.title2.copyWith(
+              fontSize: 18,
               color: AppColors.textSecondary,
             ),
           ),
@@ -751,13 +775,13 @@ class _SettingsNavRow extends StatelessWidget {
             Icon(
               icon,
               color: iconColor,
-              size: AppSpacing.xxxl,
+              size: AppSpacing.xxl,
             ),
             const SizedBox(width: AppSpacing.base),
             Expanded(
               child: Text(
                 title,
-                style: AppTextStyles.title2.copyWith(
+                style: AppTextStyles.body.copyWith(
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -785,10 +809,10 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xxl),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         border: Border.all(
           color: AppColors.separator.withValues(alpha: 0.45),
         ),
