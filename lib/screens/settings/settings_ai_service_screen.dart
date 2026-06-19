@@ -242,6 +242,8 @@ class _MenuRow extends StatelessWidget {
               child: Text(
                 value,
                 textAlign: TextAlign.right,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title2.copyWith(
                   color: AppColors.primary,
                 ),
@@ -249,9 +251,9 @@ class _MenuRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             const Icon(
-              Icons.unfold_more,
+              Icons.keyboard_arrow_down_rounded,
               color: AppColors.primary,
-              size: AppSpacing.xxxl,
+              size: AppSpacing.xl + 2,
             ),
           ],
         ),
@@ -374,6 +376,8 @@ class _PromptEditorRow extends StatelessWidget {
               ),
               child: Text(
                 displayText,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title3.copyWith(
                   color: displayColor,
                 ),
@@ -422,6 +426,8 @@ class _InfoValueRow extends StatelessWidget {
               child: Text(
                 value,
                 textAlign: TextAlign.right,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title3.copyWith(
                   color: AppColors.textSecondary,
                 ),
@@ -429,9 +435,9 @@ class _InfoValueRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             const Icon(
-              Icons.chevron_right,
+              Icons.keyboard_arrow_down_rounded,
               color: AppColors.separator,
-              size: AppSpacing.xxxl,
+              size: AppSpacing.xl + 2,
             ),
           ],
         ),
