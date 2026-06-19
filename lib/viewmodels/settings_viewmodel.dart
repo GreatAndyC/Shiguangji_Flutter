@@ -82,6 +82,18 @@ class SettingsViewModel extends StateNotifier<SettingsViewState> {
     );
   }
 
+  Future<void> updateAutomation({
+    bool? autoSaveToFoodLibrary,
+  }) async {
+    final updatedSettings = state.settings.copyWith(
+      autoSaveToFoodLibrary: autoSaveToFoodLibrary,
+    );
+    await _saveSettings(
+      updatedSettings,
+      errorMessage: '自动化设置保存失败，请稍后重试',
+    );
+  }
+
   Future<void> updateAppearance({
     String? language,
     bool? isDarkMode,

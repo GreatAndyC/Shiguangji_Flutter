@@ -37,6 +37,7 @@ class AppSettings {
   int dinnerStartHour;
   bool isPro;
   DateTime? proExpiryDate;
+  bool autoSaveToFoodLibrary;
   MacroStrategy macroStrategy;
   double customCarbRatio;
   double customProteinRatio;
@@ -51,6 +52,7 @@ class AppSettings {
     this.dinnerStartHour = 18,
     this.isPro = false,
     this.proExpiryDate,
+    this.autoSaveToFoodLibrary = false,
     this.macroStrategy = MacroStrategy.balanced,
     this.customCarbRatio = 0.50,
     this.customProteinRatio = 0.20,
@@ -67,6 +69,7 @@ class AppSettings {
     bool? isPro,
     DateTime? proExpiryDate,
     bool clearProExpiryDate = false,
+    bool? autoSaveToFoodLibrary,
     MacroStrategy? macroStrategy,
     double? customCarbRatio,
     double? customProteinRatio,
@@ -82,6 +85,8 @@ class AppSettings {
       isPro: isPro ?? this.isPro,
       proExpiryDate:
           clearProExpiryDate ? null : proExpiryDate ?? this.proExpiryDate,
+      autoSaveToFoodLibrary:
+          autoSaveToFoodLibrary ?? this.autoSaveToFoodLibrary,
       macroStrategy: macroStrategy ?? this.macroStrategy,
       customCarbRatio: customCarbRatio ?? this.customCarbRatio,
       customProteinRatio: customProteinRatio ?? this.customProteinRatio,
@@ -98,6 +103,7 @@ class AppSettings {
         'dinnerStartHour': dinnerStartHour,
         'isPro': isPro,
         'proExpiryDate': proExpiryDate?.toIso8601String(),
+        'autoSaveToFoodLibrary': autoSaveToFoodLibrary,
         'macroStrategy': macroStrategy.name,
         'customCarbRatio': customCarbRatio,
         'customProteinRatio': customProteinRatio,
@@ -115,6 +121,7 @@ class AppSettings {
         proExpiryDate: json['proExpiryDate'] != null
             ? DateTime.parse(json['proExpiryDate'] as String)
             : null,
+        autoSaveToFoodLibrary: json['autoSaveToFoodLibrary'] as bool? ?? false,
         macroStrategy: MacroStrategy.values.byName(
           json['macroStrategy'] as String? ?? MacroStrategy.balanced.name,
         ),

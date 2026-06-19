@@ -126,6 +126,7 @@ lib/
 | dinnerStartHour | int | 18 | 晚餐时间 |
 | isPro | bool | false | 是否 Pro |
 | proExpiryDate | DateTime? | null | 订阅到期时间 |
+| autoSaveToFoodLibrary | bool | false | 是否自动保存识别出的新食物到我的食物库 |
 | macroStrategy | MacroStrategy | balanced | 营养分配策略 |
 | customCarbRatio | double | 0.50 | 自定义碳水比例 |
 | customProteinRatio | double | 0.20 | 自定义蛋白比例 |

@@ -930,9 +930,12 @@ void _showInfoSheet(
 
 String _languageChipLabel(String languageCode) {
   switch (languageCode) {
+    case 'system':
+      return '系统';
     case 'en':
       return 'English';
     case 'zh':
+      return '简中';
     default:
       return '系统';
   }
