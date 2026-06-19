@@ -143,6 +143,31 @@ capture_settings_subpage() {
   sleep 1
 }
 
+go_home_tab() {
+  tap_node "首页"
+  sleep 2
+}
+
+open_home_floating_menu() {
+  adb -s "$DEVICE_ID" shell input tap 950 1960 >/dev/null
+  sleep 1
+}
+
+capture_home_subpage() {
+  local entry_label="$1"
+  local page_title="$2"
+  local output_name="$3"
+
+  go_home_tab
+  open_home_floating_menu
+  tap_node "$entry_label"
+  wait_for_node "$page_title"
+  sleep 1
+  capture_window "$OUTPUT_DIR/$output_name"
+  adb -s "$DEVICE_ID" shell input keyevent 4 >/dev/null
+  sleep 1
+}
+
 if [[ "$RUN_ANDROID_UI_TEST" == "1" ]]; then
   echo "1/4 运行 Android UI 集成测试"
   bash "$ROOT_DIR/scripts/test_android_ui.sh" "$DEVICE_ID"
@@ -184,6 +209,7 @@ capture_settings_subpage "健康信息" "健康数据" "07-android-settings-heal
 capture_settings_subpage "AI 服务设置" "AI 服务设置" "08-android-settings-ai-service-window.png"
 capture_settings_subpage "通用设置" "通用设置" "09-android-settings-general-window.png"
 capture_settings_subpage "关于 & 帮助" "关于 & 帮助" "10-android-settings-about-window.png"
+capture_home_subpage "记录饮水" "添加记录" "11-android-water-entry-window.png"
 
 echo "4/4 Android UI 流程完成"
 echo "输出目录: $OUTPUT_DIR"
