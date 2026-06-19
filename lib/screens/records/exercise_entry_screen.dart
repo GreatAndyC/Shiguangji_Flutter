@@ -72,9 +72,9 @@ class _ExerciseEntryScreenState extends ConsumerState<ExerciseEntryScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.xxxl,
+                  AppSpacing.xl,
                   AppSpacing.xxxl,
-                  AppSpacing.xxxl,
-                  AppSpacing.xxl,
+                  AppSpacing.huge,
                 ),
                 children: [
                   AddRecordDateTimeCapsule(
@@ -88,14 +88,14 @@ class _ExerciseEntryScreenState extends ConsumerState<ExerciseEntryScreen> {
                   ),
                   const SizedBox(height: AppSpacing.huge),
                   const AddRecordSectionTitle(title: '运动内容'),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.base),
                   _PrimaryInputCard(
                     controller: _nameController,
                     onChanged: viewModel.updateName,
                     hintText: '输入运动名称',
                     leadingIcon: Icons.directions_run_rounded,
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.huge),
                   Row(
                     children: [
                       Expanded(
@@ -107,7 +107,7 @@ class _ExerciseEntryScreenState extends ConsumerState<ExerciseEntryScreen> {
                           icon: Icons.timer_outlined,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.xl),
+                      const SizedBox(width: AppSpacing.base),
                       Expanded(
                         child: _MetricInputCard(
                           title: '消耗',
@@ -121,7 +121,7 @@ class _ExerciseEntryScreenState extends ConsumerState<ExerciseEntryScreen> {
                   ),
                   const SizedBox(height: AppSpacing.huge),
                   const AddRecordSectionTitle(title: '快捷建议'),
-                  const SizedBox(height: AppSpacing.xl),
+                  const SizedBox(height: AppSpacing.base),
                   Wrap(
                     spacing: AppSpacing.base,
                     runSpacing: AppSpacing.base,
@@ -144,7 +144,7 @@ class _ExerciseEntryScreenState extends ConsumerState<ExerciseEntryScreen> {
                 AppSpacing.xxxl,
                 AppSpacing.base,
                 AppSpacing.xxxl,
-                AppSpacing.xxxl,
+                AppSpacing.xxl,
               ),
               child: _SaveExerciseButton(
                 isLoading: state.status == ExerciseEntryPageStatus.loading,
@@ -190,14 +190,15 @@ class _PrimaryInputCard extends StatelessWidget {
         vertical: AppSpacing.xl,
       ),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppShadows.card,
       ),
       child: Row(
         children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 60,
+            height: 60,
             decoration: BoxDecoration(
               color: AppColors.success.withValues(alpha: 0.12),
               shape: BoxShape.circle,
@@ -205,7 +206,7 @@ class _PrimaryInputCard extends StatelessWidget {
             child: Icon(
               leadingIcon,
               color: AppColors.success,
-              size: AppSpacing.xxxl,
+              size: 30,
             ),
           ),
           const SizedBox(width: AppSpacing.xl),
@@ -253,16 +254,30 @@ class _MetricInputCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            icon,
-            color: AppColors.success,
-            size: AppSpacing.xxxl,
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  color: AppColors.success,
+                  size: 22,
+                ),
+              ),
+              const Spacer(),
+            ],
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(
@@ -302,7 +317,7 @@ class _MetricInputCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                padding: const EdgeInsets.only(bottom: 2),
                 child: Text(
                   suffix,
                   style: AppTextStyles.title3.copyWith(
@@ -334,7 +349,7 @@ class _SuggestionChip extends StatelessWidget {
         vertical: AppSpacing.base,
       ),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.background.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
       ),
       child: Text(
@@ -362,7 +377,7 @@ class _SaveExerciseButton extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF2CC56F), Color(0xFF11A95A)],
+          colors: [AppColors.success, Color(0xFF0B8F4D)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
