@@ -244,9 +244,9 @@ class _NavigationRow extends StatelessWidget {
               ),
             ),
             const Icon(
-              Icons.chevron_right,
+              Icons.chevron_right_rounded,
               color: AppColors.separator,
-              size: AppSpacing.xxxl,
+              size: AppSpacing.xl + 2,
             ),
           ],
         ),
@@ -294,9 +294,9 @@ class _PickerRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             const Icon(
-              Icons.unfold_more,
+              Icons.keyboard_arrow_down_rounded,
               color: AppColors.textSecondary,
-              size: AppSpacing.xxxl,
+              size: AppSpacing.xl + 2,
             ),
           ],
         ),
@@ -333,7 +333,7 @@ class _ToggleRow extends StatelessWidget {
               ),
             ),
           ),
-          Switch(
+          Switch.adaptive(
             value: value,
             activeThumbColor: AppColors.cardBg,
             activeTrackColor: AppColors.success,
@@ -390,9 +390,9 @@ class _DangerRow extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.sm),
             const Icon(
-              Icons.chevron_right,
+              Icons.chevron_right_rounded,
               color: AppColors.separator,
-              size: AppSpacing.xxxl,
+              size: AppSpacing.xl + 2,
             ),
           ],
         ),
