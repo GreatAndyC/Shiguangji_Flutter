@@ -74,6 +74,7 @@ lib/
 | id | int | 自增 |
 | weight | double | 体重 kg |
 | recordedAt | DateTime | 记录时间 |
+| note | String? | 记录当下状态的备注文本 |
 
 ### WaterLog（饮水记录）
 | 字段 | 类型 | 说明 |

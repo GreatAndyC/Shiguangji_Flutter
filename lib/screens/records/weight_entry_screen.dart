@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../config/design_system.dart';
 import '../../providers/providers.dart';
 import '../../viewmodels/weight_entry_viewmodel.dart';
-import '../../widgets/app_section_card.dart';
+import '../../widgets/add_record_layout.dart';
 import '../../widgets/page_state_views.dart';
 import '../../widgets/record_datetime_tile.dart';
 
@@ -17,16 +17,19 @@ class WeightEntryScreen extends ConsumerStatefulWidget {
 
 class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
   late final TextEditingController _weightController;
+  late final TextEditingController _noteController;
 
   @override
   void initState() {
     super.initState();
     _weightController = TextEditingController();
+    _noteController = TextEditingController();
   }
 
   @override
   void dispose() {
     _weightController.dispose();
+    _noteController.dispose();
     super.dispose();
   }
 
@@ -41,76 +44,316 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
       }
     });
 
-    if (_weightController.text != state.weightText) {
-      _weightController.text = state.weightText;
-      _weightController.selection = TextSelection.fromPosition(
-        TextPosition(offset: _weightController.text.length),
-      );
-    }
+    _syncController(_weightController, state.weightText);
+    _syncController(_noteController, state.note);
+
+    final weightValue = (double.tryParse(state.weightText.trim()) ?? 65.0)
+        .clamp(_WeightScale.min, _WeightScale.max);
+    final dateLabel =
+        '${state.recordedAt.year}年 ${state.recordedAt.month}月 ${state.recordedAt.day}日';
+    final timeLabel = TimeOfDay.fromDateTime(state.recordedAt).format(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        title: const Text('记录体重'),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.pageHorizontal,
-          AppSpacing.pageTop,
-          AppSpacing.pageHorizontal,
-          AppSpacing.huge,
-        ),
-        children: [
-          AppSectionCard(
-            title: '体重数据',
-            child: TextField(
-              controller: _weightController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              onChanged: viewModel.updateWeight,
-              decoration: const InputDecoration(
-                labelText: '体重',
-                suffixText: 'kg',
-                border: OutlineInputBorder(),
+      backgroundColor: AppColors.cardBg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            AddRecordHeader(
+              currentTab: AddRecordTab.weight,
+              onBack: () => Navigator.of(context).pop(),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xxxl,
+                  AppSpacing.xxxl,
+                  AppSpacing.xxxl,
+                  AppSpacing.xl,
+                ),
+                children: [
+                  AddRecordDateTimeCapsule(
+                    dateLabel: dateLabel,
+                    timeLabel: timeLabel,
+                    onTap: () => pickRecordDateTime(
+                      context,
+                      initialValue: state.recordedAt,
+                      onSelected: viewModel.updateRecordedAt,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.huge),
+                  Text(
+                    '当前体重',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.title2.copyWith(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.base),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        weightValue.toStringAsFixed(1),
+                        style: AppTextStyles.largeTitle.copyWith(
+                          fontSize: 92,
+                          height: 0.92,
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -2.4,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.base),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                        child: Text(
+                          'kg',
+                          style: AppTextStyles.largeTitle.copyWith(
+                            color: AppColors.textSecondary,
+                            fontWeight: FontWeight.w400,
+                            fontSize: 34,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxxl),
+                  Row(
+                    children: [
+                      _RoundActionButton(
+                        icon: Icons.remove_rounded,
+                        onTap: viewModel.decreaseWeight,
+                      ),
+                      const SizedBox(width: AppSpacing.xxxl),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            SliderTheme(
+                              data: SliderTheme.of(context).copyWith(
+                                activeTrackColor: AppColors.warmTint,
+                                inactiveTrackColor:
+                                    AppColors.warmTint.withValues(alpha: 0.9),
+                                trackHeight: AppSpacing.lg,
+                                thumbColor: AppColors.primary,
+                                thumbShape: const RoundSliderThumbShape(
+                                  enabledThumbRadius: 24,
+                                ),
+                                overlayShape: SliderComponentShape.noOverlay,
+                              ),
+                              child: Slider(
+                                value: weightValue,
+                                min: _WeightScale.min,
+                                max: _WeightScale.max,
+                                onChanged: viewModel.updateWeightFromSlider,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.xl),
+                            const _ScaleHint(),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.xxxl),
+                      _RoundActionButton(
+                        icon: Icons.add_rounded,
+                        onTap: viewModel.increaseWeight,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxxl),
+                  const AddRecordSectionTitle(title: '备注'),
+                  const SizedBox(height: AppSpacing.base),
+                  TextField(
+                    controller: _noteController,
+                    onChanged: viewModel.updateNote,
+                    maxLines: 2,
+                    style: AppTextStyles.title2.copyWith(
+                      color: AppColors.textPrimary,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    decoration: InputDecoration(
+                      hintText: '记录当下的状态...',
+                      hintStyle: AppTextStyles.title2.copyWith(
+                        color: AppColors.separator,
+                        fontWeight: FontWeight.w400,
+                      ),
+                      filled: true,
+                      fillColor: AppColors.background,
+                      border: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusXl),
+                        borderSide: BorderSide.none,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusXl),
+                        borderSide: BorderSide.none,
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppSpacing.radiusXl),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 1.2,
+                        ),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xxl,
+                        vertical: AppSpacing.xxl,
+                      ),
+                    ),
+                  ),
+                  if (state.errorMessage != null) ...[
+                    const SizedBox(height: AppSpacing.xl),
+                    AppInlineErrorBanner(message: state.errorMessage!),
+                  ],
+                ],
               ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.sectionSpacing),
-          AppSectionCard(
-            title: '记录时间',
-            child: RecordDateTimeTile(
-              title: '测量时间',
-              value: formatRecordDateTime(state.recordedAt),
-              onTap: () => pickRecordDateTime(
-                context,
-                initialValue: state.recordedAt,
-                onSelected: viewModel.updateRecordedAt,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xxxl,
+                AppSpacing.base,
+                AppSpacing.xxxl,
+                AppSpacing.xxl,
+              ),
+              child: _SaveButton(
+                isLoading: state.status == WeightEntryPageStatus.loading,
+                onTap: state.status == WeightEntryPageStatus.loading
+                    ? null
+                    : viewModel.save,
               ),
             ),
-          ),
-          if (state.errorMessage != null) ...[
-            const SizedBox(height: AppSpacing.sectionSpacing),
-            AppInlineErrorBanner(message: state.errorMessage!),
           ],
-          const SizedBox(height: AppSpacing.sectionSpacing),
-          FilledButton(
-            onPressed: state.status == WeightEntryPageStatus.loading
-                ? null
-                : viewModel.save,
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
-            ),
-            child: Text(
-              state.status == WeightEntryPageStatus.loading
-                  ? '保存中...'
-                  : '保存体重记录',
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
+
+  void _syncController(TextEditingController controller, String value) {
+    if (controller.text != value) {
+      controller.text = value;
+      controller.selection = TextSelection.fromPosition(
+        TextPosition(offset: controller.text.length),
+      );
+    }
+  }
+}
+
+class _RoundActionButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _RoundActionButton({
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 110,
+      height: 110,
+      child: FilledButton(
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.background,
+          foregroundColor: AppColors.textPrimary,
+          elevation: 0,
+          shape: const CircleBorder(),
+          padding: EdgeInsets.zero,
+        ),
+        child: Icon(icon, size: 52),
+      ),
+    );
+  }
+}
+
+class _ScaleHint extends StatelessWidget {
+  const _ScaleHint();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(5, (index) {
+        final height = index.isEven ? AppSpacing.xxl : AppSpacing.base;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.stackXs),
+          child: Container(
+            width: AppSpacing.xs,
+            height: height,
+            decoration: BoxDecoration(
+              color: AppColors.separator.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _SaveButton extends StatelessWidget {
+  final bool isLoading;
+  final VoidCallback? onTap;
+
+  const _SaveButton({
+    required this.isLoading,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [AppColors.primary, Color(0xFFFF5A4F)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.28),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: FilledButton(
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          foregroundColor: AppColors.cardBg,
+          minimumSize: const Size.fromHeight(76),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+          ),
+        ),
+        child: isLoading
+            ? const SizedBox(
+                width: AppSpacing.xxl,
+                height: AppSpacing.xxl,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.4,
+                  color: AppColors.cardBg,
+                ),
+              )
+            : Text(
+                '保存记录',
+                style: AppTextStyles.title2.copyWith(
+                  color: AppColors.cardBg,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _WeightScale {
+  static const double min = 30;
+  static const double max = 150;
 }
