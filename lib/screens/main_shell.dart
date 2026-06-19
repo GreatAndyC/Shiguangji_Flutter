@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'home/home_screen.dart';
-import 'stats/stats_screen.dart';
-import 'history/history_screen.dart';
+
+import '../config/design_system.dart';
 import 'ai_chat/ai_chat_screen.dart';
+import 'history/history_screen.dart';
+import 'home/home_screen.dart';
 import 'settings/settings_screen.dart';
+import 'stats/stats_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
@@ -30,39 +32,127 @@ class _MainShellState extends State<MainShell> {
         index: _selectedIndex,
         children: _screens,
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        onDestinationSelected: (index) {
+      bottomNavigationBar: _IosTabBar(
+        currentIndex: _selectedIndex,
+        onTap: (index) {
           setState(() => _selectedIndex = index);
         },
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: '首页',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
-            label: '统计',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.history_outlined),
-            selectedIcon: Icon(Icons.history),
-            label: '历史',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.auto_awesome_outlined),
-            selectedIcon: Icon(Icons.auto_awesome),
-            label: 'AI',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.settings_outlined),
-            selectedIcon: Icon(Icons.settings),
-            label: '设置',
-          ),
-        ],
       ),
     );
   }
+}
+
+class _IosTabBar extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+
+  const _IosTabBar({
+    required this.currentIndex,
+    required this.onTap,
+  });
+
+  static const _items = <_IosTabItem>[
+    _IosTabItem(
+      icon: Icons.home_outlined,
+      selectedIcon: Icons.home,
+      label: '主页',
+    ),
+    _IosTabItem(
+      icon: Icons.bar_chart_outlined,
+      selectedIcon: Icons.bar_chart,
+      label: '统计',
+    ),
+    _IosTabItem(
+      icon: Icons.history_outlined,
+      selectedIcon: Icons.history,
+      label: '历史',
+    ),
+    _IosTabItem(
+      icon: Icons.auto_awesome_outlined,
+      selectedIcon: Icons.auto_awesome,
+      label: 'AI 顾问',
+    ),
+    _IosTabItem(
+      icon: Icons.settings_outlined,
+      selectedIcon: Icons.settings,
+      label: '设置',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        border: Border(
+          top: BorderSide(
+            color: AppColors.separator.withValues(alpha: 0.28),
+            width: 0.7,
+          ),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 82,
+          child: Row(
+            children: List.generate(_items.length, (index) {
+              final item = _items[index];
+              final isSelected = index == currentIndex;
+
+              return Expanded(
+                child: InkWell(
+                  onTap: () => onTap(index),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.sm,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          isSelected ? item.selectedIcon : item.icon,
+                          size: 31,
+                          color: isSelected
+                              ? AppColors.primary
+                              : AppColors.textSecondary,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          item.label,
+                          style: AppTextStyles.caption1.copyWith(
+                            fontSize: 13,
+                            fontWeight:
+                                isSelected ? FontWeight.w600 : FontWeight.w500,
+                            color: isSelected
+                                ? AppColors.primary
+                                : AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _IosTabItem {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+
+  const _IosTabItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+  });
 }

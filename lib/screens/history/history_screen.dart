@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
 import '../../config/design_system.dart';
 import '../../providers/providers.dart';
 import '../../viewmodels/history_viewmodel.dart';
 import '../../widgets/page_state_views.dart';
 import '../../widgets/record_list_item.dart';
+
+final NumberFormat _numberFormat = NumberFormat('#,##0');
+
+String _formatNumber(num value) => _numberFormat.format(value);
 
 class HistoryScreen extends ConsumerWidget {
   const HistoryScreen({super.key});
@@ -52,10 +57,8 @@ class HistoryScreen extends ConsumerWidget {
                   children: [
                     _MonthHeader(
                       title: _monthTitle(state.currentMonth),
-                      isCurrentMonth: _isCurrentMonth(state.currentMonth),
                       onPrevious: viewModel.previousMonth,
                       onNext: viewModel.nextMonth,
-                      onToday: viewModel.jumpToToday,
                       onSelectMonth: () =>
                           _pickMonth(context, viewModel, state),
                     ),
@@ -120,11 +123,6 @@ class HistoryScreen extends ConsumerWidget {
     }
 
     viewModel.selectMonth(DateTime(pickedDate.year, pickedDate.month));
-  }
-
-  bool _isCurrentMonth(DateTime month) {
-    final today = DateTime.now();
-    return today.year == month.year && today.month == month.month;
   }
 
   String _monthTitle(DateTime month) {
@@ -263,18 +261,14 @@ class _HistoryDayDetailScreenState
 
 class _MonthHeader extends StatelessWidget {
   final String title;
-  final bool isCurrentMonth;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
-  final VoidCallback onToday;
   final VoidCallback onSelectMonth;
 
   const _MonthHeader({
     required this.title,
-    required this.isCurrentMonth,
     required this.onPrevious,
     required this.onNext,
-    required this.onToday,
     required this.onSelectMonth,
   });
 
@@ -288,25 +282,34 @@ class _MonthHeader extends StatelessWidget {
         ),
         Expanded(
           child: Center(
-            child: TextButton.icon(
-              onPressed: onSelectMonth,
-              iconAlignment: IconAlignment.end,
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.textPrimary,
+            child: GestureDetector(
+              onTap: onSelectMonth,
+              behavior: HitTestBehavior.opaque,
+              child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.base,
-                  vertical: AppSpacing.md,
+                  vertical: AppSpacing.sm,
                 ),
-              ),
-              icon: const Icon(
-                Icons.keyboard_arrow_down,
-                color: AppColors.textSecondary,
-              ),
-              label: Text(
-                title,
-                style: AppTextStyles.title1.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTextStyles.title1.copyWith(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.stackXs),
+                    const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: AppColors.textSecondary,
+                      size: 22,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -316,29 +319,6 @@ class _MonthHeader extends StatelessWidget {
           icon: Icons.chevron_right,
           onTap: onNext,
         ),
-        if (!isCurrentMonth) ...[
-          const SizedBox(width: AppSpacing.base),
-          TextButton(
-            onPressed: onToday,
-            style: TextButton.styleFrom(
-              foregroundColor: AppColors.primary,
-              backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.base,
-                vertical: AppSpacing.sm,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-              ),
-            ),
-            child: Text(
-              '今日',
-              style: AppTextStyles.caption1.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -362,12 +342,12 @@ class _HeaderCircleButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
         onTap: onTap,
         child: SizedBox(
-          width: AppSpacing.huge + AppSpacing.base,
-          height: AppSpacing.huge + AppSpacing.base,
+          width: 56,
+          height: 56,
           child: Icon(
             icon,
             color: AppColors.primary,
-            size: AppSpacing.xl,
+            size: 24,
           ),
         ),
       ),
@@ -415,16 +395,16 @@ class _CalendarGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final rowCount = (days.length / 7).ceil();
     return SizedBox(
-      height: rowCount * 122,
+      height: rowCount * 118,
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: days.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 7,
-          mainAxisSpacing: AppSpacing.huge,
-          crossAxisSpacing: AppSpacing.base,
-          childAspectRatio: 0.72,
+          mainAxisSpacing: AppSpacing.xl,
+          crossAxisSpacing: AppSpacing.sm,
+          childAspectRatio: 0.8,
         ),
         itemBuilder: (context, index) {
           final day = days[index];
@@ -470,32 +450,28 @@ class _CalendarCell extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
           ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.base,
+                vertical: AppSpacing.sm,
+              ),
+              decoration: BoxDecoration(
+                color: backgroundColor,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+              ),
+              child: Text(
                 '${day.date!.day}',
                 style: AppTextStyles.largeTitle.copyWith(
-                  fontSize: 24,
+                  fontSize: 28,
                   color: foregroundColor,
                   fontWeight:
                       day.isToday || day.isSelected ? FontWeight.w700 : null,
+                  letterSpacing: 0,
                 ),
               ),
-              const SizedBox(height: AppSpacing.stackSm),
-              Container(
-                width: AppSpacing.sm,
-                height: AppSpacing.sm,
-                decoration: BoxDecoration(
-                  color: day.hasData
-                      ? (day.isSelected ? AppColors.primary : AppColors.primary)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -546,19 +522,19 @@ class _HistoryDaySummaryCard extends StatelessWidget {
             children: [
               _SummaryMetric(
                 label: '摄入',
-                value: '${summary.caloriesIn.toStringAsFixed(0)} kcal',
+                value: '${_formatNumber(summary.caloriesIn)} kcal',
                 color: AppColors.primary,
                 icon: Icons.restaurant_outlined,
               ),
               _SummaryMetric(
                 label: '消耗',
-                value: '${summary.caloriesOut.toStringAsFixed(0)} kcal',
+                value: '${_formatNumber(summary.caloriesOut)} kcal',
                 color: AppColors.success,
                 icon: Icons.local_fire_department_outlined,
               ),
               _SummaryMetric(
                 label: '饮水',
-                value: '${summary.waterTotalMl} ml',
+                value: '${_formatNumber(summary.waterTotalMl)} ml',
                 color: AppColors.water,
                 icon: Icons.water_drop_outlined,
               ),

@@ -33,54 +33,47 @@ class DateNavigator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // 日期选择按钮
-        GestureDetector(
-          onTap: () => _showDatePicker(context),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.fill.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.calendar_today,
-                    size: 14, color: AppColors.textPrimary),
-                const SizedBox(width: 4),
-                Text(
-                  _displayText,
-                  style: AppTextStyles.subheadline.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+        onTap: () => _showDatePicker(context),
+        child: Container(
+          constraints: const BoxConstraints(minWidth: 128, minHeight: 44),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.base,
+            vertical: AppSpacing.sm,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.fill.withValues(alpha: 0.42),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.calendar_month_rounded,
+                size: 18,
+                color: AppColors.textPrimary,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                _displayText,
+                style: AppTextStyles.headline.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
                 ),
-                const SizedBox(width: 4),
-                const Icon(Icons.keyboard_arrow_down,
-                    size: 14, color: AppColors.textSecondary),
-              ],
-            ),
+              ),
+              const SizedBox(width: AppSpacing.stackXs),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: 18,
+                color: AppColors.textSecondary,
+              ),
+            ],
           ),
         ),
-        // 回到今天按钮
-        if (!_isToday) ...[
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: () => onDateChanged(DateTime.now()),
-            child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.undo, size: 14, color: Colors.white),
-            ),
-          ),
-        ],
-      ],
+      ),
     );
   }
 

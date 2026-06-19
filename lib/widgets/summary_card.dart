@@ -1,6 +1,12 @@
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../config/design_system.dart';
+
+final NumberFormat _numberFormat = NumberFormat('#,##0');
+
+String _formatNumber(int value) => _numberFormat.format(value);
 
 /// 热量汇总卡片 — 环形进度 + 三大营养素
 class SummaryCard extends StatelessWidget {
@@ -35,10 +41,10 @@ class SummaryCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: AppColors.fill.withValues(alpha: 0.4),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          color: AppColors.background.withValues(alpha: 0.78),
+          borderRadius: BorderRadius.circular(28),
           boxShadow: AppShadows.card,
         ),
         child: Column(
@@ -55,6 +61,7 @@ class SummaryCard extends StatelessWidget {
                         '今日剩余',
                         style: AppTextStyles.caption1.copyWith(
                           color: AppColors.textSecondary,
+                          fontSize: 13,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -63,9 +70,9 @@ class SummaryCard extends StatelessWidget {
                         textBaseline: TextBaseline.alphabetic,
                         children: [
                           Text(
-                            '$_remaining',
+                            _formatNumber(_remaining),
                             style: TextStyle(
-                              fontSize: 38,
+                              fontSize: 42,
                               fontWeight: FontWeight.w700,
                               color: _remaining < 0
                                   ? AppColors.danger
@@ -94,7 +101,7 @@ class SummaryCard extends StatelessWidget {
                           ),
                           const SizedBox(width: AppSpacing.xs),
                           Text(
-                            '摄入 $consumedCalories',
+                            '摄入 ${_formatNumber(consumedCalories)}',
                             style: AppTextStyles.caption2.copyWith(
                               color: _isOverflow
                                   ? AppColors.danger
@@ -111,7 +118,7 @@ class SummaryCard extends StatelessWidget {
                               size: 14, color: AppColors.success),
                           const SizedBox(width: AppSpacing.xs),
                           Text(
-                            '消耗 $burnedCalories',
+                            '消耗 ${_formatNumber(burnedCalories)}',
                             style: AppTextStyles.caption2.copyWith(
                               color: AppColors.textSecondary,
                             ),
@@ -123,8 +130,8 @@ class SummaryCard extends StatelessWidget {
                 ),
                 // 右侧：热量环
                 SizedBox(
-                  width: 90,
-                  height: 90,
+                  width: 104,
+                  height: 104,
                   child: _CalorieRing(
                     consumed: consumedCalories,
                     goal: goalCalories,
@@ -194,7 +201,7 @@ class _CalorieRing extends StatelessWidget {
     final progress = goal > 0 ? min(consumed / goal, 1.0) : 0.0;
 
     return CustomPaint(
-      size: const Size(90, 90),
+      size: const Size(104, 104),
       painter: _RingPainter(
         progress: progress,
         isOverflow: isOverflow,
@@ -204,15 +211,15 @@ class _CalorieRing extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '$consumed',
+              _formatNumber(consumed),
               style: TextStyle(
-                fontSize: 18,
+                fontSize: 20,
                 fontWeight: FontWeight.w700,
                 color: isOverflow ? AppColors.danger : AppColors.textPrimary,
               ),
             ),
             Text(
-              '/ $goal',
+              '/ ${_formatNumber(goal)}',
               style: AppTextStyles.caption2.copyWith(
                 color: AppColors.textSecondary,
               ),
@@ -236,13 +243,13 @@ class _RingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 6;
+    final radius = size.width / 2 - 7;
 
     // 背景环
     final bgPaint = Paint()
-      ..color = AppColors.textSecondary.withValues(alpha: 0.1)
+      ..color = AppColors.textSecondary.withValues(alpha: 0.08)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10;
+      ..strokeWidth = 11;
     canvas.drawCircle(center, radius, bgPaint);
 
     // 进度环
@@ -255,7 +262,7 @@ class _RingPainter extends CustomPainter {
             : [AppColors.primary, AppColors.warning],
       ).createShader(Rect.fromCircle(center: center, radius: radius))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 10
+      ..strokeWidth = 11
       ..strokeCap = StrokeCap.round;
 
     canvas.drawArc(
@@ -295,7 +302,7 @@ class _MacroNutrientBar extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -308,15 +315,16 @@ class _MacroNutrientBar extends StatelessWidget {
               Text(
                 name,
                 style: AppTextStyles.caption2.copyWith(
+                  fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: AppColors.textPrimary,
                 ),
               ),
               const Spacer(),
               Text(
-                '推荐 $target',
+                '推荐 ${_formatNumber(target)}',
                 style: AppTextStyles.caption2.copyWith(
-                  fontSize: 8,
+                  fontSize: 10,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -325,10 +333,10 @@ class _MacroNutrientBar extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           // 进度条
           ClipRRect(
-            borderRadius: BorderRadius.circular(3),
+            borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 6,
+              minHeight: 7,
               backgroundColor: color.withValues(alpha: 0.15),
               valueColor: AlwaysStoppedAnimation<Color>(color),
             ),
@@ -342,7 +350,7 @@ class _MacroNutrientBar extends StatelessWidget {
                     size: 10, color: AppColors.danger),
               const Spacer(),
               Text(
-                '$consumed / $target g',
+                '${_formatNumber(consumed)} / ${_formatNumber(target)} g',
                 style: AppTextStyles.caption2.copyWith(
                   fontSize: 10,
                   color: AppColors.textSecondary,

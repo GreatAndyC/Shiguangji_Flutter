@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../config/design_system.dart';
 import '../models/core/exercise_record.dart';
 import '../models/core/water_log.dart';
+
+final NumberFormat _numberFormat = NumberFormat('#,##0');
+
+String _formatNumber(int value) => _numberFormat.format(value);
 
 class ActivityCarousel extends StatefulWidget {
   final DateTime date;
@@ -153,7 +158,7 @@ class _WaterCard extends StatelessWidget {
                 ),
                 const Spacer(),
                 Text(
-                  '$currentWaterMl / $waterTargetMl ml',
+                  '${_formatNumber(currentWaterMl)} / ${_formatNumber(waterTargetMl)} ml',
                   style: AppTextStyles.subheadline.copyWith(
                     color: AppColors.info,
                     fontWeight: FontWeight.w700,
@@ -211,7 +216,7 @@ class _WaterCard extends StatelessWidget {
                                     ),
                                     const SizedBox(width: AppSpacing.sm),
                                     Text(
-                                      '${log.amountMl} ml',
+                                      '${_formatNumber(log.amountMl)} ml',
                                       style: AppTextStyles.caption1.copyWith(
                                         color: AppColors.info,
                                         fontWeight: FontWeight.w700,
@@ -303,7 +308,7 @@ class _QuickAddButton extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.stackXs),
             Text(
-              '$amount ml',
+              '${_formatNumber(amount)} ml',
               style: AppTextStyles.caption1.copyWith(
                 color: AppColors.info,
                 fontWeight: FontWeight.w700,
