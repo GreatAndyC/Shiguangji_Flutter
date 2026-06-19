@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../config/design_system.dart';
 import 'onboarding_layout.dart';
 
@@ -23,52 +24,60 @@ class Step10Notification extends StatelessWidget {
       onBack: onBack,
       onNext: onNext,
       content: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // 系统通知弹窗模拟
           Container(
-            padding: const EdgeInsets.all(20),
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xxl,
+              vertical: 28,
+            ),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 10,
+                  blurRadius: 16,
                   offset: const Offset(0, 6),
                 ),
               ],
             ),
             child: Column(
               children: [
-                const Text(
-                  '食光机想向您发送通知',
-                  style: AppTextStyles.headline,
-                ),
-                const SizedBox(height: 12),
                 Text(
-                  '通知提醒可能包括锁屏通知、声音、振动和桌面角标等形式。\n您可在"设置"中随时修改。',
-                  style: AppTextStyles.subheadline
-                      .copyWith(color: AppColors.textSecondary),
+                  '食光机想向您发送通知',
                   textAlign: TextAlign.center,
+                  style: AppTextStyles.headline.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: AppSpacing.xl),
+                Text(
+                  '通知提醒可能包括锁屏通知、声音、振动和桌面角标等形式。\n您可在“设置”中随时修改。',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body.copyWith(
+                    color: AppColors.textSecondary,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.xxl),
                 Row(
                   children: [
                     Expanded(
-                      child: OutlinedButton(
-                        onPressed: onNext,
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8)),
-                        ),
-                        child: const Text('不允许'),
+                      child: _PermissionButton(
+                        label: '不允许',
+                        primary: false,
+                        onTap: onNext,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: AppSpacing.base),
                     Expanded(
-                      child: ElevatedButton(
-                        onPressed: () {
+                      child: _PermissionButton(
+                        label: '允许',
+                        primary: true,
+                        onTap: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('通知权限接入会在后续版本开放，当前先完成计划设置。'),
@@ -76,16 +85,6 @@ class Step10Notification extends StatelessWidget {
                           );
                           onNext();
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8)),
-                          shadowColor: AppColors.primary.withValues(alpha: 0.4),
-                          elevation: 4,
-                        ),
-                        child: const Text('允许'),
                       ),
                     ),
                   ],
@@ -94,6 +93,58 @@ class Step10Notification extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PermissionButton extends StatelessWidget {
+  final String label;
+  final bool primary;
+  final VoidCallback onTap;
+
+  const _PermissionButton({
+    required this.label,
+    required this.primary,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Ink(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
+          decoration: BoxDecoration(
+            color: primary ? AppColors.primary : AppColors.cardBg,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: primary
+                  ? Colors.transparent
+                  : AppColors.fill.withValues(alpha: 0.8),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: primary
+                    ? AppColors.primary.withValues(alpha: 0.22)
+                    : Colors.black.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.headline.copyWith(
+              color: primary ? AppColors.cardBg : AppColors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
       ),
     );
   }
