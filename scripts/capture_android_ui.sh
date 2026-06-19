@@ -211,6 +211,7 @@ capture_settings_subpage "通用设置" "通用设置" "09-android-settings-gene
 capture_settings_subpage "关于 & 帮助" "关于 & 帮助" "10-android-settings-about-window.png"
 capture_home_subpage "记录饮水" "添加记录" "11-android-water-entry-window.png"
 capture_home_subpage "记录体重" "当前体重" "12-android-weight-entry-window.png"
+capture_home_subpage "记录运动" "运动内容" "13-android-exercise-entry-window.png"
 
 echo "4/4 Android UI 流程完成"
 echo "输出目录: $OUTPUT_DIR"
