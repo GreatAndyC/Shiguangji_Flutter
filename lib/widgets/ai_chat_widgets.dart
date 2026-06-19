@@ -20,9 +20,9 @@ class AiTopNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.base,
+        AppSpacing.xl,
         AppSpacing.huge + AppSpacing.sm,
-        AppSpacing.base,
+        AppSpacing.xl,
         AppSpacing.base,
       ),
       decoration: BoxDecoration(
@@ -47,7 +47,9 @@ class AiTopNavigationBar extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.headline.copyWith(
                 color: AppColors.textPrimary,
+                fontSize: 20,
                 fontWeight: FontWeight.w700,
+                letterSpacing: 0,
               ),
             ),
           ),
@@ -131,14 +133,14 @@ class _AiEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const SizedBox(height: AppSpacing.xxl),
+        const SizedBox(height: AppSpacing.xxl + AppSpacing.sm),
         const _AiHeroSparkles(),
         const SizedBox(height: AppSpacing.xxl),
         Text(
           '$userName，今天想先看哪部分健康情况？',
           textAlign: TextAlign.center,
           style: AppTextStyles.largeTitle.copyWith(
-            fontSize: 28,
+            fontSize: 30,
             color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
             letterSpacing: 0,
@@ -415,8 +417,8 @@ class _AiQuickActionTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 102,
-            height: 102,
+            width: 104,
+            height: 104,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               gradient: LinearGradient(
@@ -445,6 +447,7 @@ class _AiQuickActionTile extends StatelessWidget {
             style: AppTextStyles.title2.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
+              fontSize: 18,
             ),
           ),
         ],
@@ -917,7 +920,7 @@ class AiInputShell extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.xl,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.base,
               ),
               decoration: BoxDecoration(
                 color: AppColors.background,
@@ -946,8 +949,8 @@ class AiInputShell extends StatelessWidget {
           GestureDetector(
             onTap: (!enabled || !hasText || isSending) ? null : onSend,
             child: Container(
-              width: 48,
-              height: 48,
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
                 color: (!enabled || !hasText || isSending)
                     ? AppColors.textSecondary.withValues(alpha: 0.42)
@@ -963,7 +966,7 @@ class AiInputShell extends StatelessWidget {
                       ),
                     )
                   : const Icon(
-                      Icons.arrow_upward,
+                      Icons.arrow_upward_rounded,
                       color: AppColors.cardBg,
                     ),
             ),
@@ -987,27 +990,27 @@ class AiConsentOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.textPrimary.withValues(alpha: 0.42),
+      color: AppColors.textPrimary.withValues(alpha: 0.38),
       alignment: Alignment.center,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxxl),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
         child: Container(
           constraints: BoxConstraints(
             maxWidth: 620,
-            maxHeight: MediaQuery.sizeOf(context).height * 0.74,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.76,
           ),
           decoration: BoxDecoration(
             color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+            borderRadius: BorderRadius.circular(32),
             boxShadow: AppShadows.floating,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: AppSpacing.xxl),
+              const SizedBox(height: AppSpacing.xl + AppSpacing.sm),
               Container(
-                width: 84,
-                height: 84,
+                width: 88,
+                height: 88,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
@@ -1034,9 +1037,9 @@ class AiConsentOverlay extends StatelessWidget {
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xxl,
+                    AppSpacing.xl + AppSpacing.base,
                     AppSpacing.base,
-                    AppSpacing.xxl,
+                    AppSpacing.xl + AppSpacing.base,
                     AppSpacing.base,
                   ),
                   child: Column(
@@ -1104,10 +1107,10 @@ class AiConsentOverlay extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xxl,
+                  AppSpacing.xl + AppSpacing.base,
                   AppSpacing.xl,
-                  AppSpacing.xxl,
-                  AppSpacing.xxl,
+                  AppSpacing.xl + AppSpacing.base,
+                  AppSpacing.xl + AppSpacing.base,
                 ),
                 child: Column(
                   children: [
@@ -1119,8 +1122,7 @@ class AiConsentOverlay extends StatelessWidget {
                           backgroundColor: AppColors.info,
                           minimumSize: const Size.fromHeight(56),
                           shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppSpacing.radiusMd),
+                            borderRadius: BorderRadius.circular(18),
                           ),
                         ),
                         child: Text(
@@ -1279,13 +1281,13 @@ class _AiIconGhostButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.base),
+        padding: const EdgeInsets.all(AppSpacing.sm),
         child: Icon(
           icon,
           color: AppColors.textPrimary,
-          size: AppSpacing.xxl,
+          size: 30,
         ),
       ),
     );
