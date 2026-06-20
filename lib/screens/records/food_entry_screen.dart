@@ -259,7 +259,7 @@ class _FoodTopBar extends StatelessWidget {
         AppSpacing.base,
         AppSpacing.base,
         AppSpacing.base,
-        0,
+        AppSpacing.sm,
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -281,9 +281,8 @@ class _FoodTopBar extends StatelessWidget {
             title,
             style: AppTextStyles.title2.copyWith(
               color: AppColors.textPrimary,
-              fontSize: 28,
               height: 1,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -307,15 +306,15 @@ class _FoodSearchField extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
         child: Ink(
           padding: const EdgeInsets.symmetric(
             horizontal: AppSpacing.xxl,
             vertical: AppSpacing.xl,
           ),
           decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(24),
+            color: AppColors.fill.withValues(alpha: 0.42),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
             boxShadow: AppShadows.card,
           ),
           child: Row(
@@ -347,32 +346,33 @@ class _FoodLibraryTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: AppShadows.card,
-      ),
-      child: Row(
-        children: [
-          _TabItem(
-            label: '全部',
-            selected: selectedTab == _FoodLibraryTab.all,
-            onTap: () => onChanged(_FoodLibraryTab.all),
-          ),
-          _TabItem(
-            label: '我的食物',
-            selected: selectedTab == _FoodLibraryTab.mine,
-            onTap: () => onChanged(_FoodLibraryTab.mine),
-          ),
-          _TabItem(
-            label: '餐品',
-            selected: selectedTab == _FoodLibraryTab.meals,
-            onTap: () => onChanged(_FoodLibraryTab.meals),
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        Row(
+          children: [
+            _TabItem(
+              label: '全部',
+              selected: selectedTab == _FoodLibraryTab.all,
+              onTap: () => onChanged(_FoodLibraryTab.all),
+            ),
+            _TabItem(
+              label: '我的食物',
+              selected: selectedTab == _FoodLibraryTab.mine,
+              onTap: () => onChanged(_FoodLibraryTab.mine),
+            ),
+            _TabItem(
+              label: '餐品',
+              selected: selectedTab == _FoodLibraryTab.meals,
+              onTap: () => onChanged(_FoodLibraryTab.meals),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.base),
+        Container(
+          height: 0.5,
+          color: AppColors.separator.withValues(alpha: 0.6),
+        ),
+      ],
     );
   }
 }
@@ -393,20 +393,29 @@ class _TabItem extends StatelessWidget {
     return Expanded(
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
-          decoration: BoxDecoration(
-            color: selected ? AppColors.background : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.headline.copyWith(
-              color: selected ? AppColors.textPrimary : AppColors.textSecondary,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.title3.copyWith(
+                color:
+                    selected ? AppColors.textPrimary : AppColors.textSecondary,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+              ),
             ),
-          ),
+            const SizedBox(height: AppSpacing.sm),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              height: AppSpacing.xs,
+              width: 40,
+              decoration: BoxDecoration(
+                color: selected ? AppColors.water : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -434,8 +443,7 @@ class _FoodLibraryPanel extends StatelessWidget {
               children: [
                 Text(
                   '食物库 (365)',
-                  style: AppTextStyles.largeTitle.copyWith(
-                    fontSize: 26,
+                  style: AppTextStyles.title1.copyWith(
                     fontWeight: FontWeight.w700,
                     color: AppColors.textPrimary,
                   ),
@@ -446,13 +454,13 @@ class _FoodLibraryPanel extends StatelessWidget {
                     vertical: AppSpacing.base,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEAF8FB),
-                    borderRadius: BorderRadius.circular(18),
+                    color: AppColors.water.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   ),
                   child: Text(
                     '默认',
                     style: AppTextStyles.headline.copyWith(
-                      color: const Color(0xFF2FA8C9),
+                      color: AppColors.water,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -563,8 +571,11 @@ class _FoodLibraryItemRow extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.08),
               shape: BoxShape.circle,
+              border: Border.all(
+                color: AppColors.primary,
+                width: 2,
+              ),
             ),
             child: const Icon(
               Icons.add,
