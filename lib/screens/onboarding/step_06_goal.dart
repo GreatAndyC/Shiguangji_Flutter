@@ -80,6 +80,9 @@ class _Step06GoalState extends State<Step06Goal> {
 }
 
 class _GoalCard extends StatelessWidget {
+  static const double _cardHeight =
+      AppSpacing.huge * 3 + AppSpacing.xl + AppSpacing.sm;
+
   final String title;
   final bool selected;
   final VoidCallback onTap;
@@ -96,7 +99,7 @@ class _GoalCard extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        height: 116,
+        height: _cardHeight,
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
         decoration: BoxDecoration(
