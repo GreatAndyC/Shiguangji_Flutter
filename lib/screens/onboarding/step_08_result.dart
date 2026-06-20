@@ -6,6 +6,8 @@ import 'onboarding_layout.dart';
 
 /// Step 8: 目标结果展示
 class Step08Result extends StatelessWidget {
+  static const double _badgeSize = AppSpacing.huge * 3;
+
   final UserProfile profile;
   final VoidCallback onNext;
   final VoidCallback onBack;
@@ -38,8 +40,8 @@ class Step08Result extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 96,
-            height: 96,
+            width: _badgeSize,
+            height: _badgeSize,
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.95),
               shape: BoxShape.circle,
@@ -54,10 +56,10 @@ class Step08Result extends StatelessWidget {
             child: const Icon(
               Icons.star_rounded,
               color: AppColors.cardBg,
-              size: 54,
+              size: AppSpacing.huge + AppSpacing.xxl + AppSpacing.sm,
             ),
           ),
-          const SizedBox(height: 48),
+          const SizedBox(height: AppSpacing.huge + AppSpacing.xl),
           Text(
             headline,
             textAlign: TextAlign.center,
