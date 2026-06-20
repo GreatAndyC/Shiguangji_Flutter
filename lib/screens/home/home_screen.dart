@@ -28,6 +28,11 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  static const double _listBottomSpacing =
+      AppSpacing.huge * 3 + AppSpacing.xl + AppSpacing.sm;
+  static const double _floatingMenuBottom =
+      AppSpacing.huge - AppSpacing.stackXs;
+
   bool _isMenuExpanded = false;
 
   @override
@@ -134,7 +139,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         totalProtein: state.consumedProtein,
                         totalFat: state.consumedFat,
                       ),
-                      const SizedBox(height: 100),
+                      const SizedBox(height: _listBottomSpacing),
                     ],
                   ),
                 ),
@@ -152,7 +157,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 Positioned(
                   right: AppSpacing.xxl,
-                  bottom: 30,
+                  bottom: _floatingMenuBottom,
                   child: FloatingMenu(
                     toggleKey: const Key('home_floating_menu_toggle'),
                     isExpanded: _isMenuExpanded,
