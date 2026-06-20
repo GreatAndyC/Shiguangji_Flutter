@@ -69,8 +69,7 @@ class SummaryCard extends StatelessWidget {
                         children: [
                           Text(
                             _formatNumber(_remaining),
-                            style: TextStyle(
-                              fontSize: 38,
+                            style: AppTextStyles.largeTitle.copyWith(
                               fontWeight: FontWeight.w700,
                               color: _remaining < 0
                                   ? AppColors.danger
@@ -83,7 +82,6 @@ class SummaryCard extends StatelessWidget {
                             style: AppTextStyles.caption2.copyWith(
                               fontWeight: FontWeight.w600,
                               color: AppColors.textSecondary,
-                              fontSize: 12,
                             ),
                           ),
                         ],
@@ -102,17 +100,13 @@ class SummaryCard extends StatelessWidget {
                           Text(
                             '摄入 ${_formatNumber(consumedCalories)}',
                             style: AppTextStyles.caption2.copyWith(
-                              fontSize: 11,
                               color: _isOverflow
                                   ? AppColors.danger
                                   : AppColors.textPrimary,
                             ),
                           ),
                           const SizedBox(width: AppSpacing.sm),
-                          const Text('·',
-                              style: TextStyle(
-                                  fontSize: 11,
-                                  color: AppColors.textSecondary)),
+                          const Text('·', style: AppTextStyles.caption2),
                           const SizedBox(width: AppSpacing.sm),
                           const Icon(Icons.directions_run,
                               size: 12, color: AppColors.success),
@@ -120,7 +114,6 @@ class SummaryCard extends StatelessWidget {
                           Text(
                             '消耗 ${_formatNumber(burnedCalories)}',
                             style: AppTextStyles.caption2.copyWith(
-                              fontSize: 11,
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -212,8 +205,7 @@ class _CalorieRing extends StatelessWidget {
           children: [
             Text(
               _formatNumber(consumed),
-              style: TextStyle(
-                fontSize: 18,
+              style: AppTextStyles.headline.copyWith(
                 fontWeight: FontWeight.w700,
                 color: isOverflow ? AppColors.danger : AppColors.textPrimary,
               ),
@@ -221,7 +213,6 @@ class _CalorieRing extends StatelessWidget {
             Text(
               '/ ${_formatNumber(goal)}',
               style: AppTextStyles.caption2.copyWith(
-                fontSize: 10,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -334,8 +325,7 @@ class _MacroNutrientBar extends StatelessWidget {
               Text(
                 name,
                 style: AppTextStyles.caption2.copyWith(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -343,7 +333,6 @@ class _MacroNutrientBar extends StatelessWidget {
               Text(
                 '推荐 ${_formatNumber(target)}',
                 style: AppTextStyles.caption2.copyWith(
-                  fontSize: 8,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -352,7 +341,7 @@ class _MacroNutrientBar extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           // 进度条
           ClipRRect(
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
             child: LinearProgressIndicator(
               value: progress,
               minHeight: 6,
@@ -371,7 +360,6 @@ class _MacroNutrientBar extends StatelessWidget {
               Text(
                 '${_formatNumber(consumed)} / ${_formatNumber(target)} g',
                 style: AppTextStyles.caption2.copyWith(
-                  fontSize: 10,
                   color: AppColors.textSecondary,
                 ),
               ),
