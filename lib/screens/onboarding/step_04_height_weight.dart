@@ -31,6 +31,8 @@ class _Step04HeightWeightState extends State<Step04HeightWeight> {
   static const double _imperialHeightMax = 84;
   static const double _imperialWeightMin = 66.0;
   static const double _imperialWeightMax = 330.0;
+  static const double _pickerItemExtent = AppSpacing.huge + AppSpacing.xl;
+  static const int _pickerVisibleItemCount = 5;
 
   WeightUnitSystem _unitSystem = WeightUnitSystem.metric;
   late final FixedExtentScrollController _heightController;
@@ -90,40 +92,57 @@ class _Step04HeightWeightState extends State<Step04HeightWeight> {
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _UnitToggle(
-            unitSystem: _unitSystem,
-            onChanged: _handleUnitChanged,
-          ),
-          const SizedBox(height: 36),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _PickerColumn(
-                  title: '身高',
-                  controller: _heightController,
-                  itemExtent: 48,
-                  visibleItemCount: 5,
-                  itemCount: _heightItemCount,
-                  selectedIndex: _selectedHeightIndex,
-                  onSelected: _handleHeightChanged,
-                  itemBuilder: _buildHeightItem,
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xl,
+              vertical: AppSpacing.xxl,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
+              boxShadow: AppShadows.card,
+            ),
+            child: Column(
+              children: [
+                _UnitToggle(
+                  unitSystem: _unitSystem,
+                  onChanged: _handleUnitChanged,
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xl),
-              Expanded(
-                child: _PickerColumn(
-                  title: '体重',
-                  controller: _weightController,
-                  itemExtent: 48,
-                  visibleItemCount: 5,
-                  itemCount: _weightItemCount,
-                  selectedIndex: _selectedWeightIndex,
-                  onSelected: _handleWeightChanged,
-                  itemBuilder: _buildWeightItem,
+                const SizedBox(
+                  height: AppSpacing.huge + AppSpacing.stackSm,
                 ),
-              ),
-            ],
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _PickerColumn(
+                        title: '身高',
+                        controller: _heightController,
+                        itemExtent: _pickerItemExtent,
+                        visibleItemCount: _pickerVisibleItemCount,
+                        itemCount: _heightItemCount,
+                        selectedIndex: _selectedHeightIndex,
+                        onSelected: _handleHeightChanged,
+                        itemBuilder: _buildHeightItem,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.xl),
+                    Expanded(
+                      child: _PickerColumn(
+                        title: '体重',
+                        controller: _weightController,
+                        itemExtent: _pickerItemExtent,
+                        visibleItemCount: _pickerVisibleItemCount,
+                        itemCount: _weightItemCount,
+                        selectedIndex: _selectedWeightIndex,
+                        onSelected: _handleWeightChanged,
+                        itemBuilder: _buildWeightItem,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -376,10 +395,12 @@ class _PickerColumn extends StatelessWidget {
               IgnorePointer(
                 child: Container(
                   height: itemExtent,
-                  margin: const EdgeInsets.symmetric(horizontal: 18),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl + AppSpacing.stackXs,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.fill.withValues(alpha: 0.45),
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                   ),
                 ),
               ),
@@ -433,16 +454,14 @@ class _PickerItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final baseStyle = selected
-        ? AppTextStyles.title2.copyWith(
+        ? AppTextStyles.title1.copyWith(
             color: AppColors.textPrimary,
             fontWeight: FontWeight.w400,
-            fontSize: 30,
             height: 1,
           )
-        : AppTextStyles.title3.copyWith(
+        : AppTextStyles.title2.copyWith(
             color: AppColors.textSecondary.withValues(alpha: 0.35),
             fontWeight: FontWeight.w400,
-            fontSize: 22,
             height: 1,
           );
 
@@ -457,7 +476,7 @@ class _PickerItem extends StatelessWidget {
           color: selected
               ? AppColors.fill.withValues(alpha: 0.5)
               : Colors.transparent,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
         child: Text(
           label,
