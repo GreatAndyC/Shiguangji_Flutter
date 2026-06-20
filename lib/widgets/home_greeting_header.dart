@@ -20,7 +20,7 @@ class HomeGreetingHeader extends StatelessWidget {
       padding: const EdgeInsets.only(
         left: AppSpacing.xxl,
         right: AppSpacing.xxl,
-        top: AppSpacing.lg,
+        top: 10,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

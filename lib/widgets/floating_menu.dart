@@ -124,7 +124,7 @@ class _FloatingMenuState extends State<FloatingMenu>
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.primary.withValues(alpha: 0.4),
-                    blurRadius: 8,
+                    blurRadius: AppSpacing.md,
                     offset: const Offset(0, 4),
                   ),
                 ],
@@ -174,7 +174,13 @@ class _FloatingMenuState extends State<FloatingMenu>
                         color: AppColors.cardBg,
                         borderRadius:
                             BorderRadius.circular(AppSpacing.radiusFull),
-                        boxShadow: AppShadows.card,
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.textPrimary.withValues(alpha: 0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -203,7 +209,7 @@ class _FloatingMenuState extends State<FloatingMenu>
                             ),
                             child: Icon(
                               item.icon,
-                              size: AppSpacing.xl,
+                              size: 18,
                               color: AppColors.cardBg,
                             ),
                           ),

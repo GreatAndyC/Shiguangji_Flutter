@@ -46,15 +46,75 @@ class DietTimeline extends StatelessWidget {
             totalFat: totalFat,
           ),
           const SizedBox(height: AppSpacing.xl),
-          ...mealSections.map((section) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.sectionSpacing),
-              child: _MealSectionCard(
-                section: section,
-                isToday: isToday,
-              ),
-            );
-          }),
+          if (totalCount == 0)
+            const _DietEmptyState()
+          else
+            ...mealSections.map((section) {
+              return Padding(
+                padding:
+                    const EdgeInsets.only(bottom: AppSpacing.sectionSpacing),
+                child: _MealSectionCard(
+                  section: section,
+                  isToday: isToday,
+                ),
+              );
+            }),
+        ],
+      ),
+    );
+  }
+}
+
+class _DietEmptyState extends StatelessWidget {
+  const _DietEmptyState();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 40),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg.withValues(alpha: 0.88),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 80,
+            height: 80,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.primary.withValues(alpha: 0.1),
+            ),
+            child: Icon(
+              Icons.restaurant_menu_rounded,
+              size: 36,
+              color: AppColors.primary.withValues(alpha: 0.6),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Text(
+            '今天还没有饮食记录',
+            style: AppTextStyles.subheadline.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.stackSm),
+          Text(
+            '点击右下角的 + 按钮开始记录',
+            textAlign: TextAlign.center,
+            style: AppTextStyles.footnote.copyWith(
+              color: AppColors.textSecondary,
+            ),
+          ),
         ],
       ),
     );
