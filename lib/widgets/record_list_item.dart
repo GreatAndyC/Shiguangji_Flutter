@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../config/design_system.dart';
 
 class RecordListItem extends StatelessWidget {
+  static const double _iconBoxSize =
+      AppSpacing.huge + AppSpacing.sm + AppSpacing.stackXs;
+
   final IconData icon;
   final Color color;
   final String title;
@@ -39,8 +42,8 @@ class RecordListItem extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: _iconBoxSize,
+            height: _iconBoxSize,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
