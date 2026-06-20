@@ -27,7 +27,7 @@ class SettingsGeneralScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
-          AppSpacing.pageTop,
+          AppSpacing.base,
           AppSpacing.pageHorizontal,
           AppSpacing.huge * 2,
         ),
@@ -158,7 +158,9 @@ class _GeneralSection extends StatelessWidget {
           child: Text(
             title,
             style: AppTextStyles.title3.copyWith(
+              fontSize: 20,
               color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -193,7 +195,7 @@ class _GeneralCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -229,16 +231,17 @@ class _NavigationRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.xl,
+          vertical: AppSpacing.xl + AppSpacing.sm,
         ),
         child: Row(
           children: [
-            Icon(icon, color: color, size: AppSpacing.xxxl),
+            Icon(icon, color: color, size: 30),
             const SizedBox(width: AppSpacing.xl),
             Expanded(
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 20,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -246,7 +249,7 @@ class _NavigationRow extends StatelessWidget {
             const Icon(
               Icons.chevron_right_rounded,
               color: AppColors.separator,
-              size: AppSpacing.xl + 2,
+              size: 24,
             ),
           ],
         ),
@@ -274,7 +277,7 @@ class _PickerRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.xl,
+          vertical: AppSpacing.xl + AppSpacing.sm,
         ),
         child: Row(
           children: [
@@ -282,6 +285,7 @@ class _PickerRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 20,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -289,6 +293,7 @@ class _PickerRow extends StatelessWidget {
             Text(
               value,
               style: AppTextStyles.title2.copyWith(
+                fontSize: 19,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -296,7 +301,7 @@ class _PickerRow extends StatelessWidget {
             const Icon(
               Icons.keyboard_arrow_down_rounded,
               color: AppColors.textSecondary,
-              size: AppSpacing.xl + 2,
+              size: 24,
             ),
           ],
         ),
@@ -321,7 +326,7 @@ class _ToggleRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.xl,
-        vertical: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
       child: Row(
         children: [
@@ -329,6 +334,7 @@ class _ToggleRow extends StatelessWidget {
             child: Text(
               title,
               style: AppTextStyles.title2.copyWith(
+                fontSize: 20,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -368,16 +374,17 @@ class _DangerRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.xl,
+          vertical: AppSpacing.xl + AppSpacing.sm,
         ),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.warning, size: AppSpacing.xxxl),
+            Icon(icon, color: AppColors.warning, size: 30),
             const SizedBox(width: AppSpacing.xl),
             Expanded(
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 20,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -385,6 +392,7 @@ class _DangerRow extends StatelessWidget {
             Text(
               badge,
               style: AppTextStyles.title3.copyWith(
+                fontSize: 18,
                 color: AppColors.danger,
               ),
             ),
@@ -392,7 +400,7 @@ class _DangerRow extends StatelessWidget {
             const Icon(
               Icons.chevron_right_rounded,
               color: AppColors.separator,
-              size: AppSpacing.xl + 2,
+              size: 24,
             ),
           ],
         ),
@@ -408,9 +416,9 @@ class _CardDivider extends StatelessWidget {
   Widget build(BuildContext context) {
     return Divider(
       height: 1,
-      indent: 68,
+      indent: 64,
       endIndent: AppSpacing.xl,
-      color: AppColors.separator.withValues(alpha: 0.7),
+      color: AppColors.separator.withValues(alpha: 0.55),
     );
   }
 }
