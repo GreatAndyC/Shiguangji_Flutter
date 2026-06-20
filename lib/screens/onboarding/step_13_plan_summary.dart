@@ -88,11 +88,11 @@ class Step13PlanSummary extends StatelessWidget {
                             height: 86,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Color(0xFF111111),
+                              color: AppColors.textPrimary,
                             ),
                             child: const Icon(
                               Icons.check_rounded,
-                              color: Colors.white,
+                              color: AppColors.cardBg,
                               size: 56,
                             ),
                           ),
@@ -101,7 +101,6 @@ class Step13PlanSummary extends StatelessWidget {
                             '恭喜！您的专属计划已准备好',
                             textAlign: TextAlign.center,
                             style: AppTextStyles.title2.copyWith(
-                              fontSize: 24,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                               height: 1.18,
@@ -127,7 +126,6 @@ class Step13PlanSummary extends StatelessWidget {
                             '您的基础代谢率 (BMR) 为',
                             textAlign: TextAlign.center,
                             style: AppTextStyles.title3.copyWith(
-                              fontSize: 23,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                               height: 1.18,
@@ -136,8 +134,8 @@ class Step13PlanSummary extends StatelessWidget {
                           const SizedBox(height: AppSpacing.xl),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 18,
-                              vertical: 16,
+                              horizontal: AppSpacing.lg + AppSpacing.sm,
+                              vertical: AppSpacing.xl,
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.warmTint,
@@ -148,7 +146,6 @@ class Step13PlanSummary extends StatelessWidget {
                               '${_formatInt(bmr)} kcal',
                               textAlign: TextAlign.center,
                               style: AppTextStyles.largeTitle.copyWith(
-                                fontSize: 48,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.primary,
                                 letterSpacing: -0.8,
@@ -175,7 +172,6 @@ class Step13PlanSummary extends StatelessWidget {
                           Text(
                             '每日推荐摄入',
                             style: AppTextStyles.title3.copyWith(
-                              fontSize: 22,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
@@ -186,7 +182,6 @@ class Step13PlanSummary extends StatelessWidget {
                             style: AppTextStyles.title1.copyWith(
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
-                              fontSize: 30,
                               letterSpacing: -0.6,
                             ),
                           ),
@@ -240,7 +235,6 @@ class Step13PlanSummary extends StatelessWidget {
                           Text(
                             '参考资料与延伸阅读',
                             style: AppTextStyles.title3.copyWith(
-                              fontSize: 22,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textPrimary,
                             ),
@@ -264,7 +258,7 @@ class Step13PlanSummary extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
                 child: SizedBox(
                   width: double.infinity,
-                  height: 58,
+                  height: 56,
                   child: ElevatedButton(
                     onPressed: onFinish,
                     style: ElevatedButton.styleFrom(
@@ -281,7 +275,6 @@ class Step13PlanSummary extends StatelessWidget {
                       '继续',
                       style: AppTextStyles.headline.copyWith(
                         color: AppColors.cardBg,
-                        fontSize: 20,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
