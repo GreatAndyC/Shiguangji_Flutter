@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../config/design_system.dart';
+
 /// 通用食物记录卡片组件
 class FoodRecordCard extends StatelessWidget {
   final String name;
@@ -20,7 +22,10 @@ class FoodRecordCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      margin: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.stackSm,
+      ),
       child: ListTile(
         leading: const CircleAvatar(
           child: Icon(Icons.restaurant),
@@ -41,6 +46,9 @@ class FoodRecordCard extends StatelessWidget {
 
 /// 热量汇总圆环
 class CalorieRing extends StatelessWidget {
+  static const double _ringSize =
+      AppSpacing.huge * 3 + AppSpacing.xxl + AppSpacing.base;
+
   final double consumed;
   final double target;
 
@@ -54,15 +62,15 @@ class CalorieRing extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = (consumed / target).clamp(0.0, 1.0);
     return SizedBox(
-      width: 120,
-      height: 120,
+      width: _ringSize,
+      height: _ringSize,
       child: Stack(
         alignment: Alignment.center,
         children: [
           CircularProgressIndicator(
             value: progress,
-            strokeWidth: 8,
-            backgroundColor: Colors.grey.shade200,
+            strokeWidth: AppSpacing.md,
+            backgroundColor: AppColors.fill,
           ),
           Column(
             mainAxisSize: MainAxisSize.min,
