@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../config/design_system.dart';
 
 /// 日期导航器 — 显示在 AppBar 右侧，支持日期选择
@@ -33,64 +34,147 @@ class DateNavigator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-        onTap: () => _showDatePicker(context),
-        child: Container(
-          constraints: const BoxConstraints(minWidth: 128, minHeight: 44),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.base,
-            vertical: AppSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.fill.withValues(alpha: 0.42),
-            borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.calendar_month_rounded,
-                size: 18,
-                color: AppColors.textPrimary,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+            onTap: () => _showDatePickerSheet(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.base,
+                vertical: AppSpacing.sm,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Text(
-                _displayText,
-                style: AppTextStyles.headline.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.textPrimary,
-                ),
+              decoration: BoxDecoration(
+                color: AppColors.fill,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
               ),
-              const SizedBox(width: AppSpacing.stackXs),
-              const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                size: 18,
-                color: AppColors.textSecondary,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.calendar_today_rounded,
+                    size: 14,
+                    color: AppColors.textPrimary,
+                  ),
+                  const SizedBox(width: AppSpacing.stackSm),
+                  Text(
+                    _displayText,
+                    style: AppTextStyles.callout.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.stackSm),
+                  const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 14,
+                    color: AppColors.textPrimary,
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+        if (!_isToday) ...[
+          const SizedBox(width: AppSpacing.base),
+          GestureDetector(
+            onTap: () => onDateChanged(DateTime.now()),
+            child: Container(
+              width: 32,
+              height: 32,
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.undo_rounded,
+                size: 14,
+                color: AppColors.cardBg,
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 
-  void _showDatePicker(BuildContext context) async {
-    final picked = await showDatePicker(
+  void _showDatePickerSheet(BuildContext context) async {
+    DateTime tempDate = selectedDate;
+    final picked = await showModalBottomSheet<DateTime>(
       context: context,
-      initialDate: selectedDate,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: Theme.of(context).colorScheme.copyWith(
-                  primary: AppColors.primary,
+      isScrollControlled: true,
+      backgroundColor: AppColors.cardBg,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusXl),
+        ),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 420,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        AppSpacing.xl,
+                        AppSpacing.xl,
+                        AppSpacing.xl,
+                        AppSpacing.base,
+                      ),
+                      child: Row(
+                        children: [
+                          Text(
+                            '选择日期',
+                            style: AppTextStyles.headline.copyWith(
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const Spacer(),
+                          TextButton(
+                            onPressed: () =>
+                                Navigator.of(context).pop(tempDate),
+                            child: Text(
+                              '完成',
+                              style: AppTextStyles.headline.copyWith(
+                                color: AppColors.primary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    Expanded(
+                      child: Theme(
+                        data: Theme.of(context).copyWith(
+                          colorScheme: Theme.of(context).colorScheme.copyWith(
+                                primary: AppColors.primary,
+                              ),
+                        ),
+                        child: CalendarDatePicker(
+                          initialDate: tempDate,
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime.now(),
+                          onDateChanged: (date) {
+                            setModalState(() {
+                              tempDate = date;
+                            });
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-          ),
-          child: child!,
+              ),
+            );
+          },
         );
       },
     );
