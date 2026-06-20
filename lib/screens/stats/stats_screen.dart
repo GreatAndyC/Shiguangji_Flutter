@@ -50,11 +50,9 @@ class StatsScreen extends ConsumerWidget {
                   children: [
                     Text(
                       '体重趋势',
-                      style: AppTextStyles.largeTitle.copyWith(
-                        fontSize: 28,
+                      style: AppTextStyles.headline.copyWith(
                         color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                     const Spacer(),
@@ -219,10 +217,10 @@ class _RangeSegmentedControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.stackSm),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -254,25 +252,24 @@ class _RangeSegmentCell extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.only(
-        right: range == StatsTimeRange.all ? 0 : AppSpacing.sm,
+        right: range == StatsTimeRange.all ? 0 : AppSpacing.stackSm,
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         child: Ink(
-          width: 48,
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
+          width: 44,
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.cardBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            boxShadow: isSelected ? AppShadows.card : null,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
           ),
           child: Text(
             _rangeLabel(range),
             textAlign: TextAlign.center,
-            style: AppTextStyles.headline.copyWith(
+            style: AppTextStyles.subheadline.copyWith(
               color: AppColors.textPrimary,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
