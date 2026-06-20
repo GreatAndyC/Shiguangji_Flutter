@@ -4,6 +4,11 @@ import '../../models/user/user_profile.dart';
 
 /// Step 13: 计划摘要
 class Step13PlanSummary extends StatelessWidget {
+  static const double _heroBadgeSize =
+      AppSpacing.huge * 2 + AppSpacing.xl + AppSpacing.sm;
+  static const double _primaryButtonHeight =
+      AppSpacing.huge + AppSpacing.xxl + AppSpacing.sm;
+
   final UserProfile profile;
   final VoidCallback onFinish;
   final VoidCallback onBack;
@@ -84,8 +89,8 @@ class Step13PlanSummary extends StatelessWidget {
                       child: Column(
                         children: [
                           Container(
-                            width: 86,
-                            height: 86,
+                            width: _heroBadgeSize,
+                            height: _heroBadgeSize,
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,
                               color: AppColors.textPrimary,
@@ -258,7 +263,7 @@ class Step13PlanSummary extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
                 child: SizedBox(
                   width: double.infinity,
-                  height: 56,
+                  height: _primaryButtonHeight,
                   child: ElevatedButton(
                     onPressed: onFinish,
                     style: ElevatedButton.styleFrom(
@@ -298,6 +303,8 @@ class Step13PlanSummary extends StatelessWidget {
 }
 
 class _BackButton extends StatelessWidget {
+  static const double _buttonSize = AppSpacing.huge + AppSpacing.xl;
+
   final VoidCallback onTap;
 
   const _BackButton({required this.onTap});
@@ -313,8 +320,8 @@ class _BackButton extends StatelessWidget {
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: const SizedBox(
-          width: 48,
-          height: 48,
+          width: _buttonSize,
+          height: _buttonSize,
           child: Icon(
             Icons.chevron_left_rounded,
             color: AppColors.textPrimary,
@@ -394,6 +401,8 @@ class _MacroChip extends StatelessWidget {
 }
 
 class _ReferenceLinkRow extends StatelessWidget {
+  static const double _suffixIconBoxSize = AppSpacing.xxl + AppSpacing.sm;
+
   final _ReferenceLinkData item;
 
   const _ReferenceLinkRow({required this.item});
@@ -419,8 +428,8 @@ class _ReferenceLinkRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.base),
           Container(
-            width: 28,
-            height: 28,
+            width: _suffixIconBoxSize,
+            height: _suffixIconBoxSize,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
               border: Border.all(color: AppColors.separator, width: 1.1),
