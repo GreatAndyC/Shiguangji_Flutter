@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../config/design_system.dart';
 import '../models/ai/ai_chat_session.dart';
@@ -993,68 +994,58 @@ class AiConsentOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.textPrimary.withValues(alpha: 0.38),
+      color: AppColors.textPrimary.withValues(alpha: 0.5),
       alignment: Alignment.center,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxxl),
         child: Container(
           constraints: BoxConstraints(
             maxWidth: 620,
-            maxHeight: MediaQuery.sizeOf(context).height * 0.76,
+            maxHeight: MediaQuery.sizeOf(context).height * 0.72,
           ),
           decoration: BoxDecoration(
             color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(AppSpacing.radiusXxl + 8),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
             boxShadow: AppShadows.floating,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(height: AppSpacing.xl + AppSpacing.sm),
+              const SizedBox(height: AppSpacing.xxxl),
               Container(
-                width: 88,
-                height: 88,
-                decoration: const BoxDecoration(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF2E8BFF), Color(0xFF9B46FF)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                  gradient: const LinearGradient(
+                    colors: [AppColors.info, AppColors.premium],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
                   ),
+                  boxShadow: AppShadows.card,
                 ),
-                child: const Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Icon(
-                      Icons.shield_rounded,
-                      color: AppColors.cardBg,
-                      size: 56,
-                    ),
-                    Icon(
-                      Icons.lock_outline_rounded,
-                      color: Color(0xFFB9D4FF),
-                      size: 34,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              Text(
-                'AI 服务授权',
-                style: AppTextStyles.title1.copyWith(
-                  color: AppColors.textPrimary,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 29,
+                child: const Icon(
+                  Icons.shield_rounded,
+                  color: AppColors.cardBg,
+                  size: 28,
                 ),
               ),
               const SizedBox(height: AppSpacing.base),
+              Text(
+                'AI 服务授权',
+                style: AppTextStyles.title2.copyWith(
+                  color: AppColors.textPrimary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xl),
               Flexible(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl + AppSpacing.base,
-                    AppSpacing.base,
-                    AppSpacing.xl + AppSpacing.base,
-                    AppSpacing.base,
+                    AppSpacing.xxl,
+                    0,
+                    AppSpacing.xxl,
+                    0,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1095,16 +1086,38 @@ class AiConsentOverlay extends StatelessWidget {
                           ),
                         ],
                       ),
+                      _ConsentDivider(),
+                      _ConsentSection(
+                        icon: Icons.verified_user_rounded,
+                        title: '隐私保护',
+                        body: '我们要求所有第三方 AI 服务提供商：',
+                        rows: [
+                          _ConsentRowData(
+                            icon: Icons.verified_user_outlined,
+                            text: '不对数据用于模型训练',
+                          ),
+                          _ConsentRowData(
+                            icon: Icons.verified_user_outlined,
+                            text: '在合理期限内保留后删除',
+                          ),
+                          _ConsentRowData(
+                            icon: Icons.verified_user_outlined,
+                            text: '提供与苹果隐私政策相当的保护',
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: AppSpacing.base),
+                      _ConsentLinkButton(),
                     ],
                   ),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xl + AppSpacing.base,
+                  AppSpacing.xxl,
                   AppSpacing.xl,
-                  AppSpacing.xl + AppSpacing.base,
-                  AppSpacing.xl + AppSpacing.base,
+                  AppSpacing.xxl,
+                  AppSpacing.base,
                 ),
                 child: Column(
                   children: [
@@ -1114,9 +1127,10 @@ class AiConsentOverlay extends StatelessWidget {
                         onPressed: onAccept,
                         style: FilledButton.styleFrom(
                           backgroundColor: AppColors.info,
-                          minimumSize: const Size.fromHeight(56),
+                          minimumSize: const Size.fromHeight(50),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius:
+                                BorderRadius.circular(AppSpacing.radiusMd),
                           ),
                         ),
                         child: Text(
@@ -1124,7 +1138,6 @@ class AiConsentOverlay extends StatelessWidget {
                           style: AppTextStyles.headline.copyWith(
                             color: AppColors.cardBg,
                             fontWeight: FontWeight.w700,
-                            fontSize: 18,
                           ),
                         ),
                       ),
@@ -1174,16 +1187,15 @@ class _ConsentSection extends StatelessWidget {
             Icon(
               icon,
               color: AppColors.textPrimary,
-              size: 23,
+              size: AppSpacing.xl,
             ),
             const SizedBox(width: AppSpacing.base),
             Expanded(
               child: Text(
                 title,
-                style: AppTextStyles.title2.copyWith(
+                style: AppTextStyles.headline.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
-                  fontSize: 23,
                 ),
               ),
             ),
@@ -1192,14 +1204,12 @@ class _ConsentSection extends StatelessWidget {
         const SizedBox(height: AppSpacing.base),
         Text(
           body,
-          style: AppTextStyles.title3.copyWith(
+          style: AppTextStyles.subheadline.copyWith(
             color: AppColors.textSecondary,
             fontWeight: FontWeight.w400,
-            height: 1.35,
-            fontSize: 19,
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
+        const SizedBox(height: AppSpacing.base),
         ...rows.map((row) => _ConsentDataRow(data: row)),
       ],
     );
@@ -1212,7 +1222,7 @@ class _ConsentDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
       child: Divider(
         color: AppColors.separator.withValues(alpha: 0.55),
         height: 1,
@@ -1231,26 +1241,67 @@ class _ConsentDataRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.only(bottom: AppSpacing.stackSm),
       child: Row(
         children: [
           Icon(
             data.icon,
-            size: 21,
+            size: AppSpacing.md,
             color: AppColors.info.withValues(alpha: 0.72),
           ),
           const SizedBox(width: AppSpacing.base),
           Expanded(
             child: Text(
               data.text,
-              style: AppTextStyles.title3.copyWith(
+              style: AppTextStyles.caption1.copyWith(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w400,
-                fontSize: 18,
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ConsentLinkButton extends StatelessWidget {
+  const _ConsentLinkButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () => _handleTap(context),
+      style: TextButton.styleFrom(
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        alignment: Alignment.centerLeft,
+      ),
+      icon: const Icon(
+        Icons.open_in_new_rounded,
+        size: AppSpacing.xl,
+        color: AppColors.info,
+      ),
+      label: Text(
+        '了解更多关于隐私政策',
+        style: AppTextStyles.subheadline.copyWith(
+          color: AppColors.info,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
+
+  void _handleTap(BuildContext context) {
+    const privacyUrl = 'https://www.shiguangjiapp.com/privacy.html';
+    Clipboard.setData(const ClipboardData(text: privacyUrl));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '隐私政策链接已复制，可在浏览器打开',
+          style: AppTextStyles.subheadline.copyWith(color: AppColors.cardBg),
+        ),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
