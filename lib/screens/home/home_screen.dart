@@ -65,10 +65,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 RefreshIndicator(
                   onRefresh: viewModel.refresh,
                   child: ListView(
-                    padding: const EdgeInsets.only(
-                      top: AppSpacing.stackXs,
-                      bottom: 116,
-                    ),
+                    padding: const EdgeInsets.only(top: AppSpacing.pageTop),
                     children: [
                       HomeGreetingHeader(
                         userName: state.profile?.nickname.isNotEmpty == true
@@ -137,6 +134,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         totalProtein: state.consumedProtein,
                         totalFat: state.consumedFat,
                       ),
+                      const SizedBox(height: 100),
                     ],
                   ),
                 ),
@@ -145,16 +143,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     child: GestureDetector(
                       onTap: () => setState(() => _isMenuExpanded = false),
                       child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                         child: Container(
-                          color: AppColors.textPrimary.withValues(alpha: 0.18),
+                          color: AppColors.textPrimary.withValues(alpha: 0.3),
                         ),
                       ),
                     ),
                   ),
                 Positioned(
                   right: AppSpacing.xxl,
-                  bottom: AppSpacing.xxxl,
+                  bottom: 30,
                   child: FloatingMenu(
                     toggleKey: const Key('home_floating_menu_toggle'),
                     isExpanded: _isMenuExpanded,
