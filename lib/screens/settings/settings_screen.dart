@@ -533,10 +533,9 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       title,
-      style: AppTextStyles.title2.copyWith(
-        fontSize: 23,
+      style: AppTextStyles.headline.copyWith(
         color: AppColors.textPrimary,
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
       ),
     );
   }
@@ -797,14 +796,16 @@ class _SettingsNavRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       child: Padding(
-        padding:
-            const EdgeInsets.symmetric(vertical: AppSpacing.xl + AppSpacing.sm),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
         child: Row(
           children: [
-            Icon(
-              icon,
-              color: iconColor,
-              size: 23,
+            SizedBox(
+              width: 24,
+              child: Icon(
+                icon,
+                color: iconColor,
+                size: 20,
+              ),
             ),
             const SizedBox(width: AppSpacing.base),
             Expanded(
@@ -818,7 +819,7 @@ class _SettingsNavRow extends StatelessWidget {
             const Icon(
               Icons.chevron_right,
               color: AppColors.textSecondary,
-              size: 26,
+              size: 16,
             ),
           ],
         ),
@@ -838,14 +839,20 @@ class _SectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpacing.xl + AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
         border: Border.all(
-          color: AppColors.separator.withValues(alpha: 0.45),
+          color: AppColors.separator.withValues(alpha: 0.5),
         ),
-        boxShadow: AppShadows.card,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.05),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
       child: child,
     );
