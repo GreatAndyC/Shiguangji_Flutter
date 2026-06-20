@@ -21,15 +21,15 @@ class AiTopNavigationBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
-        AppSpacing.huge + AppSpacing.sm,
+        AppSpacing.huge,
         AppSpacing.xl,
-        AppSpacing.base,
+        AppSpacing.sm,
       ),
       decoration: BoxDecoration(
-        color: AppColors.cardBg.withValues(alpha: 0.92),
+        color: AppColors.cardBg.withValues(alpha: 0.96),
         border: Border(
           bottom: BorderSide(
-            color: AppColors.separator.withValues(alpha: 0.55),
+            color: AppColors.separator.withValues(alpha: 0.5),
           ),
         ),
       ),
@@ -47,7 +47,7 @@ class AiTopNavigationBar extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.headline.copyWith(
                 color: AppColors.textPrimary,
-                fontSize: 20,
+                fontSize: 19,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0,
               ),
@@ -133,17 +133,19 @@ class _AiEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const SizedBox(height: AppSpacing.xxl + AppSpacing.sm),
-        const _AiHeroSparkles(),
         const SizedBox(height: AppSpacing.xxl),
+        const _AiHeroSparkles(),
+        const SizedBox(height: AppSpacing.xl + AppSpacing.sm),
         Text(
           '$userName，今天想先看哪部分健康情况？',
           textAlign: TextAlign.center,
+          maxLines: 2,
           style: AppTextStyles.largeTitle.copyWith(
-            fontSize: 30,
+            fontSize: 27,
             color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
             letterSpacing: 0,
+            height: 1.12,
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -362,6 +364,7 @@ class AiQuickActionPanel extends StatelessWidget {
             style: AppTextStyles.title2.copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w700,
+              fontSize: 22,
             ),
           ),
           const SizedBox(height: AppSpacing.xl + AppSpacing.base),
@@ -1001,7 +1004,7 @@ class AiConsentOverlay extends StatelessWidget {
           ),
           decoration: BoxDecoration(
             color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(32),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusXxl + 8),
             boxShadow: AppShadows.floating,
           ),
           child: Column(
@@ -1041,6 +1044,7 @@ class AiConsentOverlay extends StatelessWidget {
                 style: AppTextStyles.title1.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
+                  fontSize: 29,
                 ),
               ),
               const SizedBox(height: AppSpacing.base),
@@ -1056,7 +1060,7 @@ class AiConsentOverlay extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: const [
                       _ConsentSection(
-                        icon: Icons.arrow_upward_rounded,
+                        icon: Icons.keyboard_arrow_up_rounded,
                         title: '发送的数据',
                         body:
                             '为了提供 AI 识别和智能对话功能，我们需要将以下数据发送给第三方 AI 服务提供商（可能包括火山引擎、DeepSeek、OpenAI 等）：',
@@ -1091,26 +1095,6 @@ class AiConsentOverlay extends StatelessWidget {
                           ),
                         ],
                       ),
-                      _ConsentDivider(),
-                      _ConsentSection(
-                        icon: Icons.shield_outlined,
-                        title: '隐私保护',
-                        body: '我们要求所有第三方 AI 服务提供商：',
-                        rows: [
-                          _ConsentRowData(
-                            icon: Icons.verified_user_outlined,
-                            text: '不对数据用于模型训练',
-                          ),
-                          _ConsentRowData(
-                            icon: Icons.history_toggle_off,
-                            text: '在合理期限内保留后删除',
-                          ),
-                          _ConsentRowData(
-                            icon: Icons.gpp_good_outlined,
-                            text: '提供与苹果隐私政策相当的保护',
-                          ),
-                        ],
-                      ),
                     ],
                   ),
                 ),
@@ -1132,7 +1116,7 @@ class AiConsentOverlay extends StatelessWidget {
                           backgroundColor: AppColors.info,
                           minimumSize: const Size.fromHeight(56),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
+                            borderRadius: BorderRadius.circular(20),
                           ),
                         ),
                         child: Text(
@@ -1140,6 +1124,7 @@ class AiConsentOverlay extends StatelessWidget {
                           style: AppTextStyles.headline.copyWith(
                             color: AppColors.cardBg,
                             fontWeight: FontWeight.w700,
+                            fontSize: 18,
                           ),
                         ),
                       ),
@@ -1189,7 +1174,7 @@ class _ConsentSection extends StatelessWidget {
             Icon(
               icon,
               color: AppColors.textPrimary,
-              size: AppSpacing.xxl,
+              size: 23,
             ),
             const SizedBox(width: AppSpacing.base),
             Expanded(
@@ -1198,6 +1183,7 @@ class _ConsentSection extends StatelessWidget {
                 style: AppTextStyles.title2.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
+                  fontSize: 23,
                 ),
               ),
             ),
@@ -1210,6 +1196,7 @@ class _ConsentSection extends StatelessWidget {
             color: AppColors.textSecondary,
             fontWeight: FontWeight.w400,
             height: 1.35,
+            fontSize: 19,
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -1249,7 +1236,7 @@ class _ConsentDataRow extends StatelessWidget {
         children: [
           Icon(
             data.icon,
-            size: AppSpacing.xl,
+            size: 21,
             color: AppColors.info.withValues(alpha: 0.72),
           ),
           const SizedBox(width: AppSpacing.base),
@@ -1259,6 +1246,7 @@ class _ConsentDataRow extends StatelessWidget {
               style: AppTextStyles.title3.copyWith(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w400,
+                fontSize: 18,
               ),
             ),
           ),
