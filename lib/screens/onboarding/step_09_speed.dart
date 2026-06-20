@@ -60,18 +60,16 @@ class _Step09SpeedState extends State<Step09Speed> {
       onBack: widget.onBack,
       onNext: widget.onNext,
       content: widget.profile.goal == UserGoal.maintain
-          ? _MaintainPlanPanel(
-              speedText: _formatSpeedLabel(),
-            )
+          ? const _MaintainPlanPanel()
           : Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   _formatSpeedLabel(),
-                  style: AppTextStyles.largeTitle.copyWith(
+                  style: AppTextStyles.title1.copyWith(
                     color: _tipColor,
-                    fontSize: 54,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: -0.6,
                   ),
                 ),
                 Text(
@@ -125,11 +123,7 @@ class _Step09SpeedState extends State<Step09Speed> {
 }
 
 class _MaintainPlanPanel extends StatelessWidget {
-  final String speedText;
-
-  const _MaintainPlanPanel({
-    required this.speedText,
-  });
+  const _MaintainPlanPanel();
 
   @override
   Widget build(BuildContext context) {
@@ -147,27 +141,10 @@ class _MaintainPlanPanel extends StatelessWidget {
         const SizedBox(height: AppSpacing.sm),
         Text(
           '保持现状',
-          style: AppTextStyles.largeTitle.copyWith(
+          style: AppTextStyles.title1.copyWith(
             color: AppColors.success,
-            fontSize: 56,
             fontWeight: FontWeight.w700,
             height: 1,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.huge),
-        Text(
-          speedText,
-          style: AppTextStyles.title2.copyWith(
-            color: AppColors.primary,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: AppSpacing.base),
-        Text(
-          '轻松保持当前状态',
-          style: AppTextStyles.headline.copyWith(
-            color: AppColors.info,
-            fontWeight: FontWeight.w700,
           ),
         ),
       ],
