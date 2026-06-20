@@ -70,6 +70,11 @@ class _Step02GenderState extends State<Step02Gender> {
 }
 
 class _GenderCard extends StatelessWidget {
+  static const double _cardWidth = AppSpacing.huge * 4 + AppSpacing.base;
+  static const double _cardHeight = AppSpacing.huge * 5;
+  static const double _symbolFontSize =
+      AppSpacing.huge + AppSpacing.xxl + AppSpacing.base;
+
   final String symbol;
   final String title;
   final bool isSelected;
@@ -90,8 +95,8 @@ class _GenderCard extends StatelessWidget {
         scale: isSelected ? 1.05 : 1.0,
         duration: const Duration(milliseconds: 250),
         child: Container(
-          width: 140,
-          height: 160,
+          width: _cardWidth,
+          height: _cardHeight,
           decoration: BoxDecoration(
             gradient: isSelected
                 ? const LinearGradient(
@@ -118,7 +123,7 @@ class _GenderCard extends StatelessWidget {
               Text(
                 symbol,
                 style: AppTextStyles.largeTitle.copyWith(
-                  fontSize: 48,
+                  fontSize: _symbolFontSize,
                   color:
                       isSelected ? AppColors.cardBg : AppColors.textSecondary,
                 ),

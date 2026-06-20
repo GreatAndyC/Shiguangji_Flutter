@@ -3,6 +3,9 @@ import '../../config/design_system.dart';
 
 /// Step 1: 欢迎页（全屏渐变，不用 OnboardingLayout）
 class Step01Welcome extends StatelessWidget {
+  static const double _primaryButtonHeight =
+      AppSpacing.huge + AppSpacing.xxl + AppSpacing.base;
+
   final VoidCallback onNext;
   final VoidCallback onSkip;
 
@@ -111,7 +114,7 @@ class Step01Welcome extends StatelessWidget {
                       const SizedBox(height: AppSpacing.xxl),
                       SizedBox(
                         width: double.infinity,
-                        height: 64,
+                        height: _primaryButtonHeight,
                         child: ElevatedButton(
                           onPressed: onNext,
                           style: ElevatedButton.styleFrom(
