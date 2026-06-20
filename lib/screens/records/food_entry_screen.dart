@@ -700,14 +700,14 @@ class _FoodSelectedState extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
       ),
       child: Column(
         children: [
           Text(
             '已选 ${selectedCount.toString()} 项',
-            style: AppTextStyles.headline.copyWith(
+            style: AppTextStyles.title3.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
             ),
@@ -715,7 +715,7 @@ class _FoodSelectedState extends StatelessWidget {
           const SizedBox(height: AppSpacing.xl),
           Text(
             '${totalCalories.toString()} kcal',
-            style: AppTextStyles.largeTitle.copyWith(
+            style: AppTextStyles.title1.copyWith(
               color: AppColors.primary,
               fontWeight: FontWeight.w700,
             ),
@@ -758,7 +758,7 @@ class _ManualFoodFieldCard extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -812,7 +812,7 @@ class _MealTypeSegmentedControl extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppColors.fill.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
       ),
       child: Row(
         children: MealType.values.map((mealType) {
@@ -827,15 +827,15 @@ class _MealTypeSegmentedControl extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: selected ? AppColors.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 ),
                 child: Text(
                   _mealTypeLabel(mealType),
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.headline.copyWith(
+                  style: AppTextStyles.callout.copyWith(
                     color:
                         selected ? AppColors.cardBg : AppColors.textSecondary,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
                   ),
                 ),
               ),
@@ -865,9 +865,9 @@ class _SaveFoodButton extends StatelessWidget {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.cardBg,
-          minimumSize: const Size.fromHeight(64),
+          minimumSize: const Size.fromHeight(60),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
           ),
         ),
         child: isLoading
