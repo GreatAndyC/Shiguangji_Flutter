@@ -57,8 +57,13 @@ class HistoryScreen extends ConsumerWidget {
                   children: [
                     _MonthHeader(
                       title: _monthTitle(state.currentMonth),
+                      isCurrentMonth: _isCurrentMonth(state.currentMonth),
                       onPrevious: viewModel.previousMonth,
                       onNext: viewModel.nextMonth,
+                      onResetToCurrent: () {
+                        final now = DateTime.now();
+                        viewModel.selectMonth(DateTime(now.year, now.month));
+                      },
                       onSelectMonth: () =>
                           _pickMonth(context, viewModel, state),
                     ),
@@ -127,6 +132,11 @@ class HistoryScreen extends ConsumerWidget {
 
   String _monthTitle(DateTime month) {
     return '${month.year}年${month.month}月';
+  }
+
+  bool _isCurrentMonth(DateTime month) {
+    final now = DateTime.now();
+    return month.year == now.year && month.month == now.month;
   }
 }
 
@@ -261,14 +271,18 @@ class _HistoryDayDetailScreenState
 
 class _MonthHeader extends StatelessWidget {
   final String title;
+  final bool isCurrentMonth;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
+  final VoidCallback onResetToCurrent;
   final VoidCallback onSelectMonth;
 
   const _MonthHeader({
     required this.title,
+    required this.isCurrentMonth,
     required this.onPrevious,
     required this.onNext,
+    required this.onResetToCurrent,
     required this.onSelectMonth,
   });
 
@@ -297,10 +311,8 @@ class _MonthHeader extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTextStyles.title1.copyWith(
-                        fontSize: 32,
+                      style: AppTextStyles.title2.copyWith(
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 0,
                         color: AppColors.textPrimary,
                       ),
                     ),
@@ -308,7 +320,7 @@ class _MonthHeader extends StatelessWidget {
                     const Icon(
                       Icons.keyboard_arrow_down_rounded,
                       color: AppColors.textSecondary,
-                      size: 22,
+                      size: 14,
                     ),
                   ],
                 ),
@@ -316,6 +328,29 @@ class _MonthHeader extends StatelessWidget {
             ),
           ),
         ),
+        if (!isCurrentMonth) ...[
+          const SizedBox(width: AppSpacing.base),
+          GestureDetector(
+            onTap: onResetToCurrent,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 5,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+              ),
+              child: Text(
+                '今日',
+                style: AppTextStyles.caption1.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ],
         _HeaderCircleButton(
           icon: Icons.chevron_right,
           onTap: onNext,
@@ -337,18 +372,18 @@ class _HeaderCircleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.fill.withValues(alpha: 0.36),
+      color: AppColors.fill,
       borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
         onTap: onTap,
         child: SizedBox(
-          width: 54,
-          height: 54,
+          width: 40,
+          height: 40,
           child: Icon(
             icon,
-            color: AppColors.primary,
-            size: 22,
+            color: AppColors.textPrimary,
+            size: 20,
           ),
         ),
       ),
