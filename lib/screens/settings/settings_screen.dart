@@ -293,12 +293,12 @@ class _ProfileHeader extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Column(
           children: [
             Container(
-              width: 96,
-              height: 96,
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
@@ -306,26 +306,41 @@ class _ProfileHeader extends StatelessWidget {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.textPrimary.withValues(alpha: 0.1),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-              child: const Icon(
-                Icons.person,
-                color: AppColors.cardBg,
-                size: 38,
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                    width: 2,
+                  ),
+                ),
+                child: const Icon(
+                  Icons.person,
+                  color: AppColors.cardBg,
+                  size: 30,
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.base),
             Text(
               displayName,
-              style: AppTextStyles.title2.copyWith(
-                fontSize: 23,
+              style: AppTextStyles.headline.copyWith(
                 color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: AppSpacing.stackXs),
+            const SizedBox(height: AppSpacing.stackSm),
             Text(
               '已陪伴食光机 $daysWithApp 天',
-              style: AppTextStyles.subheadline.copyWith(
+              style: AppTextStyles.caption1.copyWith(
                 color: AppColors.textSecondary,
               ),
             ),
