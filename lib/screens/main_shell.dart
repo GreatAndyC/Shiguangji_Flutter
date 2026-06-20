@@ -43,6 +43,11 @@ class _MainShellState extends State<MainShell> {
 }
 
 class _IosTabBar extends StatelessWidget {
+  static const double _tabBarHeight =
+      AppSpacing.huge * 2 + AppSpacing.lg + AppSpacing.md;
+  static const double _tabIconSize = AppSpacing.huge - 1;
+  static const double _tabLabelGap = AppSpacing.stackXs;
+
   final int currentIndex;
   final ValueChanged<int> onTap;
 
@@ -94,7 +99,7 @@ class _IosTabBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 82,
+          height: _tabBarHeight,
           child: Row(
             children: List.generate(_items.length, (index) {
               final item = _items[index];
@@ -115,16 +120,15 @@ class _IosTabBar extends StatelessWidget {
                       children: [
                         Icon(
                           isSelected ? item.selectedIcon : item.icon,
-                          size: 31,
+                          size: _tabIconSize,
                           color: isSelected
                               ? AppColors.primary
                               : AppColors.textSecondary,
                         ),
-                        const SizedBox(height: 2),
+                        const SizedBox(height: _tabLabelGap),
                         Text(
                           item.label,
                           style: AppTextStyles.caption1.copyWith(
-                            fontSize: 13,
                             fontWeight:
                                 isSelected ? FontWeight.w600 : FontWeight.w500,
                             color: isSelected
