@@ -23,6 +23,8 @@ class Step05Birthday extends StatefulWidget {
 }
 
 class _Step05BirthdayState extends State<Step05Birthday> {
+  static const double _pickerItemExtent = AppSpacing.huge + AppSpacing.stackMd;
+  static const int _pickerVisibleItemCount = 5;
   late DateTime _selectedDate;
   late final FixedExtentScrollController _yearController;
   late final FixedExtentScrollController _monthController;
@@ -174,7 +176,7 @@ class _BirthdayPickerShell extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -207,7 +209,8 @@ class _BirthdayPickerShell extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xxl),
           SizedBox(
-            height: 220,
+            height: _Step05BirthdayState._pickerItemExtent *
+                _Step05BirthdayState._pickerVisibleItemCount,
             child: Stack(
               alignment: Alignment.center,
               children: [
@@ -217,7 +220,7 @@ class _BirthdayPickerShell extends StatelessWidget {
                       Expanded(
                         child: _WheelColumn(
                           controller: yearController,
-                          itemExtent: 44,
+                          itemExtent: _Step05BirthdayState._pickerItemExtent,
                           onSelectedItemChanged: onYearChanged,
                           childDelegate: ListWheelChildBuilderDelegate(
                             childCount: _Step05BirthdayState._maxYear -
@@ -241,7 +244,7 @@ class _BirthdayPickerShell extends StatelessWidget {
                       Expanded(
                         child: _WheelColumn(
                           controller: monthController,
-                          itemExtent: 44,
+                          itemExtent: _Step05BirthdayState._pickerItemExtent,
                           onSelectedItemChanged: onMonthChanged,
                           childDelegate: ListWheelChildBuilderDelegate(
                             childCount: 12,
@@ -262,7 +265,7 @@ class _BirthdayPickerShell extends StatelessWidget {
                       Expanded(
                         child: _WheelColumn(
                           controller: dayController,
-                          itemExtent: 44,
+                          itemExtent: _Step05BirthdayState._pickerItemExtent,
                           onSelectedItemChanged: onDayChanged,
                           childDelegate: ListWheelChildBuilderDelegate(
                             childCount: 31,
@@ -285,11 +288,13 @@ class _BirthdayPickerShell extends StatelessWidget {
                 ),
                 IgnorePointer(
                   child: Container(
-                    height: 44,
-                    margin: const EdgeInsets.symmetric(horizontal: 18),
+                    height: _Step05BirthdayState._pickerItemExtent,
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xl + AppSpacing.stackXs,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.fill.withValues(alpha: 0.38),
-                      borderRadius: BorderRadius.circular(18),
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                     ),
                   ),
                 ),
