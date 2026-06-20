@@ -406,7 +406,7 @@ class _WeekdayRow extends StatelessWidget {
           child: Center(
             child: Text(
               label,
-              style: AppTextStyles.title3.copyWith(
+              style: AppTextStyles.subheadline.copyWith(
                 color: AppColors.textSecondary,
                 fontWeight: FontWeight.w600,
               ),
@@ -431,16 +431,16 @@ class _CalendarGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final rowCount = (days.length / 7).ceil();
     return SizedBox(
-      height: rowCount * 118,
+      height: rowCount * 64,
       child: GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: days.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 7,
-          mainAxisSpacing: AppSpacing.xl,
-          crossAxisSpacing: AppSpacing.sm,
-          childAspectRatio: 0.8,
+          mainAxisSpacing: AppSpacing.stackSm,
+          crossAxisSpacing: AppSpacing.stackXs,
+          childAspectRatio: 0.92,
         ),
         itemBuilder: (context, index) {
           final day = days[index];
@@ -469,47 +469,54 @@ class _CalendarCell extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final foregroundColor = day.isSelected
+    final foregroundColor = day.isToday || day.isSelected
         ? AppColors.primary
-        : day.isToday
-            ? AppColors.primary
-            : AppColors.textPrimary;
-    final backgroundColor = day.isSelected
+        : AppColors.textPrimary;
+    final backgroundColor = day.isToday || day.isSelected
         ? AppColors.primary.withValues(alpha: 0.12)
         : Colors.transparent;
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Ink(
-          decoration: BoxDecoration(
-            color: backgroundColor,
-          ),
+          decoration: BoxDecoration(color: backgroundColor),
           child: Center(
             child: Container(
-              constraints: const BoxConstraints(
-                minWidth: 58,
-                minHeight: 48,
-              ),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 50),
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.base,
-                vertical: AppSpacing.stackXs,
+                vertical: AppSpacing.sm,
               ),
               decoration: BoxDecoration(
                 color: backgroundColor,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(
-                '${day.date!.day}',
-                style: AppTextStyles.largeTitle.copyWith(
-                  fontSize: 26,
-                  color: foregroundColor,
-                  fontWeight:
-                      day.isToday || day.isSelected ? FontWeight.w700 : null,
-                  letterSpacing: 0,
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${day.date!.day}',
+                    style: AppTextStyles.body.copyWith(
+                      fontSize: 17,
+                      color: foregroundColor,
+                      fontWeight: day.isToday || day.isSelected
+                          ? FontWeight.w700
+                          : null,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.stackSm),
+                  Container(
+                    width: 5,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color:
+                          day.hasData ? AppColors.primary : Colors.transparent,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
