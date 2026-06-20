@@ -23,7 +23,7 @@ class AddRecordHeader extends StatelessWidget {
             AppSpacing.base,
             AppSpacing.base,
             AppSpacing.base,
-            AppSpacing.xl,
+            AppSpacing.md,
           ),
           child: Stack(
             alignment: Alignment.center,
@@ -48,9 +48,8 @@ class AddRecordHeader extends StatelessWidget {
                 '添加记录',
                 style: AppTextStyles.title2.copyWith(
                   color: AppColors.textPrimary,
-                  fontSize: 28,
                   height: 1,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
@@ -106,13 +105,13 @@ class AddRecordDateTimeCapsule extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
         onTap: onTap,
         child: Ink(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(AppSpacing.lg),
           decoration: BoxDecoration(
             color: AppColors.background.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(30),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
             boxShadow: AppShadows.card,
           ),
           child: Row(
@@ -122,14 +121,8 @@ class AddRecordDateTimeCapsule extends StatelessWidget {
                 height: 56,
                 decoration: BoxDecoration(
                   color: AppColors.cardBg,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x06000000),
-                      blurRadius: 6,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+                  boxShadow: AppShadows.card,
                 ),
                 child: const Icon(
                   Icons.calendar_month_rounded,
@@ -186,22 +179,22 @@ class _HeaderTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: 6, bottom: 16),
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.md),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             title,
-            style: AppTextStyles.title3.copyWith(
+            style: AppTextStyles.callout.copyWith(
               color: selected ? AppColors.textPrimary : AppColors.textSecondary,
-              fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: AppSpacing.sm),
           AnimatedContainer(
             duration: const Duration(milliseconds: 180),
-            height: 4,
-            width: 84,
+            height: AppSpacing.xs,
+            width: 40,
             decoration: BoxDecoration(
               color: selected ? AppColors.primary : Colors.transparent,
               borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
@@ -231,12 +224,12 @@ class _CapsulePill extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.fill.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       ),
       child: Text(
         label,
         textAlign: TextAlign.center,
-        style: AppTextStyles.title2.copyWith(
+        style: AppTextStyles.title3.copyWith(
           color: AppColors.textPrimary,
           fontWeight: FontWeight.w400,
         ),
