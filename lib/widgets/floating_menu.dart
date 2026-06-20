@@ -38,6 +38,10 @@ class FloatingMenu extends StatefulWidget {
 
 class _FloatingMenuState extends State<FloatingMenu>
     with SingleTickerProviderStateMixin {
+  static const double _toggleButtonSize =
+      AppSpacing.huge + AppSpacing.xxl + AppSpacing.sm;
+  static const double _itemIconSize = AppSpacing.huge + AppSpacing.base;
+
   late final AnimationController _controller;
   late final Animation<double> _rotation;
   bool _internalExpanded = false;
@@ -116,8 +120,8 @@ class _FloatingMenuState extends State<FloatingMenu>
             key: widget.toggleKey,
             onTap: _toggle,
             child: Container(
-              width: 56,
-              height: 56,
+              width: _toggleButtonSize,
+              height: _toggleButtonSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.primary,
@@ -194,8 +198,8 @@ class _FloatingMenuState extends State<FloatingMenu>
                           ),
                           const SizedBox(width: AppSpacing.base),
                           Container(
-                            width: 44,
-                            height: 44,
+                            width: _itemIconSize,
+                            height: _itemIconSize,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: item.color,
