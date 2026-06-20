@@ -238,15 +238,16 @@ class _LanguageMenuChip extends StatelessWidget {
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xl,
-          vertical: AppSpacing.base,
+          horizontal: AppSpacing.base + AppSpacing.sm,
+          vertical: AppSpacing.sm,
         ),
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: AppColors.cardBg,
           borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
           border: Border.all(
-            color: AppColors.separator.withValues(alpha: 0.55),
+            color: AppColors.separator.withValues(alpha: 0.5),
           ),
+          boxShadow: AppShadows.card,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -254,7 +255,7 @@ class _LanguageMenuChip extends StatelessWidget {
             const Icon(
               Icons.public_outlined,
               color: AppColors.textPrimary,
-              size: AppSpacing.xl,
+              size: 22,
             ),
             const SizedBox(width: AppSpacing.sm),
             Text(
@@ -262,6 +263,7 @@ class _LanguageMenuChip extends StatelessWidget {
               style: AppTextStyles.headline.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
+                fontSize: 19,
               ),
             ),
           ],
@@ -295,8 +297,8 @@ class _ProfileHeader extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              width: 88,
-              height: 88,
+              width: 96,
+              height: 96,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
@@ -315,7 +317,7 @@ class _ProfileHeader extends StatelessWidget {
             Text(
               displayName,
               style: AppTextStyles.title2.copyWith(
-                fontSize: 22,
+                fontSize: 23,
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
               ),
@@ -355,8 +357,8 @@ class _MembershipBanner extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              AppColors.warmTint,
-              AppColors.background,
+              AppColors.warmTint.withValues(alpha: 0.9),
+              AppColors.cardBg,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -376,7 +378,7 @@ class _MembershipBanner extends StatelessWidget {
                   Text(
                     isPro ? '你已开启食光机 Pro' : '加入会员，获得完整体验',
                     style: AppTextStyles.headline.copyWith(
-                      fontSize: 20,
+                      fontSize: 19,
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w700,
                     ),
@@ -418,10 +420,11 @@ class _MembershipBanner extends StatelessWidget {
                       vertical: AppSpacing.md,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+                      color: AppColors.cardBg.withValues(alpha: 0.1),
+                      borderRadius:
+                          BorderRadius.circular(AppSpacing.radiusFull),
                       border: Border.all(
-                        color: AppColors.textSecondary.withValues(alpha: 0.35),
+                        color: AppColors.separator.withValues(alpha: 0.5),
                       ),
                     ),
                     child: Text(
@@ -510,7 +513,7 @@ class _SectionHeader extends StatelessWidget {
     return Text(
       title,
       style: AppTextStyles.title2.copyWith(
-        fontSize: 22,
+        fontSize: 23,
         color: AppColors.textPrimary,
         fontWeight: FontWeight.w700,
       ),
@@ -538,7 +541,7 @@ class _AccountCard extends StatelessWidget {
               Icon(
                 isSynced ? Icons.verified_user_outlined : Icons.person_search,
                 color: isSynced ? AppColors.success : AppColors.primary,
-                size: AppSpacing.xxxl,
+                size: 34,
               ),
               const SizedBox(width: AppSpacing.base),
               Expanded(
@@ -550,6 +553,7 @@ class _AccountCard extends StatelessWidget {
                       style: AppTextStyles.body.copyWith(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
+                        fontSize: 18,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.stackXs),
@@ -559,6 +563,7 @@ class _AccountCard extends StatelessWidget {
                           : '数据仅保存在本机，建议绑定账号以同步数据。',
                       style: AppTextStyles.caption1.copyWith(
                         color: AppColors.textSecondary,
+                        fontSize: 12,
                       ),
                     ),
                   ],
@@ -581,7 +586,7 @@ class _AccountCard extends StatelessWidget {
                   backgroundColor: AppColors.textPrimary,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
                   ),
                 ),
                 icon: const Icon(
@@ -628,7 +633,7 @@ class _HealthInfoSection extends StatelessWidget {
               Text(
                 '健康信息',
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 22,
+                  fontSize: 23,
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
@@ -637,7 +642,7 @@ class _HealthInfoSection extends StatelessWidget {
               const Icon(
                 Icons.chevron_right,
                 color: AppColors.textSecondary,
-                size: AppSpacing.xxxl,
+                size: 26,
               ),
             ],
           ),
@@ -704,7 +709,7 @@ class _HealthInfoRow extends StatelessWidget {
           Icon(
             icon,
             color: AppColors.primary,
-            size: AppSpacing.xxxl,
+            size: 31,
           ),
           const SizedBox(width: AppSpacing.base),
           Expanded(
@@ -778,7 +783,7 @@ class _SettingsNavRow extends StatelessWidget {
             Icon(
               icon,
               color: iconColor,
-              size: AppSpacing.xxl,
+              size: 23,
             ),
             const SizedBox(width: AppSpacing.base),
             Expanded(
@@ -792,7 +797,7 @@ class _SettingsNavRow extends StatelessWidget {
             const Icon(
               Icons.chevron_right,
               color: AppColors.textSecondary,
-              size: AppSpacing.xxxl,
+              size: 26,
             ),
           ],
         ),
@@ -814,7 +819,7 @@ class _SectionCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.xl + AppSpacing.sm),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         border: Border.all(
           color: AppColors.separator.withValues(alpha: 0.45),
