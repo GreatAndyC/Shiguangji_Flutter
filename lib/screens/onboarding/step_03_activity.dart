@@ -24,11 +24,11 @@ class _Step03ActivityState extends State<Step03Activity> {
   int? _selected;
 
   static const _levels = [
-    {'level': 1, 'title': '久坐不动', 'desc': '几乎不运动，长时间坐着工作'},
-    {'level': 2, 'title': '轻度活动', 'desc': '每周运动 1-3 次，轻度活动'},
-    {'level': 3, 'title': '中度活动', 'desc': '每周运动 3-5 次，中等强度'},
-    {'level': 4, 'title': '高度活动', 'desc': '每周运动 6-7 次，高强度'},
-    {'level': 5, 'title': '极高活动', 'desc': '每天高强度运动或体力劳动'},
+    {'level': 1, 'title': '久坐', 'desc': '几乎不运动，日常以静坐为主。'},
+    {'level': 2, 'title': '轻度活动', 'desc': '每周轻度运动 1-3 次。'},
+    {'level': 3, 'title': '中等活动', 'desc': '每周中等强度运动 3-5 次。'},
+    {'level': 4, 'title': '高度活动', 'desc': '每周高强度运动 6-7 次。'},
+    {'level': 5, 'title': '极高活动', 'desc': '几乎每天都进行高强度训练。'},
   ];
 
   @override
@@ -52,64 +52,104 @@ class _Step03ActivityState extends State<Step03Activity> {
           widget.onNext();
         }
       },
-      content: Column(
-        children: _levels.map((level) {
-          final isSelected = _selected == level['level'];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: GestureDetector(
-              onTap: () => setState(() => _selected = level['level'] as int),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primary : AppColors.fill,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Column(
+          children: _levels.map((level) {
+            final isSelected = _selected == level['level'];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+              child: _ActivityLevelCard(
+                title: level['title'] as String,
+                description: level['desc'] as String,
+                isSelected: isSelected,
+                onTap: () => setState(() => _selected = level['level'] as int),
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActivityLevelCard extends StatelessWidget {
+  final String title;
+  final String description;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _ActivityLevelCard({
+    required this.title,
+    required this.description,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: double.infinity,
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        decoration: BoxDecoration(
+          gradient: isSelected
+              ? const LinearGradient(
+                  colors: [AppColors.primary, AppColors.goldLight],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: isSelected ? null : AppColors.cardBg,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          boxShadow: [
+            BoxShadow(
+              color: (isSelected ? AppColors.primary : AppColors.textPrimary)
+                  .withValues(alpha: isSelected ? 0.22 : 0.06),
+              blurRadius: isSelected ? AppSpacing.lg : AppSpacing.base,
+              offset:
+                  Offset(0, isSelected ? AppSpacing.sm : AppSpacing.stackSm),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTextStyles.headline.copyWith(
+                      color:
+                          isSelected ? AppColors.cardBg : AppColors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    description,
+                    style: AppTextStyles.body.copyWith(
                       color: isSelected
-                          ? AppColors.primary.withValues(alpha: 0.4)
-                          : Colors.black.withValues(alpha: 0.05),
-                      blurRadius: isSelected ? 6 : 3,
-                      offset: Offset(0, isSelected ? 4 : 2),
+                          ? AppColors.cardBg.withValues(alpha: 0.9)
+                          : AppColors.textSecondary,
                     ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            level['title'] as String,
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                              color: isSelected ? Colors.white : AppColors.textPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            level['desc'] as String,
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: isSelected
-                                  ? Colors.white.withValues(alpha: 0.9)
-                                  : AppColors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (isSelected)
-                      const Icon(Icons.check_circle, color: Colors.white, size: 22),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          );
-        }).toList(),
+            if (isSelected) ...[
+              const SizedBox(width: AppSpacing.base),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: AppColors.cardBg,
+                size: AppSpacing.xl + AppSpacing.sm,
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

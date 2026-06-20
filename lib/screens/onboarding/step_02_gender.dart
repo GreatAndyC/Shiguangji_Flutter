@@ -44,36 +44,39 @@ class _Step02GenderState extends State<Step02Gender> {
           widget.onNext();
         }
       },
-      content: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          _GenderCard(
-            icon: Icons.male_rounded,
-            title: '男性',
-            isSelected: _selected == UserGender.male,
-            onTap: () => setState(() => _selected = UserGender.male),
-          ),
-          const SizedBox(width: AppSpacing.xl),
-          _GenderCard(
-            icon: Icons.female_rounded,
-            title: '女性',
-            isSelected: _selected == UserGender.female,
-            onTap: () => setState(() => _selected = UserGender.female),
-          ),
-        ],
+      content: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxxl),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _GenderCard(
+              symbol: '♂',
+              title: '男性',
+              isSelected: _selected == UserGender.male,
+              onTap: () => setState(() => _selected = UserGender.male),
+            ),
+            const SizedBox(width: AppSpacing.xl),
+            _GenderCard(
+              symbol: '♀',
+              title: '女性',
+              isSelected: _selected == UserGender.female,
+              onTap: () => setState(() => _selected = UserGender.female),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _GenderCard extends StatelessWidget {
-  final IconData icon;
+  final String symbol;
   final String title;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _GenderCard({
-    required this.icon,
+    required this.symbol,
     required this.title,
     required this.isSelected,
     required this.onTap,
@@ -87,39 +90,37 @@ class _GenderCard extends StatelessWidget {
         scale: isSelected ? 1.05 : 1.0,
         duration: const Duration(milliseconds: 250),
         child: Container(
-          width: 150,
-          height: 170,
+          width: 140,
+          height: 160,
           decoration: BoxDecoration(
-            color: isSelected ? Colors.white : Colors.white,
-            borderRadius: BorderRadius.circular(26),
+            gradient: isSelected
+                ? const LinearGradient(
+                    colors: [AppColors.primary, AppColors.goldLight],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  )
+                : null,
+            color: isSelected ? null : AppColors.cardBg,
+            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: isSelected ? 0.14 : 0.08),
-                blurRadius: isSelected ? 14 : 10,
-                offset: const Offset(0, 4),
+                color: (isSelected ? AppColors.primary : AppColors.textPrimary)
+                    .withValues(alpha: isSelected ? 0.22 : 0.08),
+                blurRadius: isSelected ? AppSpacing.lg : AppSpacing.base,
+                offset:
+                    Offset(0, isSelected ? AppSpacing.sm : AppSpacing.stackSm),
               ),
             ],
-            border: Border.all(
-              color: isSelected
-                  ? AppColors.primary.withValues(alpha: 0.28)
-                  : AppColors.fill.withValues(alpha: 0.5),
-              width: isSelected ? 1.5 : 1,
-            ),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(
-                  color: AppColors.fill.withValues(alpha: 0.45),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  icon,
-                  size: 48,
-                  color: AppColors.textSecondary,
+              Text(
+                symbol,
+                style: AppTextStyles.largeTitle.copyWith(
+                  fontSize: 48,
+                  color:
+                      isSelected ? AppColors.cardBg : AppColors.textSecondary,
                 ),
               ),
               const SizedBox(height: AppSpacing.base),
@@ -127,9 +128,8 @@ class _GenderCard extends StatelessWidget {
                 title,
                 style: AppTextStyles.headline.copyWith(
                   fontWeight: FontWeight.w600,
-                  color: isSelected
-                      ? AppColors.textPrimary
-                      : AppColors.textSecondary,
+                  color:
+                      isSelected ? AppColors.cardBg : AppColors.textSecondary,
                 ),
               ),
             ],
