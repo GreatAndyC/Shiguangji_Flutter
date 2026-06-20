@@ -30,18 +30,12 @@ class Step10Notification extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.xxl,
-              vertical: 28,
+              vertical: AppSpacing.huge,
             ),
             decoration: BoxDecoration(
               color: AppColors.cardBg,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
+              borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
+              boxShadow: AppShadows.floating,
             ),
             child: Column(
               children: [
@@ -115,12 +109,12 @@ class _PermissionButton extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         child: Ink(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.base),
           decoration: BoxDecoration(
             color: primary ? AppColors.primary : AppColors.cardBg,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
             border: Border.all(
               color: primary
                   ? Colors.transparent
