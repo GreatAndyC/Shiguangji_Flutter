@@ -86,7 +86,8 @@ class _ActivityCarouselState extends State<ActivityCarousel> {
               duration: const Duration(milliseconds: 220),
               scale: isActive ? 1.2 : 1,
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                margin:
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.stackSm),
                 width: AppSpacing.md,
                 height: AppSpacing.md,
                 decoration: BoxDecoration(
@@ -124,16 +125,16 @@ class _WaterCard extends StatelessWidget {
     final progress = waterTargetMl <= 0
         ? 0.0
         : (currentWaterMl / waterTargetMl).clamp(0.0, 1.0);
-    final recentLogs = waterLogs.take(4).toList();
+    final recentLogs = [...waterLogs]
+      ..sort((a, b) => b.recordedAt.compareTo(a.recordedAt));
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: AppColors.fill.withValues(alpha: 0.4),
+          color: AppColors.fill,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,9 +146,9 @@ class _WaterCard extends StatelessWidget {
                     const Icon(
                       Icons.water_drop,
                       color: AppColors.info,
-                      size: AppSpacing.xl,
+                      size: AppSpacing.lg,
                     ),
-                    const SizedBox(width: AppSpacing.sm),
+                    const SizedBox(width: 6),
                     Text(
                       _title(date),
                       style: AppTextStyles.headline.copyWith(
@@ -174,38 +175,49 @@ class _WaterCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.base),
             Expanded(
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   SizedBox(
-                    width: 64,
+                    width: 60,
                     child: _WaterBottle(progress: progress),
                   ),
-                  const SizedBox(width: AppSpacing.xl),
+                  const SizedBox(width: AppSpacing.xxl),
                   Expanded(
                     child: recentLogs.isEmpty
-                        ? Center(
-                            child: Text(
-                              _emptyLabel(date),
-                              style: AppTextStyles.caption1.copyWith(
-                                color: AppColors.textSecondary,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        ? Column(
                             mainAxisAlignment: MainAxisAlignment.center,
-                            children: recentLogs.map((log) {
-                              return Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: AppSpacing.sm,
+                            children: [
+                              Icon(
+                                Icons.water_drop_outlined,
+                                size: AppSpacing.xxl,
+                                color: AppColors.textSecondary
+                                    .withValues(alpha: 0.5),
+                              ),
+                              const SizedBox(height: AppSpacing.md),
+                              Text(
+                                _emptyLabel(date),
+                                style: AppTextStyles.caption1.copyWith(
+                                  color: AppColors.textSecondary,
                                 ),
-                                child: Row(
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          )
+                        : ScrollConfiguration(
+                            behavior: const ScrollBehavior()
+                                .copyWith(scrollbars: false),
+                            child: ListView.separated(
+                              padding: EdgeInsets.zero,
+                              itemCount: recentLogs.length,
+                              itemBuilder: (context, index) {
+                                final log = recentLogs[index];
+                                return Row(
                                   children: [
                                     Icon(
                                       Icons.water_drop,
                                       size: AppSpacing.md,
                                       color:
-                                          AppColors.info.withValues(alpha: 0.7),
+                                          AppColors.info.withValues(alpha: 0.6),
                                     ),
                                     const SizedBox(width: AppSpacing.sm),
                                     Text(
@@ -216,30 +228,34 @@ class _WaterCard extends StatelessWidget {
                                     ),
                                     const SizedBox(width: AppSpacing.sm),
                                     Text(
-                                      '${_formatNumber(log.amountMl)} ml',
+                                      '${_formatNumber(log.amountMl)}ml',
                                       style: AppTextStyles.caption1.copyWith(
                                         color: AppColors.info,
-                                        fontWeight: FontWeight.w700,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ],
-                                ),
-                              );
-                            }).toList(),
+                                );
+                              },
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: AppSpacing.stackSm),
+                            ),
                           ),
                   ),
                 ],
               ),
             ),
-            Wrap(
-              spacing: AppSpacing.base,
-              runSpacing: AppSpacing.base,
+            const SizedBox(height: AppSpacing.base),
+            Row(
               children: [250, 350, 500].map((amount) {
-                return _QuickAddButton(
-                  amount: amount,
-                  onTap: onQuickAddWater == null
-                      ? null
-                      : () => onQuickAddWater!(amount),
+                return Padding(
+                  padding: const EdgeInsets.only(right: AppSpacing.base),
+                  child: _QuickAddButton(
+                    amount: amount,
+                    onTap: onQuickAddWater == null
+                        ? null
+                        : () => onQuickAddWater!(amount),
+                  ),
                 );
               }).toList(),
             ),
@@ -302,16 +318,16 @@ class _QuickAddButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.add_circle_outline,
+              Icons.add_circle,
               size: AppSpacing.base,
               color: AppColors.info,
             ),
             const SizedBox(width: AppSpacing.stackXs),
             Text(
-              '${_formatNumber(amount)} ml',
+              '${_formatNumber(amount)}ml',
               style: AppTextStyles.caption1.copyWith(
                 color: AppColors.info,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],
@@ -401,9 +417,8 @@ class _ExerciseCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: AppColors.fill.withValues(alpha: 0.4),
+          color: AppColors.fill,
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-          boxShadow: AppShadows.card,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -459,9 +474,9 @@ class _ExerciseCard extends StatelessWidget {
                           children: [
                             Icon(
                               Icons.directions_run,
-                              size: AppSpacing.huge + AppSpacing.base,
+                              size: 34,
                               color: AppColors.textSecondary
-                                  .withValues(alpha: 0.6),
+                                  .withValues(alpha: 0.5),
                             ),
                             const SizedBox(height: AppSpacing.md),
                             Text(
@@ -502,7 +517,7 @@ class _ExerciseCard extends StatelessWidget {
                                     '${record.caloriesBurned.toStringAsFixed(0)} kcal',
                                     style: AppTextStyles.caption1.copyWith(
                                       color: AppColors.success,
-                                      fontWeight: FontWeight.w700,
+                                      fontWeight: FontWeight.w500,
                                     ),
                                   ),
                                 ],
@@ -516,15 +531,15 @@ class _ExerciseCard extends StatelessWidget {
                                 color: AppColors.textSecondary,
                               ),
                             ),
-                          const Spacer(),
-                          Text(
-                            '累计 $exerciseMinutes 分钟运动',
-                            style: AppTextStyles.caption1.copyWith(
-                              color: AppColors.textSecondary,
-                            ),
-                          ),
                         ],
                       ),
+              ),
+            ),
+            const Spacer(),
+            Text(
+              '累计 $exerciseMinutes 分钟运动',
+              style: AppTextStyles.caption1.copyWith(
+                color: AppColors.textSecondary,
               ),
             ),
           ],
