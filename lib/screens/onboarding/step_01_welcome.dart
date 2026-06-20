@@ -10,146 +10,223 @@ class Step01Welcome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.primaryLight, AppColors.primary],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
+        color: const Color(0xFFFFB31A),
         child: SafeArea(
+          bottom: false,
           child: Column(
             children: [
-              // 顶部图片区域
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xxl,
+                  AppSpacing.sm,
+                  AppSpacing.xxl,
+                  AppSpacing.base,
+                ),
+                child: Row(
+                  children: [
+                    const Spacer(),
+                    _LanguageChip(onTap: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        backgroundColor: AppColors.cardBg,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(
+                            top: Radius.circular(AppSpacing.radiusXxl),
+                          ),
+                        ),
+                        builder: (context) {
+                          return Padding(
+                            padding: const EdgeInsets.all(AppSpacing.xxxl),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '语言设置即将开放',
+                                  style: AppTextStyles.title3.copyWith(
+                                    color: AppColors.textPrimary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.base),
+                                Text(
+                                  '当前版本先对齐欢迎页结构，后续会补齐语言切换能力。',
+                                  style: AppTextStyles.subheadline.copyWith(
+                                    color: AppColors.textSecondary,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    }),
+                  ],
+                ),
+              ),
               Expanded(
-                flex: 6,
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xxl),
-                  child: Image.asset(
-                    'assets/images/cover_food.png',
-                    fit: BoxFit.contain,
+                flex: 58,
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xxl,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: size.width * 0.78,
+                        maxHeight: size.height * 0.6,
+                      ),
+                      child: Image.asset(
+                        'assets/images/cover_food.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
                 ),
               ),
-
-              // 底部内容区域
               Expanded(
-                flex: 4,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Spacer(),
-                    Text(
-                      '轻松进行卡路里追踪',
-                      style: AppTextStyles.title2.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
+                flex: 42,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xxxl,
+                    AppSpacing.xxl,
+                    AppSpacing.xxxl,
+                    AppSpacing.xxl,
+                  ),
+                  child: Column(
+                    children: [
+                      const Spacer(),
+                      Text(
+                        '轻松进行卡路里追踪',
+                        style: AppTextStyles.title2.copyWith(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary,
+                        ),
+                        textAlign: TextAlign.center,
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.huge),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.huge,
-                      ),
-                      child: SizedBox(
+                      const SizedBox(height: AppSpacing.xxl),
+                      SizedBox(
                         width: double.infinity,
-                        height: 54,
+                        height: 64,
                         child: ElevatedButton(
                           onPressed: onNext,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.textPrimary,
-                            foregroundColor: AppColors.cardBg,
+                            backgroundColor: Colors.black,
+                            foregroundColor: Colors.white,
+                            shadowColor: Colors.black.withValues(alpha: 0.18),
+                            elevation: 10,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(27),
+                              borderRadius: BorderRadius.circular(999),
                             ),
-                            elevation: 0,
                           ),
                           child: Text(
                             '开始使用',
                             style: AppTextStyles.headline.copyWith(
-                              color: AppColors.cardBg,
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.base),
-                    TextButton(
-                      onPressed: onSkip,
-                      child: Text(
-                        '先体验，不填资料',
-                        style: AppTextStyles.subheadline.copyWith(
-                          color: AppColors.textPrimary.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.stackSm),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          '已经有账号？',
+                      const SizedBox(height: AppSpacing.base),
+                      TextButton(
+                        onPressed: onSkip,
+                        child: Text(
+                          '先体验，不填资料',
                           style: AppTextStyles.subheadline.copyWith(
                             color: AppColors.textPrimary.withValues(alpha: 0.6),
+                            fontSize: 20,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
-                        GestureDetector(
-                          onTap: () {
-                            showModalBottomSheet<void>(
-                              context: context,
-                              backgroundColor: AppColors.cardBg,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.vertical(
-                                  top: Radius.circular(AppSpacing.radiusXxl),
-                                ),
+                      ),
+                      const SizedBox(height: AppSpacing.base),
+                      RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          style: AppTextStyles.subheadline.copyWith(
+                            color: AppColors.textPrimary.withValues(alpha: 0.6),
+                            fontSize: 18,
+                          ),
+                          children: [
+                            const TextSpan(text: '已经有账号？'),
+                            TextSpan(
+                              text: '登录',
+                              style: AppTextStyles.subheadline.copyWith(
+                                color: AppColors.textPrimary,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
                               ),
-                              builder: (context) {
-                                return Padding(
-                                  padding:
-                                      const EdgeInsets.all(AppSpacing.xxxl),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        '登录功能即将开放',
-                                        style: AppTextStyles.title3.copyWith(
-                                          color: AppColors.textPrimary,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      const SizedBox(height: AppSpacing.base),
-                                      Text(
-                                        '当前版本先把饮食记录和计划体验打磨完整，账号同步会在后续版本接入。',
-                                        style:
-                                            AppTextStyles.subheadline.copyWith(
-                                          color: AppColors.textSecondary,
-                                        ),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              },
-                            );
-                          },
-                          child: Text(
-                            '登录',
-                            style: AppTextStyles.subheadline.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
                             ),
-                          ),
+                          ],
                         ),
-                      ],
-                    ),
-                    const Spacer(),
-                  ],
+                      ),
+                      const Spacer(),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LanguageChip extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _LanguageChip({
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xl,
+          vertical: AppSpacing.base,
+        ),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.18),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.24),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.language_rounded,
+              size: AppSpacing.xl,
+              color: Colors.white,
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              '跟随系统',
+              style: AppTextStyles.headline.copyWith(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: AppSpacing.xl + 2,
+              color: Colors.white,
+            ),
+          ],
         ),
       ),
     );
