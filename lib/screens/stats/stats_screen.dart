@@ -297,15 +297,14 @@ class _WeightTrendCard extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xxl,
-        AppSpacing.xxl,
-        AppSpacing.xxl,
-        AppSpacing.xxl,
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.xl,
       ),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
-        boxShadow: AppShadows.card,
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -318,27 +317,28 @@ class _WeightTrendCard extends StatelessWidget {
                 children: [
                   Text(
                     points.isEmpty ? '暂无数据' : '最新体重',
-                    style: AppTextStyles.title2.copyWith(
+                    style: AppTextStyles.caption1.copyWith(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.stackSm),
                   if (points.isNotEmpty)
                     RichText(
                       text: TextSpan(
                         children: [
                           TextSpan(
                             text: currentWeightKg.toStringAsFixed(1),
-                            style: AppTextStyles.largeTitle.copyWith(
-                              fontSize: 34,
+                            style: AppTextStyles.title1.copyWith(
+                              fontSize: 28,
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
+                              letterSpacing: 0,
                             ),
                           ),
                           TextSpan(
                             text: ' kg',
-                            style: AppTextStyles.subheadline.copyWith(
+                            style: AppTextStyles.caption1.copyWith(
                               color: AppColors.textSecondary,
                             ),
                           ),
@@ -351,12 +351,12 @@ class _WeightTrendCard extends StatelessWidget {
               if (points.length >= 2)
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.base,
-                    vertical: AppSpacing.sm,
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.stackSm,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.cardBg,
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+                    borderRadius: BorderRadius.circular(6),
                   ),
                   child: Row(
                     children: [
@@ -370,7 +370,7 @@ class _WeightTrendCard extends StatelessWidget {
                         '${trendDeltaKg >= 0 ? '+' : ''}${trendDeltaKg.toStringAsFixed(1)} kg',
                         style: AppTextStyles.caption1.copyWith(
                           color: _trendColor(trendDeltaKg),
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
@@ -378,7 +378,7 @@ class _WeightTrendCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sectionSpacing),
+          const SizedBox(height: AppSpacing.xl),
           SizedBox(
             height: 300,
             child: Row(
