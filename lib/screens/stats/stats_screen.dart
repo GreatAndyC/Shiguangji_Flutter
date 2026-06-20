@@ -158,22 +158,22 @@ class _BoardMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        color: AppColors.fill,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, color: iconColor, size: AppSpacing.xxl),
-              const SizedBox(width: AppSpacing.sm),
+              Icon(icon, color: iconColor, size: AppSpacing.base),
+              const SizedBox(width: AppSpacing.stackSm),
               Expanded(
                 child: Text(
                   title,
-                  style: AppTextStyles.title3.copyWith(
+                  style: AppTextStyles.caption1.copyWith(
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
                   ),
@@ -181,20 +181,19 @@ class _BoardMetricCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.base),
           Text(
             value,
-            style: AppTextStyles.largeTitle.copyWith(
-              fontSize: 44,
+            style: AppTextStyles.title3.copyWith(
+              fontSize: 20,
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
-              letterSpacing: -1,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.stackSm),
           Text(
             footer,
-            style: AppTextStyles.title2.copyWith(
+            style: AppTextStyles.caption1.copyWith(
               color: footerColor,
               fontWeight: FontWeight.w500,
             ),
