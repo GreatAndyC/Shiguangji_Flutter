@@ -4,6 +4,8 @@ import '../../config/design_system.dart';
 /// Onboarding 通用布局（进度条 + 标题 + 内容 + 继续按钮）
 /// 对应 iOS 版 OnboardingLayout.swift
 class OnboardingLayout extends StatelessWidget {
+  static const double _navButtonSize = AppSpacing.huge + AppSpacing.xl;
+
   final String title;
   final String? description;
   final double progress; // 0.0 ~ 1.0
@@ -62,8 +64,8 @@ class OnboardingLayout extends StatelessWidget {
                         AppSpacing.radiusFull,
                       ),
                       child: Container(
-                        width: AppSpacing.huge + AppSpacing.xl,
-                        height: AppSpacing.huge + AppSpacing.xl,
+                        width: _navButtonSize,
+                        height: _navButtonSize,
                         decoration: BoxDecoration(
                           color: AppColors.cardBg,
                           shape: BoxShape.circle,
@@ -76,7 +78,7 @@ class OnboardingLayout extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (showBack) const SizedBox(width: 12),
+                  if (showBack) const SizedBox(width: AppSpacing.base),
 
                   // 进度条
                   SizedBox(
