@@ -28,7 +28,7 @@ class SettingsAiServiceScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
-          AppSpacing.pageTop,
+          AppSpacing.base,
           AppSpacing.pageHorizontal,
           AppSpacing.huge * 2,
         ),
@@ -156,7 +156,9 @@ class _AiSection extends StatelessWidget {
           child: Text(
             title,
             style: AppTextStyles.title3.copyWith(
+              fontSize: 20,
               color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -191,7 +193,7 @@ class _AiCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -225,7 +227,7 @@ class _MenuRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.xl,
+          vertical: AppSpacing.xl + AppSpacing.sm,
         ),
         child: Row(
           children: [
@@ -233,6 +235,7 @@ class _MenuRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 20,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -245,6 +248,7 @@ class _MenuRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 19,
                   color: AppColors.primary,
                 ),
               ),
@@ -253,7 +257,7 @@ class _MenuRow extends StatelessWidget {
             const Icon(
               Icons.keyboard_arrow_down_rounded,
               color: AppColors.primary,
-              size: AppSpacing.xl + 2,
+              size: 24,
             ),
           ],
         ),
@@ -281,6 +285,7 @@ class _HintRow extends StatelessWidget {
       child: Text(
         text,
         style: AppTextStyles.caption1.copyWith(
+          fontSize: 12,
           color: AppColors.textSecondary,
         ),
       ),
@@ -307,7 +312,7 @@ class _ActionRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.xl,
+          vertical: AppSpacing.xl + AppSpacing.sm,
         ),
         child: Row(
           children: [
@@ -315,6 +320,7 @@ class _ActionRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 20,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -322,7 +328,7 @@ class _ActionRow extends StatelessWidget {
             Icon(
               trailingIcon,
               color: AppColors.textSecondary,
-              size: AppSpacing.xxxl,
+              size: 30,
             ),
           ],
         ),
@@ -361,6 +367,7 @@ class _PromptEditorRow extends StatelessWidget {
             Text(
               label,
               style: AppTextStyles.caption1.copyWith(
+                fontSize: 12,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -370,8 +377,10 @@ class _PromptEditorRow extends StatelessWidget {
               constraints: const BoxConstraints(minHeight: 152),
               padding: const EdgeInsets.all(AppSpacing.xl),
               decoration: BoxDecoration(
+                color: AppColors.background.withValues(alpha: 0.6),
                 border: Border.all(
-                    color: AppColors.separator.withValues(alpha: 0.7)),
+                  color: AppColors.separator.withValues(alpha: 0.45),
+                ),
                 borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
               ),
               child: Text(
@@ -379,6 +388,7 @@ class _PromptEditorRow extends StatelessWidget {
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title3.copyWith(
+                  fontSize: 18,
                   color: displayColor,
                 ),
               ),
@@ -409,7 +419,7 @@ class _InfoValueRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.xl,
+          vertical: AppSpacing.xl + AppSpacing.sm,
         ),
         child: Row(
           children: [
@@ -417,6 +427,7 @@ class _InfoValueRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 20,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -429,6 +440,7 @@ class _InfoValueRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title3.copyWith(
+                  fontSize: 18,
                   color: AppColors.textSecondary,
                 ),
               ),
@@ -437,7 +449,7 @@ class _InfoValueRow extends StatelessWidget {
             const Icon(
               Icons.keyboard_arrow_down_rounded,
               color: AppColors.separator,
-              size: AppSpacing.xl + 2,
+              size: 24,
             ),
           ],
         ),
@@ -455,7 +467,7 @@ class _CardDivider extends StatelessWidget {
       height: 1,
       indent: AppSpacing.xl,
       endIndent: AppSpacing.xl,
-      color: AppColors.separator.withValues(alpha: 0.7),
+      color: AppColors.separator.withValues(alpha: 0.55),
     );
   }
 }
