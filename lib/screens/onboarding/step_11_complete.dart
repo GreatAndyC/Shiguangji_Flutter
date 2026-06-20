@@ -4,6 +4,8 @@ import '../../config/design_system.dart';
 
 /// Step 11: 全部完成
 class Step11Complete extends StatelessWidget {
+  static const double _heroSize = AppSpacing.huge * 5 + AppSpacing.xxl;
+
   final VoidCallback onNext;
 
   const Step11Complete({super.key, required this.onNext});
@@ -28,8 +30,8 @@ class Step11Complete extends StatelessWidget {
             children: [
               const Spacer(),
               Container(
-                width: 180,
-                height: 180,
+                width: _heroSize,
+                height: _heroSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const LinearGradient(
@@ -48,10 +50,10 @@ class Step11Complete extends StatelessWidget {
                 child: const Icon(
                   Icons.thumb_up_rounded,
                   color: AppColors.cardBg,
-                  size: 92,
+                  size: AppSpacing.huge * 2 + AppSpacing.xl + AppSpacing.base,
                 ),
               ),
-              const SizedBox(height: 44),
+              const SizedBox(height: AppSpacing.huge + AppSpacing.base),
               Text(
                 '全部完成！',
                 style: AppTextStyles.headline.copyWith(
@@ -94,7 +96,7 @@ class Step11Complete extends StatelessWidget {
                       ),
                     ),
                     shadowColor: AppColors.primary.withValues(alpha: 0.35),
-                    elevation: 8,
+                    elevation: AppSpacing.md,
                   ),
                   child: Text(
                     '生成计划',

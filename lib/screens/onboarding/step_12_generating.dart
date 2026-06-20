@@ -31,6 +31,9 @@ class _Step12GeneratingState extends State<Step12Generating> {
     '正在确定最终结果...',
     '你的专属计划已经准备好了！',
   ];
+  static const double _statusDotSize = AppSpacing.xxl + AppSpacing.xl;
+  static const double _buttonHeight =
+      AppSpacing.huge + AppSpacing.xxl + AppSpacing.sm;
 
   final Set<int> _completedIndices = <int>{};
   Timer? _timer;
@@ -133,7 +136,7 @@ class _Step12GeneratingState extends State<Step12Generating> {
                       const AlwaysStoppedAnimation<Color>(AppColors.primary),
                 ),
               ),
-              const SizedBox(height: 44),
+              const SizedBox(height: AppSpacing.huge + AppSpacing.base),
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(AppSpacing.xl),
@@ -161,8 +164,8 @@ class _Step12GeneratingState extends State<Step12Generating> {
                           const Spacer(),
                           AnimatedContainer(
                             duration: const Duration(milliseconds: 180),
-                            width: 36,
-                            height: 36,
+                            width: _statusDotSize,
+                            height: _statusDotSize,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: isDone
@@ -180,7 +183,7 @@ class _Step12GeneratingState extends State<Step12Generating> {
                                 ? const Icon(
                                     Icons.check_rounded,
                                     color: AppColors.cardBg,
-                                    size: 22,
+                                    size: AppSpacing.xxl + AppSpacing.xs,
                                   )
                                 : null,
                           ),
@@ -197,7 +200,7 @@ class _Step12GeneratingState extends State<Step12Generating> {
                     ? SizedBox(
                         key: const ValueKey('continue_button'),
                         width: double.infinity,
-                        height: 56,
+                        height: _buttonHeight,
                         child: ElevatedButton(
                           onPressed: widget.onNext,
                           style: ElevatedButton.styleFrom(
