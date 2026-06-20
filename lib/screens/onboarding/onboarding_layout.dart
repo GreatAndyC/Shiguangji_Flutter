@@ -28,13 +28,18 @@ class OnboardingLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
-    final verticalPadding = screenHeight * 0.03;
-    final maxContentHeight = screenHeight * 0.56;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final verticalPadding = screenHeight * 0.04;
+    final maxContentHeight = screenHeight * 0.58;
+    final progressWidth = (screenWidth * 0.6).clamp(200.0, 260.0);
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0x12FFF7E8), Color(0x10FFF0C2)],
+          colors: [
+            AppColors.warmTint.withValues(alpha: 0.72),
+            AppColors.goldLight.withValues(alpha: 0.16),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -48,92 +53,96 @@ class OnboardingLayout extends StatelessWidget {
 
               // ─── 顶部导航 + 进度条 ───
               Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (showBack)
-                    GestureDetector(
+                    InkWell(
                       onTap: onBack,
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusFull,
+                      ),
                       child: Container(
-                        width: 44,
-                        height: 44,
+                        width: AppSpacing.huge + AppSpacing.xl,
+                        height: AppSpacing.huge + AppSpacing.xl,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.cardBg,
                           shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.08),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          boxShadow: AppShadows.card,
                         ),
                         child: const Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          size: 18,
+                          size: AppSpacing.lg,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
                   if (showBack) const SizedBox(width: 12),
 
                   // 进度条
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) {
-                        return Container(
-                          height: 5,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.45),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: FractionallySizedBox(
-                              widthFactor: progress.clamp(0.0, 1.0),
-                              child: Container(
-                                height: 5,
-                                decoration: BoxDecoration(
-                                  gradient: const LinearGradient(
-                                    colors: [
-                                      AppColors.primary,
-                                      Color(0xFFFFD60A),
-                                    ],
-                                  ),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
+                  SizedBox(
+                    width: progressWidth,
+                    child: Container(
+                      height: AppSpacing.sm,
+                      decoration: BoxDecoration(
+                        color: AppColors.separator.withValues(alpha: 0.32),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusFull,
+                        ),
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: FractionallySizedBox(
+                          widthFactor: progress.clamp(0.0, 1.0),
+                          child: Container(
+                            height: AppSpacing.sm,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  AppColors.primary,
+                                  AppColors.goldLight
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.radiusFull,
                               ),
                             ),
                           ),
-                        );
-                      },
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
 
-              const SizedBox(height: 18),
+              const SizedBox(height: AppSpacing.lg),
 
               // ─── 标题 + 描述 ───
               if (title.isNotEmpty) ...[
                 Text(
                   title,
-                  style: AppTextStyles.title2.copyWith(
+                  style: AppTextStyles.title1.copyWith(
+                    color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
-                    fontSize: 30,
-                    height: 1.05,
+                    height: 1.08,
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpacing.stackSm),
               ],
               if (description != null) ...[
-                Text(
-                  description!,
-                  style: AppTextStyles.body.copyWith(
-                    color: AppColors.textSecondary,
-                    height: 1.35,
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  child: Text(
+                    description!,
+                    style: AppTextStyles.callout.copyWith(
+                      color: AppColors.textSecondary,
+                      height: 1.35,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: AppSpacing.stackXs),
               ],
 
               // ─── 内容区域 ───
@@ -141,8 +150,11 @@ class OnboardingLayout extends StatelessWidget {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxHeight: maxContentHeight),
-                    child: SingleChildScrollView(
-                      child: content,
+                    child: Padding(
+                      padding: EdgeInsets.only(top: verticalPadding / 2),
+                      child: SingleChildScrollView(
+                        child: content,
+                      ),
                     ),
                   ),
                 ),
@@ -157,20 +169,24 @@ class OnboardingLayout extends StatelessWidget {
                     onPressed: isNextDisabled ? null : onNext,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: isNextDisabled
-                          ? Colors.grey.withValues(alpha: 0.5)
+                          ? AppColors.textSecondary.withValues(alpha: 0.5)
                           : AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 18),
+                      foregroundColor: AppColors.cardBg,
+                      padding:
+                          const EdgeInsets.symmetric(vertical: AppSpacing.xl),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusFull,
+                        ),
                       ),
-                      elevation: isNextDisabled ? 0 : 10,
+                      elevation: isNextDisabled ? 0 : AppSpacing.md,
                       shadowColor: AppColors.primary.withValues(alpha: 0.35),
                     ),
-                    child: const Text(
+                    child: Text(
                       '继续',
-                      style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                      style: AppTextStyles.headline.copyWith(
+                        color: AppColors.cardBg,
+                      ),
                     ),
                   ),
                 ),
