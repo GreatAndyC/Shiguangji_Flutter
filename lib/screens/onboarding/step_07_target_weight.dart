@@ -24,6 +24,8 @@ class Step07TargetWeight extends StatefulWidget {
 class _Step07TargetWeightState extends State<Step07TargetWeight> {
   static const double _minWeight = 30.0;
   static const double _maxWeight = 150.0;
+  static const double _pickerItemExtent = AppSpacing.huge + AppSpacing.stackMd;
+  static const int _pickerVisibleItemCount = 5;
 
   late final FixedExtentScrollController _wholeController;
   late final FixedExtentScrollController _decimalController;
@@ -198,7 +200,8 @@ class _WeightWheelShell extends StatelessWidget {
         boxShadow: AppShadows.card,
       ),
       child: SizedBox(
-        height: 220,
+        height: _Step07TargetWeightState._pickerItemExtent *
+            _Step07TargetWeightState._pickerVisibleItemCount,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -207,7 +210,7 @@ class _WeightWheelShell extends StatelessWidget {
                 Expanded(
                   child: _WheelColumn(
                     controller: wholeController,
-                    itemExtent: 44,
+                    itemExtent: _Step07TargetWeightState._pickerItemExtent,
                     selectedIndex: wholeIndex,
                     onSelectedItemChanged: onWholeChanged,
                     childDelegate: ListWheelChildBuilderDelegate(
@@ -243,7 +246,7 @@ class _WeightWheelShell extends StatelessWidget {
                 Expanded(
                   child: _WheelColumn(
                     controller: decimalController,
-                    itemExtent: 44,
+                    itemExtent: _Step07TargetWeightState._pickerItemExtent,
                     selectedIndex: decimalIndex,
                     onSelectedItemChanged: onDecimalChanged,
                     childDelegate: ListWheelChildBuilderDelegate(
@@ -275,9 +278,10 @@ class _WeightWheelShell extends StatelessWidget {
             ),
             IgnorePointer(
               child: Container(
-                height: 44,
-                margin:
-                    const EdgeInsets.symmetric(horizontal: AppSpacing.lg + 4),
+                height: _Step07TargetWeightState._pickerItemExtent,
+                margin: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xl + AppSpacing.stackXs,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.fill.withValues(alpha: 0.38),
                   borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
