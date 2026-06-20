@@ -191,7 +191,7 @@ class _PrimaryInputCard extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
       ),
       child: Row(
@@ -214,13 +214,13 @@ class _PrimaryInputCard extends StatelessWidget {
             child: TextField(
               controller: controller,
               onChanged: onChanged,
-              style: AppTextStyles.title2.copyWith(
+              style: AppTextStyles.title3.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w400,
               ),
               decoration: InputDecoration(
                 hintText: hintText,
-                hintStyle: AppTextStyles.title2.copyWith(
+                hintStyle: AppTextStyles.title3.copyWith(
                   color: AppColors.separator,
                   fontWeight: FontWeight.w400,
                 ),
@@ -255,7 +255,7 @@ class _MetricInputCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xxl),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -298,14 +298,14 @@ class _MetricInputCard extends StatelessWidget {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  style: AppTextStyles.largeTitle.copyWith(
+                  style: AppTextStyles.title1.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -1.0,
                   ),
                   decoration: InputDecoration(
                     hintText: '0',
-                    hintStyle: AppTextStyles.largeTitle.copyWith(
+                    hintStyle: AppTextStyles.title1.copyWith(
                       color: AppColors.separator,
                       fontWeight: FontWeight.w400,
                       letterSpacing: -1.0,
@@ -320,7 +320,7 @@ class _MetricInputCard extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 2),
                 child: Text(
                   suffix,
-                  style: AppTextStyles.title3.copyWith(
+                  style: AppTextStyles.title2.copyWith(
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w400,
                   ),
@@ -396,7 +396,7 @@ class _SaveExerciseButton extends StatelessWidget {
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
           foregroundColor: AppColors.cardBg,
-          minimumSize: const Size.fromHeight(76),
+          minimumSize: const Size.fromHeight(68),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
           ),
@@ -412,7 +412,7 @@ class _SaveExerciseButton extends StatelessWidget {
               )
             : Text(
                 '保存记录',
-                style: AppTextStyles.title2.copyWith(
+                style: AppTextStyles.headline.copyWith(
                   color: AppColors.cardBg,
                   fontWeight: FontWeight.w700,
                 ),
