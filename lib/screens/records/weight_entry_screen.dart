@@ -84,7 +84,7 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
                   Text(
                     '当前体重',
                     textAlign: TextAlign.center,
-                    style: AppTextStyles.title2.copyWith(
+                    style: AppTextStyles.title3.copyWith(
                       color: AppColors.textSecondary,
                       fontWeight: FontWeight.w400,
                     ),
@@ -97,7 +97,7 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
                       Text(
                         weightValue.toStringAsFixed(1),
                         style: AppTextStyles.largeTitle.copyWith(
-                          fontSize: 90,
+                          fontSize: 80,
                           height: 0.92,
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
@@ -112,7 +112,7 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
                           style: AppTextStyles.largeTitle.copyWith(
                             color: AppColors.textSecondary,
                             fontWeight: FontWeight.w400,
-                            fontSize: 32,
+                            fontSize: 28,
                           ),
                         ),
                       ),
@@ -166,13 +166,13 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
                     controller: _noteController,
                     onChanged: viewModel.updateNote,
                     maxLines: 2,
-                    style: AppTextStyles.title2.copyWith(
+                    style: AppTextStyles.title3.copyWith(
                       color: AppColors.textPrimary,
                       fontWeight: FontWeight.w400,
                     ),
                     decoration: InputDecoration(
                       hintText: '记录当下的状态...',
-                      hintStyle: AppTextStyles.title2.copyWith(
+                      hintStyle: AppTextStyles.title3.copyWith(
                         color: AppColors.separator,
                         fontWeight: FontWeight.w400,
                       ),
@@ -251,8 +251,8 @@ class _RoundActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 100,
-      height: 100,
+      width: 92,
+      height: 92,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -266,7 +266,7 @@ class _RoundActionButton extends StatelessWidget {
             ),
             child: Icon(
               icon,
-              size: 48,
+              size: 42,
               color: AppColors.textPrimary,
             ),
           ),
@@ -334,7 +334,7 @@ class _SaveButton extends StatelessWidget {
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
           foregroundColor: AppColors.cardBg,
-          minimumSize: const Size.fromHeight(72),
+          minimumSize: const Size.fromHeight(68),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
           ),
@@ -350,7 +350,7 @@ class _SaveButton extends StatelessWidget {
               )
             : Text(
                 '保存记录',
-                style: AppTextStyles.title2.copyWith(
+                style: AppTextStyles.headline.copyWith(
                   color: AppColors.cardBg,
                   fontWeight: FontWeight.w700,
                 ),

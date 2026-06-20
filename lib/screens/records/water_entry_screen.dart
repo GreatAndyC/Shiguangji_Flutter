@@ -174,11 +174,11 @@ class _QuickAmountCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         child: Ink(
           decoration: BoxDecoration(
             color: AppColors.background.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
             boxShadow: AppShadows.card,
             border: selected
                 ? Border.all(
@@ -191,8 +191,8 @@ class _QuickAmountCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 84,
-                height: 84,
+                width: 74,
+                height: 74,
                 decoration: BoxDecoration(
                   color: AppColors.info.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
@@ -200,13 +200,13 @@ class _QuickAmountCard extends StatelessWidget {
                 child: Icon(
                   option.icon,
                   color: AppColors.info,
-                  size: 38,
+                  size: 34,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(
                 option.label,
-                style: AppTextStyles.title1.copyWith(
+                style: AppTextStyles.title2.copyWith(
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                   letterSpacing: -0.6,
@@ -236,30 +236,28 @@ class _CustomAmountField extends StatelessWidget {
       controller: controller,
       keyboardType: TextInputType.number,
       onChanged: onChanged,
-      style: AppTextStyles.title1.copyWith(
+      style: AppTextStyles.title2.copyWith(
         color: AppColors.textPrimary,
         fontWeight: FontWeight.w400,
-        fontSize: 28,
       ),
       decoration: InputDecoration(
         hintText: '输入数量...',
-        hintStyle: AppTextStyles.title1.copyWith(
+        hintStyle: AppTextStyles.title2.copyWith(
           color: AppColors.separator,
           fontWeight: FontWeight.w400,
-          fontSize: 28,
         ),
         filled: true,
         fillColor: AppColors.background.withValues(alpha: 0.8),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
           borderSide: const BorderSide(
             color: AppColors.info,
             width: 1.2,
@@ -267,7 +265,7 @@ class _CustomAmountField extends StatelessWidget {
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xxxl,
-          vertical: 22,
+          vertical: AppSpacing.xl + AppSpacing.sm,
         ),
       ),
     );
@@ -286,14 +284,14 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 88,
-      height: 88,
+      width: 76,
+      height: 76,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           key: const Key('water_add_button'),
           onTap: onTap,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
           child: Ink(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -304,7 +302,7 @@ class _AddButton extends StatelessWidget {
                   AppColors.primaryDark,
                 ],
               ),
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.primary.withValues(alpha: 0.28),
@@ -327,7 +325,7 @@ class _AddButton extends StatelessWidget {
                 : const Icon(
                     Icons.add_rounded,
                     color: AppColors.cardBg,
-                    size: 38,
+                    size: 34,
                   ),
           ),
         ),
