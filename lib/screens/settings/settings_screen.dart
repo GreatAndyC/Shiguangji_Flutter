@@ -238,32 +238,31 @@ class _LanguageMenuChip extends StatelessWidget {
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.base + AppSpacing.sm,
-          vertical: AppSpacing.sm,
+          horizontal: 10,
+          vertical: 7,
         ),
         decoration: BoxDecoration(
-          color: AppColors.cardBg,
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
+          color: AppColors.fill,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
           border: Border.all(
-            color: AppColors.separator.withValues(alpha: 0.5),
+            color: AppColors.textPrimary.withValues(alpha: 0.08),
           ),
-          boxShadow: AppShadows.card,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(
-              Icons.public_outlined,
+              Icons.language,
               color: AppColors.textPrimary,
-              size: 22,
+              size: 12,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            const SizedBox(width: 6),
             Text(
               _languageChipLabel(languageCode),
-              style: AppTextStyles.headline.copyWith(
+              style: AppTextStyles.caption1.copyWith(
                 color: AppColors.textPrimary,
-                fontWeight: FontWeight.w700,
-                fontSize: 19,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
               ),
             ),
           ],
