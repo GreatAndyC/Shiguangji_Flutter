@@ -364,26 +364,35 @@ class _MembershipBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       onTap: onTap,
       child: Ink(
-        padding: const EdgeInsets.all(AppSpacing.xl + AppSpacing.sm),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              AppColors.warmTint.withValues(alpha: 0.9),
-              AppColors.cardBg,
+              AppColors.primary.withValues(alpha: 0.05),
+              AppColors.fill,
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           border: Border.all(
-            color: AppColors.separator.withValues(alpha: 0.45),
+            color: isPro
+                ? AppColors.primary.withValues(alpha: 0.3)
+                : AppColors.separator.withValues(alpha: 0.5),
           ),
-          boxShadow: AppShadows.card,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.textPrimary.withValues(alpha: 0.05),
+              blurRadius: 2,
+              offset: const Offset(0, 1),
+            ),
+          ],
         ),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: Column(
@@ -391,15 +400,14 @@ class _MembershipBanner extends StatelessWidget {
                 children: [
                   Text(
                     isPro ? '你已开启食光机 Pro' : '加入会员，获得完整体验',
-                    style: AppTextStyles.headline.copyWith(
-                      fontSize: 19,
+                    style: AppTextStyles.subheadline.copyWith(
                       color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.w600,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  const SizedBox(height: AppSpacing.stackSm),
                   if (isPro)
                     Text(
                       '当前会员有效期至 ${_formatDate(expiryDate)}',
@@ -431,28 +439,27 @@ class _MembershipBanner extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.xl,
-                      vertical: AppSpacing.md,
+                      vertical: AppSpacing.sm,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.cardBg.withValues(alpha: 0.1),
-                      borderRadius:
-                          BorderRadius.circular(AppSpacing.radiusFull),
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                       border: Border.all(
-                        color: AppColors.separator.withValues(alpha: 0.5),
+                        color: AppColors.textPrimary.withValues(alpha: 0.2),
                       ),
                     ),
                     child: Text(
                       isPro ? '管理会员' : '立即升级',
-                      style: AppTextStyles.subheadline.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
+                      style: AppTextStyles.caption1.copyWith(
+                        color: AppColors.textPrimary.withValues(alpha: 0.8),
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: AppSpacing.base),
+            const SizedBox(width: AppSpacing.sm),
             const _MembershipIconCluster(),
           ],
         ),
@@ -500,16 +507,16 @@ class _MiniFeatureIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 32,
-      height: 32,
+      width: 26,
+      height: 26,
       decoration: BoxDecoration(
-        color: AppColors.cardBg.withValues(alpha: 0.82),
+        color: AppColors.cardBg.withValues(alpha: 0.75),
         shape: BoxShape.circle,
       ),
       child: Icon(
         icon,
         color: color,
-        size: AppSpacing.base + 1,
+        size: 11,
       ),
     );
   }
