@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../config/design_system.dart';
 import '../../models/user/user_profile.dart';
-import 'onboarding_layout.dart';
 
 /// Step 13: 计划摘要
 class Step13PlanSummary extends StatelessWidget {
@@ -48,79 +47,351 @@ class Step13PlanSummary extends StatelessWidget {
             ? tdee - 500
             : tdee + 500;
 
-    return OnboardingLayout(
-      title: '您的基础代谢率 (BMR) 为',
-      progress: 13 / 12,
-      showBack: true,
-      onBack: onBack,
-      onNext: onFinish,
-      content: Column(
-        children: [
-          // BMR 大数字
-          Text(
-            '${bmr.toInt()}',
-            style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w700),
-          ),
-          const Text('kcal/天', style: AppTextStyles.subheadline),
-          Text(
-            '根据 Mifflin-St Jeor 公式计算得出',
-            style: AppTextStyles.caption1.copyWith(color: AppColors.textSecondary),
-          ),
-
-          const SizedBox(height: 30),
-
-          // 每日推荐摄入
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              children: [
-                const Text('每日推荐摄入', style: AppTextStyles.headline),
-                const SizedBox(height: 8),
-                Text(
-                  '${targetCalories.toInt()}',
-                  style: const TextStyle(fontSize: 38, fontWeight: FontWeight.w700, color: AppColors.primary),
-                ),
-                const Text('kcal/天', style: AppTextStyles.subheadline),
-                const SizedBox(height: 16),
-                const Text('为了达到目标，这是您每天的营养配额：', style: AppTextStyles.caption1),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    return Scaffold(
+      backgroundColor: AppColors.warmTint,
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.huge),
+          child: Column(
+            children: [
+              const SizedBox(height: AppSpacing.xxl),
+              Row(
+                children: [
+                  _BackButton(onTap: onBack),
+                  const SizedBox(width: AppSpacing.base),
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius:
+                          BorderRadius.circular(AppSpacing.radiusFull),
+                      child: LinearProgressIndicator(
+                        value: 1,
+                        minHeight: 10,
+                        backgroundColor: AppColors.fill.withValues(alpha: 0.55),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.huge),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.huge),
                   children: [
-                    _NutrientCircle(label: '蛋白质', value: '${(targetCalories * 0.3 / 4).toInt()}g', color: AppColors.info),
-                    _NutrientCircle(label: '脂肪', value: '${(targetCalories * 0.3 / 9).toInt()}g', color: const Color(0xFFFFD60A)),
-                    _NutrientCircle(label: '碳水', value: '${(targetCalories * 0.4 / 4).toInt()}g', color: AppColors.success),
+                    _SummaryCard(
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 86,
+                            height: 86,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Color(0xFF111111),
+                            ),
+                            child: const Icon(
+                              Icons.check_rounded,
+                              color: Colors.white,
+                              size: 56,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          Text(
+                            '恭喜！您的专属计划已准备好',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.title2.copyWith(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                              height: 1.18,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.base),
+                          Text(
+                            '您的目标是保持当前体重，维持健康生活！',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.body.copyWith(
+                              color: AppColors.textSecondary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.huge),
+                    _SummaryCard(
+                      child: Column(
+                        children: [
+                          Text(
+                            '您的基础代谢率 (BMR) 为',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.title3.copyWith(
+                              fontSize: 23,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                              height: 1.18,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 18,
+                              vertical: 16,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.warmTint,
+                              borderRadius:
+                                  BorderRadius.circular(AppSpacing.radiusLg),
+                            ),
+                            child: Text(
+                              '${_formatInt(bmr)} kcal',
+                              textAlign: TextAlign.center,
+                              style: AppTextStyles.largeTitle.copyWith(
+                                fontSize: 48,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.primary,
+                                letterSpacing: -0.8,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          Text(
+                            '根据 Mifflin-St Jeor 公式计算得出：\n10×体重 + 6.25×身高 - 5×年龄 - 161',
+                            textAlign: TextAlign.center,
+                            style: AppTextStyles.subheadline.copyWith(
+                              color: AppColors.textSecondary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.huge),
+                    _SummaryCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '每日推荐摄入',
+                            style: AppTextStyles.title3.copyWith(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.base),
+                          Text(
+                            '${_formatInt(targetCalories)} kcal',
+                            style: AppTextStyles.title1.copyWith(
+                              color: AppColors.primary,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 30,
+                              letterSpacing: -0.6,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.base),
+                          Text(
+                            '为了帮助你更稳定地完成目标，我们为你预留了更适合日常执行的热量配额。',
+                            style: AppTextStyles.footnote.copyWith(
+                              color: AppColors.textSecondary,
+                              height: 1.35,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _MacroChip(
+                                  label: '蛋白质',
+                                  value:
+                                      '${_formatInt(targetCalories * 0.3 / 4)}g',
+                                  color: AppColors.info,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.base),
+                              Expanded(
+                                child: _MacroChip(
+                                  label: '脂肪',
+                                  value:
+                                      '${_formatInt(targetCalories * 0.3 / 9)}g',
+                                  color: AppColors.warning,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.base),
+                              Expanded(
+                                child: _MacroChip(
+                                  label: '碳水',
+                                  value:
+                                      '${_formatInt(targetCalories * 0.4 / 4)}g',
+                                  color: AppColors.success,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.huge),
+                    _SummaryCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '参考资料与延伸阅读',
+                            style: AppTextStyles.title3.copyWith(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xl),
+                          ..._referenceLinks.map(
+                            (item) => Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: AppSpacing.xl,
+                              ),
+                              child: _ReferenceLinkRow(item: item),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
-              ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 58,
+                  child: ElevatedButton(
+                    onPressed: onFinish,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: AppColors.cardBg,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusFull,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      '继续',
+                      style: AppTextStyles.headline.copyWith(
+                        color: AppColors.cardBg,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatInt(num value) {
+    final text = value.toStringAsFixed(0);
+    return text.replaceAllMapped(
+      RegExp(r'\B(?=(\d{3})+(?!\d))'),
+      (match) => ',',
+    );
+  }
+}
+
+class _BackButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _BackButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.cardBg,
+      shape: const CircleBorder(),
+      elevation: 3,
+      shadowColor: Colors.black.withValues(alpha: 0.12),
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: const SizedBox(
+          width: 48,
+          height: 48,
+          child: Icon(
+            Icons.chevron_left_rounded,
+            color: AppColors.textPrimary,
+            size: 34,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  final Widget child;
+
+  const _SummaryCard({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xl,
+        vertical: AppSpacing.huge,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _MacroChip extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+
+  const _MacroChip({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.base,
+        vertical: AppSpacing.xl,
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.body.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
             ),
           ),
-
-          const SizedBox(height: 20),
-
-          // 开始使用按钮
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: onFinish,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(40),
-                ),
-                shadowColor: AppColors.primary.withValues(alpha: 0.4),
-                elevation: 8,
-              ),
-              child: const Text(
-                '开始使用食光机',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-              ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            label,
+            style: AppTextStyles.caption1.copyWith(
+              color: AppColors.textSecondary,
             ),
           ),
         ],
@@ -129,35 +400,59 @@ class Step13PlanSummary extends StatelessWidget {
   }
 }
 
-class _NutrientCircle extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
+class _ReferenceLinkRow extends StatelessWidget {
+  final _ReferenceLinkData item;
 
-  const _NutrientCircle({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
+  const _ReferenceLinkRow({required this.item});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withValues(alpha: 0.15),
+    return InkWell(
+      onTap: () {},
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              item.label,
+              style: AppTextStyles.body.copyWith(
+                color: AppColors.info,
+                decoration: TextDecoration.underline,
+                decorationColor: AppColors.info,
+                decorationThickness: 1.1,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
           ),
-          child: Center(
-            child: Text(value, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color)),
+          const SizedBox(width: AppSpacing.base),
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+              border: Border.all(color: AppColors.separator, width: 1.1),
+            ),
+            child: const Icon(
+              Icons.open_in_new_rounded,
+              size: 16,
+              color: AppColors.textSecondary,
+            ),
           ),
-        ),
-        const SizedBox(height: 4),
-        Text(label, style: AppTextStyles.caption2),
-      ],
+        ],
+      ),
     );
   }
 }
+
+class _ReferenceLinkData {
+  final String label;
+
+  const _ReferenceLinkData(this.label);
+}
+
+const List<_ReferenceLinkData> _referenceLinks = [
+  _ReferenceLinkData('中国居民膳食指南 (2022)'),
+  _ReferenceLinkData('基础代谢率计算工具'),
+  _ReferenceLinkData('WHO 热量摄入建议'),
+  _ReferenceLinkData('国际运动营养学会 ISSN'),
+];
