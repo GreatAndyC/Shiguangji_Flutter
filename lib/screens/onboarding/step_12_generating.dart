@@ -1,9 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../config/design_system.dart';
 import '../../models/user/user_profile.dart';
 
-/// Step 12: 生成中（动画进度条 + 逐项打勾）
+/// Step 12: 生成中（iOS 风格进度页）
 class Step12Generating extends StatefulWidget {
   final UserProfile profile;
   final VoidCallback onNext;
@@ -18,12 +20,9 @@ class Step12Generating extends StatefulWidget {
   State<Step12Generating> createState() => _Step12GeneratingState();
 }
 
-class _Step12GeneratingState extends State<Step12Generating> {
-  int _progress = 1;
-  final List<bool> _showChecks = List.filled(5, false);
-  bool _isFinished = false;
-  Timer? _timer;
+enum _GenerationPhase { running, finished }
 
+class _Step12GeneratingState extends State<Step12Generating> {
   static const _items = ['热量', '蛋白质', '碳水化合物', '脂肪', '健康评分'];
   static const _tips = [
     '正在自定义健康计划...',
@@ -33,34 +32,48 @@ class _Step12GeneratingState extends State<Step12Generating> {
     '你的专属计划已经准备好了！',
   ];
 
+  final Set<int> _completedIndices = <int>{};
+  Timer? _timer;
+  int _progress = 18;
+  _GenerationPhase _phase = _GenerationPhase.running;
+
   @override
   void initState() {
     super.initState();
     _startAnimation();
   }
 
-  void _startAnimation() {
-    _timer = Timer.periodic(const Duration(milliseconds: 60), (timer) {
-      if (_progress < 100) {
-        setState(() {
-          _progress++;
-          // 每 20% 打一个勾
-          final checkIndex = (_progress / 20).floor() - 1;
-          if (checkIndex >= 0 && checkIndex < 5 && !_showChecks[checkIndex]) {
-            _showChecks[checkIndex] = true;
-          }
-        });
-      } else {
-        timer.cancel();
-        setState(() => _isFinished = true);
-      }
-    });
-  }
-
   @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  void _startAnimation() {
+    _timer = Timer.periodic(const Duration(milliseconds: 60), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
+
+      if (_progress < 100) {
+        setState(() {
+          _progress++;
+          final completedCount = ((_progress - 1) / 20).floor().clamp(0, 5);
+          for (var i = 0; i < completedCount; i++) {
+            _completedIndices.add(i);
+          }
+        });
+        return;
+      }
+
+      timer.cancel();
+      setState(() {
+        _progress = 100;
+        _phase = _GenerationPhase.finished;
+        _completedIndices.addAll(List<int>.generate(_items.length, (i) => i));
+      });
+    });
   }
 
   String get _currentTip {
@@ -70,112 +83,146 @@ class _Step12GeneratingState extends State<Step12Generating> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      child: SafeArea(
+    return Scaffold(
+      backgroundColor: AppColors.cardBg,
+      body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 40),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.xxxl,
+            AppSpacing.xxl,
+            AppSpacing.xxxl,
+            AppSpacing.xxl,
+          ),
           child: Column(
             children: [
-              const Spacer(),
-
-              // 百分比
-              Text(
-                '$_progress%',
-                style: const TextStyle(fontSize: 48, fontWeight: FontWeight.w700),
-              ),
-
-              const SizedBox(height: 20),
-
-              // 提示文字
+              const Spacer(flex: 18),
               AnimatedSwitcher(
-                duration: const Duration(milliseconds: 400),
+                duration: const Duration(milliseconds: 220),
+                child: Text(
+                  '$_progress%',
+                  key: ValueKey(_progress),
+                  style: AppTextStyles.largeTitle.copyWith(
+                    fontSize: 48,
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -1,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.xxl),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 240),
                 child: Text(
                   _currentTip,
                   key: ValueKey(_currentTip),
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
                   textAlign: TextAlign.center,
+                  style: AppTextStyles.title2.copyWith(
+                    color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 28,
+                    height: 1.18,
+                  ),
                 ),
               ),
-
-              const SizedBox(height: 30),
-
-              // 黄色进度条
+              const SizedBox(height: 34),
               ClipRRect(
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
                 child: LinearProgressIndicator(
                   value: _progress / 100,
-                  minHeight: 6,
-                  backgroundColor: Colors.grey.withValues(alpha: 0.2),
-                  valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                  minHeight: 8,
+                  backgroundColor: AppColors.fill.withValues(alpha: 0.45),
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(AppColors.primary),
                 ),
               ),
-
-              const SizedBox(height: 40),
-
-              // 打勾列表
+              const SizedBox(height: 44),
               Container(
-                padding: const EdgeInsets.all(16),
+                width: double.infinity,
+                padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
-                  color: AppColors.fill,
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 2),
-                  ],
+                  color: AppColors.cardBg,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: AppShadows.card,
                 ),
                 child: Column(
-                  children: List.generate(5, (i) {
+                  children: List.generate(_items.length, (index) {
+                    final isDone = _completedIndices.contains(index);
                     return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 7),
+                      padding: EdgeInsets.only(
+                        bottom: index == _items.length - 1 ? 0 : AppSpacing.xl,
+                      ),
                       child: Row(
                         children: [
                           Text(
-                            _items[i],
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: AppColors.textPrimary.withValues(alpha: 0.85),
+                            _items[index],
+                            style: AppTextStyles.title2.copyWith(
+                              color: AppColors.textPrimary,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w400,
                             ),
                           ),
                           const Spacer(),
-                          if (_showChecks[i])
-                            const Icon(Icons.check_circle, color: AppColors.success, size: 20)
-                          else
-                            Container(
-                              width: 20,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.3)),
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isDone
+                                  ? AppColors.success
+                                  : Colors.transparent,
+                              border: Border.all(
+                                color: isDone
+                                    ? AppColors.success
+                                    : AppColors.separator
+                                        .withValues(alpha: 0.45),
+                                width: 1.4,
                               ),
                             ),
+                            child: isDone
+                                ? const Icon(
+                                    Icons.check_rounded,
+                                    color: AppColors.cardBg,
+                                    size: 22,
+                                  )
+                                : null,
+                          ),
                         ],
                       ),
                     );
                   }),
                 ),
               ),
-
-              const SizedBox(height: 30),
-
-              // 完成后显示按钮
-              if (_isFinished)
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: widget.onNext,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(40),
-                      ),
-                    ),
-                    child: const Text('查看我的计划', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
-                  ),
-                ),
-
-              const Spacer(),
+              const Spacer(flex: 12),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: _phase == _GenerationPhase.finished
+                    ? SizedBox(
+                        key: const ValueKey('continue_button'),
+                        width: double.infinity,
+                        height: 58,
+                        child: ElevatedButton(
+                          onPressed: widget.onNext,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: AppColors.cardBg,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                          ),
+                          child: Text(
+                            '继续',
+                            style: AppTextStyles.headline.copyWith(
+                              color: AppColors.cardBg,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(key: ValueKey('empty')),
+              ),
             ],
           ),
         ),
