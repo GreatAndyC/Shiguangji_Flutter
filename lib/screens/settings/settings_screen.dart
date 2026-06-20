@@ -561,7 +561,7 @@ class _AccountCard extends StatelessWidget {
               Icon(
                 isSynced ? Icons.verified_user_outlined : Icons.person_search,
                 color: isSynced ? AppColors.success : AppColors.primary,
-                size: 34,
+                size: 24,
               ),
               const SizedBox(width: AppSpacing.base),
               Expanded(
@@ -573,18 +573,17 @@ class _AccountCard extends StatelessWidget {
                       style: AppTextStyles.body.copyWith(
                         color: AppColors.textPrimary,
                         fontWeight: FontWeight.w700,
-                        fontSize: 18,
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.stackXs),
+                    const SizedBox(height: AppSpacing.stackSm),
                     Text(
                       isSynced
                           ? '基础记录与设置已可关联到账户，同步能力会在后续批次继续补齐。'
                           : '数据仅保存在本机，建议绑定账号以同步数据。',
                       style: AppTextStyles.caption1.copyWith(
                         color: AppColors.textSecondary,
-                        fontSize: 12,
                       ),
+                      maxLines: 2,
                     ),
                   ],
                 ),
@@ -592,12 +591,12 @@ class _AccountCard extends StatelessWidget {
             ],
           ),
           if (!isSynced) ...[
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.xl),
             Divider(
-              color: AppColors.separator.withValues(alpha: 0.55),
+              color: AppColors.separator.withValues(alpha: 0.5),
               height: 1,
             ),
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.xl),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -606,7 +605,7 @@ class _AccountCard extends StatelessWidget {
                   backgroundColor: AppColors.textPrimary,
                   minimumSize: const Size.fromHeight(48),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+                    borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
                   ),
                 ),
                 icon: const Icon(
@@ -615,7 +614,7 @@ class _AccountCard extends StatelessWidget {
                 ),
                 label: Text(
                   '通过 Apple 登录',
-                  style: AppTextStyles.headline.copyWith(
+                  style: AppTextStyles.subheadline.copyWith(
                     color: AppColors.cardBg,
                     fontWeight: FontWeight.w700,
                   ),
