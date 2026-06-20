@@ -28,20 +28,14 @@ class _Step06GoalState extends State<Step06Goal> {
     {
       'goal': UserGoal.loseWeight,
       'title': '减重',
-      'subtitle': '帮助您逐步降低体重',
-      'icon': Icons.trending_down_rounded,
     },
     {
       'goal': UserGoal.maintain,
       'title': '维持',
-      'subtitle': '保持当前体重与状态',
-      'icon': Icons.trending_flat_rounded,
     },
     {
       'goal': UserGoal.gainWeight,
       'title': '增重',
-      'subtitle': '逐步增加体重与力量',
-      'icon': Icons.trending_up_rounded,
     },
   ];
 
@@ -75,8 +69,6 @@ class _Step06GoalState extends State<Step06Goal> {
             padding: const EdgeInsets.only(bottom: AppSpacing.xl),
             child: _GoalCard(
               title: goalData['title'] as String,
-              subtitle: goalData['subtitle'] as String,
-              icon: goalData['icon'] as IconData,
               selected: isSelected,
               onTap: () => setState(() => _selected = goal),
             ),
@@ -89,15 +81,11 @@ class _Step06GoalState extends State<Step06Goal> {
 
 class _GoalCard extends StatelessWidget {
   final String title;
-  final String subtitle;
-  final IconData icon;
   final bool selected;
   final VoidCallback onTap;
 
   const _GoalCard({
     required this.title,
-    required this.subtitle,
-    required this.icon,
     required this.selected,
     required this.onTap,
   });
@@ -108,76 +96,45 @@ class _GoalCard extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xxl,
-          vertical: AppSpacing.xl,
-        ),
+        height: 116,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxl),
         decoration: BoxDecoration(
-          color: selected ? Colors.white : Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: selected
-                ? AppColors.primary.withValues(alpha: 0.22)
-                : AppColors.fill.withValues(alpha: 0.45),
-            width: selected ? 1.5 : 1,
-          ),
+          gradient: selected
+              ? const LinearGradient(
+                  colors: [AppColors.primary, AppColors.goldLight],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: selected ? null : AppColors.cardBg,
+          borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: selected ? 0.14 : 0.08),
-              blurRadius: selected ? 14 : 10,
-              offset: const Offset(0, 4),
+              color: (selected ? AppColors.primary : AppColors.textPrimary)
+                  .withValues(alpha: selected ? 0.2 : 0.08),
+              blurRadius: selected ? AppSpacing.lg : AppSpacing.base,
+              offset: Offset(0, selected ? AppSpacing.sm : AppSpacing.stackSm),
             ),
           ],
         ),
-        child: Row(
+        child: Stack(
+          alignment: Alignment.center,
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.fill.withValues(alpha: 0.45),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
-                color: AppColors.textSecondary,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.xl),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTextStyles.headline.copyWith(
-                      color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    subtitle,
-                    style: AppTextStyles.subheadline.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
+            Text(
+              title,
+              style: AppTextStyles.title2.copyWith(
+                color: selected ? AppColors.cardBg : AppColors.textPrimary,
+                fontWeight: FontWeight.w700,
               ),
             ),
             if (selected)
-              Container(
-                width: 24,
-                height: 24,
-                decoration: BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.check_rounded,
+              const Positioned(
+                right: 0,
+                child: Icon(
+                  Icons.check_circle_rounded,
                   color: AppColors.cardBg,
-                  size: 16,
+                  size: AppSpacing.xl + AppSpacing.sm,
                 ),
               ),
           ],
