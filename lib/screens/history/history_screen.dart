@@ -538,52 +538,52 @@ class _HistoryDaySummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.all(AppSpacing.base),
       decoration: BoxDecoration(
-        color: AppColors.cardBg,
+        color: AppColors.fill,
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
-        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             '当天概览',
-            style: AppTextStyles.headline.copyWith(
+            style: AppTextStyles.subheadline.copyWith(
               color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          const SizedBox(height: AppSpacing.stackSm),
           Text(
             hasData
                 ? '共 ${summary.totalCount} 条记录，已汇总当天的摄入、消耗、饮水和体重信息。'
                 : '这一天还没有记录。',
-            style: AppTextStyles.subheadline.copyWith(
+            style: AppTextStyles.caption1.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.base),
           Wrap(
-            spacing: AppSpacing.base,
-            runSpacing: AppSpacing.base,
+            spacing: AppSpacing.xl,
+            runSpacing: AppSpacing.md,
             children: [
               _SummaryMetric(
                 label: '摄入',
                 value: '${_formatNumber(summary.caloriesIn)} kcal',
                 color: AppColors.primary,
-                icon: Icons.restaurant_outlined,
+                icon: Icons.local_fire_department,
               ),
               _SummaryMetric(
                 label: '消耗',
                 value: '${_formatNumber(summary.caloriesOut)} kcal',
                 color: AppColors.success,
-                icon: Icons.local_fire_department_outlined,
+                icon: Icons.directions_run,
               ),
               _SummaryMetric(
                 label: '饮水',
                 value: '${_formatNumber(summary.waterTotalMl)} ml',
                 color: AppColors.water,
-                icon: Icons.water_drop_outlined,
+                icon: Icons.water_drop,
               ),
               _SummaryMetric(
                 label: '体重',
@@ -591,7 +591,7 @@ class _HistoryDaySummaryCard extends StatelessWidget {
                     ? '--'
                     : '${summary.latestWeightKg!.toStringAsFixed(1)} kg',
                 color: AppColors.info,
-                icon: Icons.monitor_weight_outlined,
+                icon: Icons.monitor_weight,
               ),
             ],
           ),
@@ -655,52 +655,21 @@ class _SummaryMetric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: (MediaQuery.sizeOf(context).width -
-              AppSpacing.pageHorizontal * 2 -
-              AppSpacing.xl * 2 -
-              AppSpacing.base) /
-          2,
-      padding: const EdgeInsets.all(AppSpacing.base),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-      ),
+    return IntrinsicWidth(
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: AppSpacing.xxxl,
-            height: AppSpacing.xxxl,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-            ),
-            child: Icon(
-              icon,
-              size: AppSpacing.xl,
-              color: color,
-            ),
+          Icon(
+            icon,
+            size: AppSpacing.base,
+            color: color,
           ),
-          const SizedBox(width: AppSpacing.base),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: AppTextStyles.caption1.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.stackXs),
-                Text(
-                  value,
-                  style: AppTextStyles.subheadline.copyWith(
-                    color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            '$label $value',
+            style: AppTextStyles.caption1.copyWith(
+              color: AppColors.textPrimary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
