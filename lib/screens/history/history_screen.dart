@@ -275,6 +275,7 @@ class _MonthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         _HeaderCircleButton(
           icon: Icons.chevron_left,
@@ -297,7 +298,7 @@ class _MonthHeader extends StatelessWidget {
                     Text(
                       title,
                       style: AppTextStyles.title1.copyWith(
-                        fontSize: 34,
+                        fontSize: 32,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 0,
                         color: AppColors.textPrimary,
@@ -336,18 +337,18 @@ class _HeaderCircleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.fill.withValues(alpha: 0.45),
+      color: AppColors.fill.withValues(alpha: 0.36),
       borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
       child: InkWell(
         borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
         onTap: onTap,
         child: SizedBox(
-          width: 56,
-          height: 56,
+          width: 54,
+          height: 54,
           child: Icon(
             icon,
             color: AppColors.primary,
-            size: 24,
+            size: 22,
           ),
         ),
       ),
@@ -445,7 +446,7 @@ class _CalendarCell extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         onTap: onTap,
         child: Ink(
           decoration: BoxDecoration(
@@ -453,18 +454,22 @@ class _CalendarCell extends StatelessWidget {
           ),
           child: Center(
             child: Container(
+              constraints: const BoxConstraints(
+                minWidth: 58,
+                minHeight: 48,
+              ),
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpacing.base,
-                vertical: AppSpacing.sm,
+                vertical: AppSpacing.stackXs,
               ),
               decoration: BoxDecoration(
                 color: backgroundColor,
-                borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
+                borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               ),
               child: Text(
                 '${day.date!.day}',
                 style: AppTextStyles.largeTitle.copyWith(
-                  fontSize: 28,
+                  fontSize: 26,
                   color: foregroundColor,
                   fontWeight:
                       day.isToday || day.isSelected ? FontWeight.w700 : null,
