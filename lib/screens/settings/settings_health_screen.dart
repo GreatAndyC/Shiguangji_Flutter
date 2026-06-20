@@ -48,7 +48,7 @@ class SettingsHealthScreen extends ConsumerWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.pageHorizontal,
-          AppSpacing.pageTop,
+          AppSpacing.base,
           AppSpacing.pageHorizontal,
           AppSpacing.huge * 2,
         ),
@@ -214,7 +214,9 @@ class _HealthGroupSection extends StatelessWidget {
           child: Text(
             title,
             style: AppTextStyles.title3.copyWith(
+              fontSize: 20,
               color: AppColors.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -249,7 +251,7 @@ class _HealthCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -285,7 +287,7 @@ class _ValueRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.xl,
+          vertical: AppSpacing.xl + AppSpacing.sm,
         ),
         child: Row(
           children: [
@@ -293,6 +295,7 @@ class _ValueRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 20,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -301,6 +304,7 @@ class _ValueRow extends StatelessWidget {
             Text(
               value,
               style: AppTextStyles.title2.copyWith(
+                fontSize: 19,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -309,7 +313,7 @@ class _ValueRow extends StatelessWidget {
               const Icon(
                 Icons.chevron_right,
                 color: AppColors.textSecondary,
-                size: AppSpacing.xxl,
+                size: 24,
               ),
             ],
           ],
@@ -338,20 +342,21 @@ class _ActionRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.xl,
-          vertical: AppSpacing.xl,
+          vertical: AppSpacing.xl + AppSpacing.sm,
         ),
         child: Row(
           children: [
             Icon(
               icon,
               color: AppColors.primary,
-              size: AppSpacing.xxxl,
+              size: 30,
             ),
             const SizedBox(width: AppSpacing.base),
             Expanded(
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 20,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -382,7 +387,7 @@ class _WeeklyGoalCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -393,6 +398,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                 child: Text(
                   goal == UserGoal.loseWeight ? '每周减重' : '每周增重',
                   style: AppTextStyles.title2.copyWith(
+                    fontSize: 21,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -400,6 +406,7 @@ class _WeeklyGoalCard extends StatelessWidget {
               Text(
                 '${speed.toStringAsFixed(1)} kg',
                 style: AppTextStyles.title2.copyWith(
+                  fontSize: 21,
                   color: AppColors.primary,
                   fontWeight: FontWeight.w700,
                 ),
@@ -412,7 +419,7 @@ class _WeeklyGoalCard extends StatelessWidget {
               inactiveTrackColor: AppColors.fill,
               thumbColor: AppColors.cardBg,
               overlayColor: AppColors.primary.withValues(alpha: 0.12),
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 18),
+              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 17),
               overlayShape: const RoundSliderOverlayShape(overlayRadius: 0),
             ),
             child: Slider(
@@ -429,6 +436,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                 child: Text(
                   goal == UserGoal.loseWeight ? '每日热量缺口：' : '每日热量盈余：',
                   style: AppTextStyles.title3.copyWith(
+                    fontSize: 18,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -436,6 +444,7 @@ class _WeeklyGoalCard extends StatelessWidget {
               Text(
                 '${_numberFormat.format(dailyAdjustment)} kcal',
                 style: AppTextStyles.title3.copyWith(
+                  fontSize: 18,
                   color: goal == UserGoal.loseWeight
                       ? AppColors.success
                       : AppColors.primary,
@@ -678,7 +687,7 @@ class _HealthReferenceCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppSpacing.xl),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -687,6 +696,7 @@ class _HealthReferenceCard extends StatelessWidget {
           Text(
             'BMR（基础代谢）${bmr == null ? '--' : _numberFormat.format(bmr!.round())} kcal',
             style: AppTextStyles.title3.copyWith(
+              fontSize: 18,
               color: AppColors.textSecondary,
             ),
           ),
@@ -694,6 +704,7 @@ class _HealthReferenceCard extends StatelessWidget {
           Text(
             'TDEE（每日消耗）${tdee == null ? '--' : _numberFormat.format(tdee!.round())} kcal',
             style: AppTextStyles.title3.copyWith(
+              fontSize: 18,
               color: AppColors.textSecondary,
             ),
           ),
@@ -702,6 +713,7 @@ class _HealthReferenceCard extends StatelessWidget {
             Text(
               '${goal == UserGoal.loseWeight ? '减重' : '增重'}建议摄入 ${_numberFormat.format(recommendedTarget)} kcal',
               style: AppTextStyles.title3.copyWith(
+                fontSize: 18,
                 color: goal == UserGoal.loseWeight
                     ? AppColors.success
                     : AppColors.primary,
@@ -723,7 +735,7 @@ class _RowDivider extends StatelessWidget {
       height: 1,
       indent: AppSpacing.xl,
       endIndent: AppSpacing.xl,
-      color: AppColors.separator.withValues(alpha: 0.7),
+      color: AppColors.separator.withValues(alpha: 0.6),
     );
   }
 }

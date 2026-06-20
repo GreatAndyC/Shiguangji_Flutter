@@ -25,23 +25,27 @@ class SettingsPageScaffold extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: true,
-        leadingWidth: 96,
-        leading: TextButton.icon(
-          onPressed: onBack ?? () => Navigator.of(context).maybePop(),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.primary,
-            padding: const EdgeInsets.only(left: AppSpacing.xs),
-          ),
-          icon: const Icon(
-            Icons.chevron_left_rounded,
-            color: AppColors.primary,
-            size: 34,
-          ),
-          label: Text(
-            '返回',
-            style: AppTextStyles.headline.copyWith(
+        leadingWidth: 120,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: AppSpacing.base),
+          child: TextButton.icon(
+            onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              padding: EdgeInsets.zero,
+            ),
+            icon: const Icon(
+              Icons.chevron_left_rounded,
               color: AppColors.primary,
-              fontWeight: FontWeight.w400,
+              size: 32,
+            ),
+            label: Text(
+              '返回',
+              style: AppTextStyles.headline.copyWith(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w400,
+                fontSize: 18,
+              ),
             ),
           ),
         ),
@@ -49,14 +53,14 @@ class SettingsPageScaffold extends StatelessWidget {
           title,
           style: AppTextStyles.headline.copyWith(
             color: AppColors.textPrimary,
-            fontSize: 20,
+            fontSize: 22,
             fontWeight: FontWeight.w700,
             letterSpacing: 0,
           ),
         ),
         actions: [
           if (trailing != null) trailing!,
-          const SizedBox(width: AppSpacing.base),
+          const SizedBox(width: AppSpacing.xl),
         ],
       ),
       body: child,
