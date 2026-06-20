@@ -11,9 +11,12 @@ class Step11Complete extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0x1AFF9500), Color(0x14FFD60A)],
+          colors: [
+            AppColors.primary.withValues(alpha: 0.1),
+            AppColors.goldLight.withValues(alpha: 0.08),
+          ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -30,7 +33,7 @@ class Step11Complete extends StatelessWidget {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const LinearGradient(
-                    colors: [AppColors.primary, Color(0xFFFFD24D)],
+                    colors: [AppColors.primary, AppColors.goldLight],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -53,7 +56,6 @@ class Step11Complete extends StatelessWidget {
                 '全部完成！',
                 style: AppTextStyles.headline.copyWith(
                   color: AppColors.primary,
-                  fontSize: 22,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -84,9 +86,12 @@ class Step11Complete extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: AppColors.cardBg,
-                    padding: const EdgeInsets.symmetric(vertical: 18),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: AppSpacing.xl),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusFull,
+                      ),
                     ),
                     shadowColor: AppColors.primary.withValues(alpha: 0.35),
                     elevation: 8,

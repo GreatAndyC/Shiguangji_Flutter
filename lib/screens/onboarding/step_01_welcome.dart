@@ -14,7 +14,7 @@ class Step01Welcome extends StatelessWidget {
 
     return Scaffold(
       body: Container(
-        color: const Color(0xFFFFB31A),
+        color: AppColors.primaryLight,
         child: SafeArea(
           bottom: false,
           child: Column(
@@ -103,7 +103,6 @@ class Step01Welcome extends StatelessWidget {
                       Text(
                         '轻松进行卡路里追踪',
                         style: AppTextStyles.title2.copyWith(
-                          fontSize: 30,
                           fontWeight: FontWeight.w700,
                           color: AppColors.textPrimary,
                         ),
@@ -116,19 +115,21 @@ class Step01Welcome extends StatelessWidget {
                         child: ElevatedButton(
                           onPressed: onNext,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.black,
-                            foregroundColor: Colors.white,
-                            shadowColor: Colors.black.withValues(alpha: 0.18),
+                            backgroundColor: AppColors.textPrimary,
+                            foregroundColor: AppColors.cardBg,
+                            shadowColor:
+                                AppColors.textPrimary.withValues(alpha: 0.18),
                             elevation: 10,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(999),
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.radiusFull,
+                              ),
                             ),
                           ),
                           child: Text(
                             '开始使用',
                             style: AppTextStyles.headline.copyWith(
-                              color: Colors.white,
-                              fontSize: 20,
+                              color: AppColors.cardBg,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -141,7 +142,6 @@ class Step01Welcome extends StatelessWidget {
                           '先体验，不填资料',
                           style: AppTextStyles.subheadline.copyWith(
                             color: AppColors.textPrimary.withValues(alpha: 0.6),
-                            fontSize: 20,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -152,7 +152,6 @@ class Step01Welcome extends StatelessWidget {
                         text: TextSpan(
                           style: AppTextStyles.subheadline.copyWith(
                             color: AppColors.textPrimary.withValues(alpha: 0.6),
-                            fontSize: 18,
                           ),
                           children: [
                             const TextSpan(text: '已经有账号？'),
@@ -160,7 +159,6 @@ class Step01Welcome extends StatelessWidget {
                               text: '登录',
                               style: AppTextStyles.subheadline.copyWith(
                                 color: AppColors.textPrimary,
-                                fontSize: 18,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -215,8 +213,7 @@ class _LanguageChip extends StatelessWidget {
             Text(
               '跟随系统',
               style: AppTextStyles.headline.copyWith(
-                color: Colors.white,
-                fontSize: 18,
+                color: AppColors.cardBg,
                 fontWeight: FontWeight.w700,
               ),
             ),
