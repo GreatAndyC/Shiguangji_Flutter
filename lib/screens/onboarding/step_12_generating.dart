@@ -102,7 +102,6 @@ class _Step12GeneratingState extends State<Step12Generating> {
                   '$_progress%',
                   key: ValueKey(_progress),
                   style: AppTextStyles.largeTitle.copyWith(
-                    fontSize: 48,
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -1,
@@ -116,15 +115,14 @@ class _Step12GeneratingState extends State<Step12Generating> {
                   _currentTip,
                   key: ValueKey(_currentTip),
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.title2.copyWith(
+                  style: AppTextStyles.title1.copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w700,
-                    fontSize: 28,
                     height: 1.18,
                   ),
                 ),
               ),
-              const SizedBox(height: 34),
+              const SizedBox(height: AppSpacing.huge + AppSpacing.sm),
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
                 child: LinearProgressIndicator(
@@ -141,7 +139,7 @@ class _Step12GeneratingState extends State<Step12Generating> {
                 padding: const EdgeInsets.all(AppSpacing.xl),
                 decoration: BoxDecoration(
                   color: AppColors.cardBg,
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusXl),
                   boxShadow: AppShadows.card,
                 ),
                 child: Column(
@@ -155,9 +153,8 @@ class _Step12GeneratingState extends State<Step12Generating> {
                         children: [
                           Text(
                             _items[index],
-                            style: AppTextStyles.title2.copyWith(
+                            style: AppTextStyles.title3.copyWith(
                               color: AppColors.textPrimary,
-                              fontSize: 24,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
@@ -200,7 +197,7 @@ class _Step12GeneratingState extends State<Step12Generating> {
                     ? SizedBox(
                         key: const ValueKey('continue_button'),
                         width: double.infinity,
-                        height: 58,
+                        height: 56,
                         child: ElevatedButton(
                           onPressed: widget.onNext,
                           style: ElevatedButton.styleFrom(
@@ -208,14 +205,15 @@ class _Step12GeneratingState extends State<Step12Generating> {
                             foregroundColor: AppColors.cardBg,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(18),
+                              borderRadius: BorderRadius.circular(
+                                AppSpacing.radiusLg,
+                              ),
                             ),
                           ),
                           child: Text(
                             '继续',
                             style: AppTextStyles.headline.copyWith(
                               color: AppColors.cardBg,
-                              fontSize: 20,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
