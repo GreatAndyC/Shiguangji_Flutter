@@ -123,6 +123,9 @@ class _Step09SpeedState extends State<Step09Speed> {
 }
 
 class _MaintainPlanPanel extends StatelessWidget {
+  static const double _topSpacing =
+      AppSpacing.huge * 2 + AppSpacing.xl + AppSpacing.sm;
+
   const _MaintainPlanPanel();
 
   @override
@@ -130,7 +133,7 @@ class _MaintainPlanPanel extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height: 84),
+        const SizedBox(height: _topSpacing),
         Text(
           '目标',
           style: AppTextStyles.title3.copyWith(
