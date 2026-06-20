@@ -81,10 +81,10 @@ class _Step07TargetWeightState extends State<Step07TargetWeight> {
         children: [
           Text(
             _formatWeight(_targetWeight),
-            style: AppTextStyles.largeTitle.copyWith(
+            style: AppTextStyles.title1.copyWith(
               color: AppColors.primary,
-              fontSize: 34,
               fontWeight: FontWeight.w700,
+              letterSpacing: -0.6,
             ),
           ),
           const SizedBox(height: AppSpacing.xl),
@@ -194,7 +194,7 @@ class _WeightWheelShell extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(AppSpacing.radiusXxl),
         boxShadow: AppShadows.card,
       ),
       child: SizedBox(
@@ -231,12 +231,11 @@ class _WeightWheelShell extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 86),
+                  padding: const EdgeInsets.only(top: AppSpacing.huge * 2 + 22),
                   child: Text(
                     '.',
                     style: AppTextStyles.largeTitle.copyWith(
                       color: AppColors.textPrimary,
-                      fontSize: 34,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -263,10 +262,10 @@ class _WeightWheelShell extends StatelessWidget {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 86),
+                  padding: const EdgeInsets.only(top: AppSpacing.huge * 2 + 22),
                   child: Text(
                     'kg',
-                    style: AppTextStyles.title2.copyWith(
+                    style: AppTextStyles.title3.copyWith(
                       color: AppColors.primary,
                       fontWeight: FontWeight.w700,
                     ),
@@ -277,10 +276,11 @@ class _WeightWheelShell extends StatelessWidget {
             IgnorePointer(
               child: Container(
                 height: 44,
-                margin: const EdgeInsets.symmetric(horizontal: 18),
+                margin:
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.lg + 4),
                 decoration: BoxDecoration(
                   color: AppColors.fill.withValues(alpha: 0.38),
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
                 ),
               ),
             ),
