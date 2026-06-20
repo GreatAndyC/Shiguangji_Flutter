@@ -613,25 +613,35 @@ class _HistoryFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: AppSpacing.xxxl + AppSpacing.base,
+      height: 34,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: HistoryFilterType.values.length,
         separatorBuilder: (context, index) =>
-            const SizedBox(width: AppSpacing.base),
+            const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, index) {
           final filter = HistoryFilterType.values[index];
           final isSelected = selectedFilter == filter;
-          return ChoiceChip(
-            label: Text(_filterLabel(filter)),
-            selected: isSelected,
-            onSelected: (_) => onSelected(filter),
-            selectedColor: AppColors.primary.withValues(alpha: 0.16),
-            backgroundColor: AppColors.cardBg,
-            side: BorderSide.none,
-            labelStyle: AppTextStyles.subheadline.copyWith(
-              color: isSelected ? AppColors.primary : AppColors.textPrimary,
-              fontWeight: FontWeight.w600,
+          return GestureDetector(
+            onTap: () => onSelected(filter),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 10,
+                vertical: 5,
+              ),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? AppColors.primary.withValues(alpha: 0.15)
+                    : AppColors.cardBg,
+                borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
+              ),
+              child: Text(
+                _filterLabel(filter),
+                style: AppTextStyles.caption1.copyWith(
+                  color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           );
         },

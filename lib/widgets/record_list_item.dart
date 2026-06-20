@@ -22,23 +22,30 @@ class RecordListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.xl,
-        vertical: AppSpacing.lg,
+        horizontal: AppSpacing.base,
+        vertical: AppSpacing.base,
       ),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
         borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.textPrimary.withValues(alpha: 0.03),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
-            width: AppSpacing.xxxl,
-            height: AppSpacing.xxxl,
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
             ),
-            child: Icon(icon, size: AppSpacing.xl, color: color),
+            child: Icon(icon, size: AppSpacing.lg, color: color),
           ),
           const SizedBox(width: AppSpacing.base),
           Expanded(
@@ -47,8 +54,9 @@ class RecordListItem extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTextStyles.body.copyWith(
+                  style: AppTextStyles.subheadline.copyWith(
                     color: AppColors.textPrimary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.stackXs),
@@ -64,7 +72,7 @@ class RecordListItem extends StatelessWidget {
           const SizedBox(width: AppSpacing.base),
           Text(
             trailing,
-            style: AppTextStyles.subheadline.copyWith(
+            style: AppTextStyles.caption1.copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
