@@ -209,6 +209,10 @@ class SettingsScreen extends ConsumerWidget {
 }
 
 class _LanguageMenuChip extends StatelessWidget {
+  static const double _horizontalPadding = AppSpacing.md + AppSpacing.stackXs;
+  static const double _verticalPadding = AppSpacing.sm + AppSpacing.stackXs;
+  static const double _labelGap = AppSpacing.sm;
+
   final String languageCode;
   final ValueChanged<String> onSelected;
 
@@ -238,8 +242,8 @@ class _LanguageMenuChip extends StatelessWidget {
       ],
       child: Container(
         padding: const EdgeInsets.symmetric(
-          horizontal: 10,
-          vertical: 7,
+          horizontal: _horizontalPadding,
+          vertical: _verticalPadding,
         ),
         decoration: BoxDecoration(
           color: AppColors.fill,
@@ -256,13 +260,12 @@ class _LanguageMenuChip extends StatelessWidget {
               color: AppColors.textPrimary,
               size: 12,
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: _labelGap),
             Text(
               _languageChipLabel(languageCode),
               style: AppTextStyles.caption1.copyWith(
                 color: AppColors.textPrimary,
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
               ),
             ),
           ],
@@ -273,6 +276,8 @@ class _LanguageMenuChip extends StatelessWidget {
 }
 
 class _ProfileHeader extends StatelessWidget {
+  static const double _avatarSize = AppSpacing.huge * 2 + AppSpacing.xl;
+
   final UserProfile profile;
   final int daysWithApp;
   final VoidCallback onTap;
@@ -296,12 +301,12 @@ class _ProfileHeader extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              width: 80,
-              height: 80,
+              width: _avatarSize,
+              height: _avatarSize,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFF9C74F), Color(0xFFFFD56A)],
+                  colors: [AppColors.goldLight, AppColors.primaryLight],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -496,6 +501,9 @@ class _MembershipIconCluster extends StatelessWidget {
 }
 
 class _MiniFeatureIcon extends StatelessWidget {
+  static const double _iconShellSize =
+      AppSpacing.xl + AppSpacing.base - AppSpacing.stackXs;
+
   final IconData icon;
   final Color color;
 
@@ -507,8 +515,8 @@ class _MiniFeatureIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 26,
-      height: 26,
+      width: _iconShellSize,
+      height: _iconShellSize,
       decoration: BoxDecoration(
         color: AppColors.cardBg.withValues(alpha: 0.75),
         shape: BoxShape.circle,
@@ -629,6 +637,8 @@ class _AccountCard extends StatelessWidget {
 }
 
 class _HealthInfoSection extends StatelessWidget {
+  static const double _sectionTitleFontSize = 23;
+
   final UserProfile profile;
   final VoidCallback onTap;
 
@@ -652,7 +662,7 @@ class _HealthInfoSection extends StatelessWidget {
               Text(
                 '健康信息',
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 23,
+                  fontSize: _sectionTitleFontSize,
                   color: AppColors.textPrimary,
                   fontWeight: FontWeight.w700,
                 ),
@@ -708,6 +718,9 @@ class _HealthInfoSection extends StatelessWidget {
 }
 
 class _HealthInfoRow extends StatelessWidget {
+  static const double _valueFontSize = 18;
+  static const double _iconSize = AppSpacing.huge - AppSpacing.xs;
+
   final IconData icon;
   final String title;
   final String value;
@@ -728,14 +741,14 @@ class _HealthInfoRow extends StatelessWidget {
           Icon(
             icon,
             color: AppColors.primary,
-            size: 31,
+            size: _iconSize,
           ),
           const SizedBox(width: AppSpacing.base),
           Expanded(
             child: Text(
               title,
               style: AppTextStyles.title2.copyWith(
-                fontSize: 18,
+                fontSize: _valueFontSize,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -744,7 +757,7 @@ class _HealthInfoRow extends StatelessWidget {
           Text(
             value,
             style: AppTextStyles.title2.copyWith(
-              fontSize: 18,
+              fontSize: _valueFontSize,
               color: AppColors.textSecondary,
             ),
           ),
@@ -777,6 +790,8 @@ class _GroupCard extends StatelessWidget {
 }
 
 class _SettingsNavRow extends StatelessWidget {
+  static const double _iconSlotWidth = AppSpacing.xxl + AppSpacing.stackXs;
+
   final IconData icon;
   final Color iconColor;
   final String title;
@@ -799,7 +814,7 @@ class _SettingsNavRow extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 24,
+              width: _iconSlotWidth,
               child: Icon(
                 icon,
                 color: iconColor,
