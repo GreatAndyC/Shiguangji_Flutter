@@ -14,3 +14,17 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## QA
+
+快速检查：
+
+```bash
+bash scripts/qa_check.sh
+```
+
+完整 QA 手册：
+
+```text
+docs/qa/qa-playbook.md
+```
