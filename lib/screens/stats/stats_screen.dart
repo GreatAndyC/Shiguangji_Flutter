@@ -9,6 +9,8 @@ import '../../viewmodels/stats_viewmodel.dart';
 import '../../widgets/page_state_views.dart';
 
 class StatsScreen extends ConsumerWidget {
+  static const double _topSafeGap = AppSpacing.xxl;
+
   const StatsScreen({super.key});
 
   @override
@@ -37,7 +39,10 @@ class StatsScreen extends ConsumerWidget {
                 120,
               ),
               children: [
-                const SafeArea(bottom: false, child: SizedBox(height: 20)),
+                const SafeArea(
+                  bottom: false,
+                  child: SizedBox(height: _topSafeGap),
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 _StatsBoard(
                   bmiValue: state.bmiValue,
@@ -113,13 +118,13 @@ class _StatsBoard extends StatelessWidget {
         Expanded(
           child: _BoardMetricCard(
             icon: Icons.flag,
-            iconColor: const Color(0xFFAF52DE),
+            iconColor: AppColors.premium,
             title: '距目标',
             value: distanceToTargetKg <= 0
                 ? '0.0'
                 : distanceToTargetKg.toStringAsFixed(1),
             footer: 'kg',
-            footerColor: const Color(0xFFAF52DE),
+            footerColor: AppColors.premium,
           ),
         ),
         const SizedBox(width: AppSpacing.base),
@@ -185,7 +190,6 @@ class _BoardMetricCard extends StatelessWidget {
           Text(
             value,
             style: AppTextStyles.title3.copyWith(
-              fontSize: 20,
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
             ),
@@ -237,6 +241,9 @@ class _RangeSegmentedControl extends StatelessWidget {
 }
 
 class _RangeSegmentCell extends StatelessWidget {
+  static const double _cellWidth =
+      AppSpacing.huge + AppSpacing.sm + AppSpacing.stackXs;
+
   final StatsTimeRange range;
   final bool isSelected;
   final VoidCallback onTap;
@@ -257,7 +264,7 @@ class _RangeSegmentCell extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
         child: Ink(
-          width: 44,
+          width: _cellWidth,
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.cardBg : Colors.transparent,
@@ -278,6 +285,13 @@ class _RangeSegmentCell extends StatelessWidget {
 }
 
 class _WeightTrendCard extends StatelessWidget {
+  static const double _headlineFontSize = 28;
+  static const double _trendPillRadius = AppSpacing.sm;
+  static const double _chartHeight = 300;
+  static const double _yAxisWidth =
+      AppSpacing.huge + AppSpacing.base - AppSpacing.stackXs;
+  static const double _xAxisHeight = AppSpacing.xxl + AppSpacing.sm;
+
   final List<WeightTrendPoint> points;
   final StatsTimeRange selectedRange;
   final double currentWeightKg;
@@ -330,7 +344,7 @@ class _WeightTrendCard extends StatelessWidget {
                           TextSpan(
                             text: currentWeightKg.toStringAsFixed(1),
                             style: AppTextStyles.title1.copyWith(
-                              fontSize: 28,
+                              fontSize: _headlineFontSize,
                               color: AppColors.primary,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0,
@@ -356,7 +370,7 @@ class _WeightTrendCard extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.cardBg,
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(_trendPillRadius),
                   ),
                   child: Row(
                     children: [
@@ -380,12 +394,12 @@ class _WeightTrendCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.xl),
           SizedBox(
-            height: 300,
+            height: _chartHeight,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: 42,
+                  width: _yAxisWidth,
                   child: _YAxisLabels(domain: domain),
                 ),
                 const SizedBox(width: AppSpacing.base),
@@ -405,7 +419,7 @@ class _WeightTrendCard extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.base),
                       SizedBox(
-                        height: 26,
+                        height: _xAxisHeight,
                         child: Row(
                           children: xAxisLabels.map((label) {
                             return Expanded(
