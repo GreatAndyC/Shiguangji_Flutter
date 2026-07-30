@@ -5,6 +5,9 @@ import '../config/design_system.dart';
 enum AddRecordTab { food, exercise, weight, water }
 
 class AddRecordHeader extends StatelessWidget {
+  static const double _backButtonSize =
+      AppSpacing.huge + AppSpacing.sm + AppSpacing.stackXs;
+
   final AddRecordTab currentTab;
   final VoidCallback onBack;
 
@@ -39,8 +42,8 @@ class AddRecordHeader extends StatelessWidget {
                   ),
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints.tightFor(
-                    width: 44,
-                    height: 44,
+                    width: _backButtonSize,
+                    height: _backButtonSize,
                   ),
                 ),
               ),
@@ -89,6 +92,9 @@ class AddRecordHeader extends StatelessWidget {
 }
 
 class AddRecordDateTimeCapsule extends StatelessWidget {
+  static const double _calendarIconBoxSize =
+      AppSpacing.huge + AppSpacing.xxl + AppSpacing.sm;
+
   final String dateLabel;
   final String timeLabel;
   final VoidCallback onTap;
@@ -117,8 +123,8 @@ class AddRecordDateTimeCapsule extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: 56,
-                height: 56,
+                width: _calendarIconBoxSize,
+                height: _calendarIconBoxSize,
                 decoration: BoxDecoration(
                   color: AppColors.cardBg,
                   borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
@@ -168,6 +174,9 @@ class AddRecordSectionTitle extends StatelessWidget {
 }
 
 class _HeaderTab extends StatelessWidget {
+  static const double _indicatorWidth =
+      AppSpacing.huge + AppSpacing.stackXs + AppSpacing.stackSm;
+
   final String title;
   final bool selected;
 
@@ -194,7 +203,7 @@ class _HeaderTab extends StatelessWidget {
           AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             height: AppSpacing.xs,
-            width: 40,
+            width: _indicatorWidth,
             decoration: BoxDecoration(
               color: selected ? AppColors.primary : Colors.transparent,
               borderRadius: BorderRadius.circular(AppSpacing.radiusFull),

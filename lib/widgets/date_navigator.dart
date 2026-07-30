@@ -4,6 +4,9 @@ import '../config/design_system.dart';
 
 /// 日期导航器 — 显示在 AppBar 右侧，支持日期选择
 class DateNavigator extends StatelessWidget {
+  static const double _resetButtonSize = AppSpacing.xxl + AppSpacing.xl;
+  static const double _sheetHeight = 420;
+
   final DateTime selectedDate;
   final ValueChanged<DateTime> onDateChanged;
 
@@ -83,8 +86,8 @@ class DateNavigator extends StatelessWidget {
           GestureDetector(
             onTap: () => onDateChanged(DateTime.now()),
             child: Container(
-              width: 32,
-              height: 32,
+              width: _resetButtonSize,
+              height: _resetButtonSize,
               decoration: const BoxDecoration(
                 color: AppColors.primary,
                 shape: BoxShape.circle,
@@ -118,7 +121,7 @@ class DateNavigator extends StatelessWidget {
             return SafeArea(
               top: false,
               child: SizedBox(
-                height: 420,
+                height: _sheetHeight,
                 child: Column(
                   children: [
                     Padding(
