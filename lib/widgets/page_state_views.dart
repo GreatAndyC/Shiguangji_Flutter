@@ -56,6 +56,9 @@ class AppErrorView extends StatelessWidget {
 }
 
 class AppEmptyView extends StatelessWidget {
+  static const double _topSpacerHeight =
+      AppSpacing.huge * 3 + AppSpacing.xxl + AppSpacing.base;
+
   final IconData icon;
   final String title;
   final String description;
@@ -75,7 +78,7 @@ class AppEmptyView extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(AppSpacing.xxxl),
       children: [
-        const SizedBox(height: 120),
+        const SizedBox(height: _topSpacerHeight),
         Icon(
           icon,
           size: AppSpacing.huge * 2,
