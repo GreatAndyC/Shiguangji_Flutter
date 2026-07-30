@@ -10,6 +10,9 @@ String _formatNumber(int value) => _numberFormat.format(value);
 
 /// 热量汇总卡片 — 环形进度 + 三大营养素
 class SummaryCard extends StatelessWidget {
+  static const double _ringSize =
+      AppSpacing.huge * 2 + AppSpacing.xxl + AppSpacing.md;
+
   final int consumedCalories;
   final int goalCalories;
   final int burnedCalories;
@@ -124,8 +127,8 @@ class SummaryCard extends StatelessWidget {
                 ),
                 // 右侧：热量环
                 SizedBox(
-                  width: 90,
-                  height: 90,
+                  width: _ringSize,
+                  height: _ringSize,
                   child: _CalorieRing(
                     consumed: consumedCalories,
                     goal: goalCalories,
@@ -179,6 +182,8 @@ class SummaryCard extends StatelessWidget {
 
 /// 环形热量进度
 class _CalorieRing extends StatelessWidget {
+  static const double _ringSize = SummaryCard._ringSize;
+
   final int consumed;
   final int goal;
   final bool isOverflow;
@@ -194,7 +199,7 @@ class _CalorieRing extends StatelessWidget {
     final progress = goal > 0 ? min(consumed / goal, 1.0) : 0.0;
 
     return CustomPaint(
-      size: const Size(90, 90),
+      size: const Size(_ringSize, _ringSize),
       painter: _RingPainter(
         progress: progress,
         isOverflow: isOverflow,
