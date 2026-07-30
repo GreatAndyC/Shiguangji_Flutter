@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../config/design_system.dart';
 
 class SettingsPageScaffold extends StatelessWidget {
+  static const double _backLabelFontSize = 18;
+
   final String title;
   final Widget child;
   final Widget? trailing;
@@ -44,7 +46,7 @@ class SettingsPageScaffold extends StatelessWidget {
               style: AppTextStyles.headline.copyWith(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w400,
-                fontSize: 18,
+                fontSize: _backLabelFontSize,
               ),
             ),
           ),
@@ -53,7 +55,6 @@ class SettingsPageScaffold extends StatelessWidget {
           title,
           style: AppTextStyles.headline.copyWith(
             color: AppColors.textPrimary,
-            fontSize: 22,
             fontWeight: FontWeight.w700,
             letterSpacing: 0,
           ),
