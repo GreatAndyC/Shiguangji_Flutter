@@ -6,6 +6,8 @@ import '../models/ai/ai_chat_session.dart';
 import '../viewmodels/ai_chat_viewmodel.dart';
 
 class AiTopNavigationBar extends StatelessWidget {
+  static const double _titleFontSize = 19;
+
   final String title;
   final VoidCallback onMenuTap;
   final VoidCallback onNewChatTap;
@@ -48,7 +50,7 @@ class AiTopNavigationBar extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTextStyles.headline.copyWith(
                 color: AppColors.textPrimary,
-                fontSize: 19,
+                fontSize: _titleFontSize,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0,
               ),
@@ -118,6 +120,8 @@ class AiConversationCanvas extends StatelessWidget {
 }
 
 class _AiEmptyState extends StatelessWidget {
+  static const double _headlineFontSize = 27;
+
   final String userName;
   final AiDailyBriefing briefing;
   final List<AiQuickAction> quickActions;
@@ -142,7 +146,7 @@ class _AiEmptyState extends StatelessWidget {
           textAlign: TextAlign.center,
           maxLines: 2,
           style: AppTextStyles.largeTitle.copyWith(
-            fontSize: 27,
+            fontSize: _headlineFontSize,
             color: AppColors.textPrimary,
             fontWeight: FontWeight.w700,
             letterSpacing: 0,
@@ -162,13 +166,16 @@ class _AiEmptyState extends StatelessWidget {
 }
 
 class _AiHeroSparkles extends StatelessWidget {
+  static const double _containerWidth = AppSpacing.huge * 3;
+  static const double _containerHeight = AppSpacing.huge * 2 + AppSpacing.xxl;
+
   const _AiHeroSparkles();
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 96,
-      height: 84,
+      width: _containerWidth,
+      height: _containerHeight,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -178,7 +185,7 @@ class _AiHeroSparkles extends StatelessWidget {
             child: Icon(
               Icons.auto_awesome,
               size: 18,
-              color: Color(0xFFFF8F28),
+              color: AppColors.primaryLight,
             ),
           ),
           const Positioned(
@@ -186,13 +193,13 @@ class _AiHeroSparkles extends StatelessWidget {
             child: Icon(
               Icons.auto_awesome,
               size: 24,
-              color: Color(0xFFFF7A1A),
+              color: AppColors.primary,
             ),
           ),
           ShaderMask(
             shaderCallback: (bounds) {
               return const LinearGradient(
-                colors: [Color(0xFFFF8A2A), Color(0xFFFF4F5F)],
+                colors: [AppColors.primaryLight, AppColors.danger],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ).createShader(bounds);
@@ -221,6 +228,12 @@ class AiOverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final heroSize = compact
+        ? AppSpacing.huge + AppSpacing.xxl + AppSpacing.sm
+        : AppSpacing.huge * 2 + AppSpacing.sm;
+    final heroIconSize = compact
+        ? AppSpacing.xxl + AppSpacing.sm
+        : AppSpacing.huge + AppSpacing.sm;
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(compact ? AppSpacing.xl : AppSpacing.xxl),
@@ -232,19 +245,19 @@ class AiOverviewCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: compact ? 56 : 72,
-            height: compact ? 56 : 72,
+            width: heroSize,
+            height: heroSize,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
-                colors: [Color(0xFFFF7C22), Color(0xFFFF5E38)],
+                colors: [AppColors.primary, AppColors.primaryDark],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
             ),
             child: Icon(
               Icons.local_fire_department_rounded,
-              size: compact ? 28 : 36,
+              size: heroIconSize,
               color: AppColors.cardBg,
             ),
           ),
@@ -365,7 +378,6 @@ class AiQuickActionPanel extends StatelessWidget {
             style: AppTextStyles.title2.copyWith(
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w700,
-              fontSize: 22,
             ),
           ),
           const SizedBox(height: AppSpacing.xl + AppSpacing.base),
@@ -402,6 +414,9 @@ class AiQuickActionPanel extends StatelessWidget {
 }
 
 class _AiQuickActionTile extends StatelessWidget {
+  static const double _tileArtSize = AppSpacing.huge * 3 + AppSpacing.md;
+  static const double _titleFontSize = 18;
+
   final AiQuickAction action;
   final VoidCallback onTap;
 
@@ -421,8 +436,8 @@ class _AiQuickActionTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 104,
-            height: 104,
+            width: _tileArtSize,
+            height: _tileArtSize,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
               gradient: LinearGradient(
@@ -451,7 +466,7 @@ class _AiQuickActionTile extends StatelessWidget {
             style: AppTextStyles.title2.copyWith(
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
-              fontSize: 18,
+              fontSize: _titleFontSize,
             ),
           ),
         ],
@@ -461,6 +476,8 @@ class _AiQuickActionTile extends StatelessWidget {
 }
 
 class AiSessionDrawer extends StatelessWidget {
+  static const double _drawerWidth = 296;
+
   final bool isVisible;
   final String currentSessionId;
   final String searchQuery;
@@ -507,7 +524,7 @@ class AiSessionDrawer extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Container(
-                width: 296,
+                width: _drawerWidth,
                 height: double.infinity,
                 decoration: BoxDecoration(
                   color: AppColors.cardBg,
@@ -726,6 +743,8 @@ class _AiSessionTile extends StatelessWidget {
 }
 
 class AiChatBubble extends StatelessWidget {
+  static const double _assistantAvatarSize = AppSpacing.xl + AppSpacing.base;
+
   final AiChatMessage message;
 
   const AiChatBubble({
@@ -749,8 +768,8 @@ class AiChatBubble extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 28,
-                  height: 28,
+                  width: _assistantAvatarSize,
+                  height: _assistantAvatarSize,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.primary.withValues(alpha: 0.12),
@@ -819,6 +838,9 @@ class AiChatBubble extends StatelessWidget {
 }
 
 class AiConsentReminderBanner extends StatelessWidget {
+  static const double _iconBoxSize =
+      AppSpacing.huge + AppSpacing.sm + AppSpacing.stackXs;
+
   final VoidCallback onReviewTap;
 
   const AiConsentReminderBanner({
@@ -845,8 +867,8 @@ class AiConsentReminderBanner extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: _iconBoxSize,
+            height: _iconBoxSize,
             decoration: BoxDecoration(
               color: AppColors.info.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -883,6 +905,8 @@ class AiConsentReminderBanner extends StatelessWidget {
 }
 
 class AiInputShell extends StatelessWidget {
+  static const double _sendButtonSize = AppSpacing.huge + AppSpacing.xxl;
+
   final TextEditingController controller;
   final ValueChanged<String>? onChanged;
   final VoidCallback? onSend;
@@ -953,8 +977,8 @@ class AiInputShell extends StatelessWidget {
           GestureDetector(
             onTap: (!enabled || !hasText || isSending) ? null : onSend,
             child: Container(
-              width: 52,
-              height: 52,
+              width: _sendButtonSize,
+              height: _sendButtonSize,
               decoration: BoxDecoration(
                 color: (!enabled || !hasText || isSending)
                     ? AppColors.textSecondary.withValues(alpha: 0.42)
@@ -982,6 +1006,8 @@ class AiInputShell extends StatelessWidget {
 }
 
 class AiConsentOverlay extends StatelessWidget {
+  static const double _shieldSize = AppSpacing.huge + AppSpacing.xl;
+
   final VoidCallback onAccept;
   final VoidCallback onDecline;
 
@@ -1013,8 +1039,8 @@ class AiConsentOverlay extends StatelessWidget {
             children: [
               const SizedBox(height: AppSpacing.xxxl),
               Container(
-                width: 48,
-                height: 48,
+                width: _shieldSize,
+                height: _shieldSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const LinearGradient(
@@ -1357,17 +1383,17 @@ _QuickActionPalette _quickActionPaletteFor(String tag) {
   switch (tag) {
     case '建议':
       return const _QuickActionPalette(
-        color: Color(0xFFFFA114),
+        color: AppColors.warning,
         icon: Icons.lightbulb_rounded,
       );
     case '皮肤':
       return const _QuickActionPalette(
-        color: Color(0xFFFF3D71),
+        color: AppColors.danger,
         icon: Icons.sentiment_satisfied_alt_rounded,
       );
     case '饮食':
       return const _QuickActionPalette(
-        color: Color(0xFF3BCF62),
+        color: AppColors.success,
         icon: Icons.eco_rounded,
       );
     case '总结':
