@@ -170,6 +170,11 @@ class _ExerciseEntryScreenState extends ConsumerState<ExerciseEntryScreen> {
 }
 
 class _PrimaryInputCard extends StatelessWidget {
+  static const double _iconShellSize =
+      AppSpacing.huge + AppSpacing.xxl + AppSpacing.stackXs;
+  static const double _iconSize =
+      AppSpacing.xxl + AppSpacing.base - AppSpacing.stackXs;
+
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final String hintText;
@@ -197,8 +202,8 @@ class _PrimaryInputCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 60,
-            height: 60,
+            width: _iconShellSize,
+            height: _iconShellSize,
             decoration: BoxDecoration(
               color: AppColors.success.withValues(alpha: 0.12),
               shape: BoxShape.circle,
@@ -206,7 +211,7 @@ class _PrimaryInputCard extends StatelessWidget {
             child: Icon(
               leadingIcon,
               color: AppColors.success,
-              size: 30,
+              size: _iconSize,
             ),
           ),
           const SizedBox(width: AppSpacing.xl),
@@ -235,6 +240,9 @@ class _PrimaryInputCard extends StatelessWidget {
 }
 
 class _MetricInputCard extends StatelessWidget {
+  static const double _iconShellSize =
+      AppSpacing.huge + AppSpacing.sm + AppSpacing.stackXs;
+
   final String title;
   final String suffix;
   final TextEditingController controller;
@@ -264,8 +272,8 @@ class _MetricInputCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: _iconShellSize,
+                height: _iconShellSize,
                 decoration: BoxDecoration(
                   color: AppColors.success.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
@@ -317,7 +325,7 @@ class _MetricInputCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: 2),
+                padding: const EdgeInsets.only(bottom: AppSpacing.stackXs),
                 child: Text(
                   suffix,
                   style: AppTextStyles.title2.copyWith(
@@ -364,6 +372,9 @@ class _SuggestionChip extends StatelessWidget {
 }
 
 class _SaveExerciseButton extends StatelessWidget {
+  static const double _buttonHeight =
+      AppSpacing.huge * 2 + AppSpacing.sm + AppSpacing.stackXs;
+
   final bool isLoading;
   final VoidCallback? onTap;
 
@@ -377,7 +388,7 @@ class _SaveExerciseButton extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.success, Color(0xFF0B8F4D)],
+          colors: [AppColors.success, AppColors.primaryDark],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -396,7 +407,7 @@ class _SaveExerciseButton extends StatelessWidget {
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
           foregroundColor: AppColors.cardBg,
-          minimumSize: const Size.fromHeight(68),
+          minimumSize: const Size.fromHeight(_buttonHeight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
           ),
