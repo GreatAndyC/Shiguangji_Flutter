@@ -194,6 +194,8 @@ class SettingsHealthScreen extends ConsumerWidget {
 }
 
 class _HealthGroupSection extends StatelessWidget {
+  static const double _sectionTitleFontSize = 20;
+
   final String title;
   final Widget child;
   final String? footer;
@@ -214,7 +216,7 @@ class _HealthGroupSection extends StatelessWidget {
           child: Text(
             title,
             style: AppTextStyles.title3.copyWith(
-              fontSize: 20,
+              fontSize: _sectionTitleFontSize,
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
@@ -267,6 +269,9 @@ class _HealthCard extends StatelessWidget {
 }
 
 class _ValueRow extends StatelessWidget {
+  static const double _titleFontSize = 20;
+  static const double _valueFontSize = 19;
+
   final String title;
   final String value;
   final VoidCallback? onTap;
@@ -295,7 +300,7 @@ class _ValueRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 20,
+                  fontSize: _titleFontSize,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -304,7 +309,7 @@ class _ValueRow extends StatelessWidget {
             Text(
               value,
               style: AppTextStyles.title2.copyWith(
-                fontSize: 19,
+                fontSize: _valueFontSize,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -324,6 +329,8 @@ class _ValueRow extends StatelessWidget {
 }
 
 class _ActionRow extends StatelessWidget {
+  static const double _titleFontSize = 20;
+
   final IconData icon;
   final String title;
   final VoidCallback onTap;
@@ -356,7 +363,7 @@ class _ActionRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 20,
+                  fontSize: _titleFontSize,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -369,6 +376,9 @@ class _ActionRow extends StatelessWidget {
 }
 
 class _WeeklyGoalCard extends StatelessWidget {
+  static const double _headlineFontSize = 21;
+  static const double _detailFontSize = 18;
+
   final UserGoal goal;
   final double speed;
   final int dailyAdjustment;
@@ -398,7 +408,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                 child: Text(
                   goal == UserGoal.loseWeight ? '每周减重' : '每周增重',
                   style: AppTextStyles.title2.copyWith(
-                    fontSize: 21,
+                    fontSize: _headlineFontSize,
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -406,7 +416,7 @@ class _WeeklyGoalCard extends StatelessWidget {
               Text(
                 '${speed.toStringAsFixed(1)} kg',
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 21,
+                  fontSize: _headlineFontSize,
                   color: AppColors.primary,
                   fontWeight: FontWeight.w700,
                 ),
@@ -436,7 +446,7 @@ class _WeeklyGoalCard extends StatelessWidget {
                 child: Text(
                   goal == UserGoal.loseWeight ? '每日热量缺口：' : '每日热量盈余：',
                   style: AppTextStyles.title3.copyWith(
-                    fontSize: 18,
+                    fontSize: _detailFontSize,
                     color: AppColors.textSecondary,
                   ),
                 ),
@@ -444,7 +454,7 @@ class _WeeklyGoalCard extends StatelessWidget {
               Text(
                 '${_numberFormat.format(dailyAdjustment)} kcal',
                 style: AppTextStyles.title3.copyWith(
-                  fontSize: 18,
+                  fontSize: _detailFontSize,
                   color: goal == UserGoal.loseWeight
                       ? AppColors.success
                       : AppColors.primary,
@@ -668,6 +678,8 @@ class _MacroPreviewItem extends StatelessWidget {
 }
 
 class _HealthReferenceCard extends StatelessWidget {
+  static const double _detailFontSize = 18;
+
   final double? bmr;
   final double? tdee;
   final UserGoal goal;
@@ -696,7 +708,7 @@ class _HealthReferenceCard extends StatelessWidget {
           Text(
             'BMR（基础代谢）${bmr == null ? '--' : _numberFormat.format(bmr!.round())} kcal',
             style: AppTextStyles.title3.copyWith(
-              fontSize: 18,
+              fontSize: _detailFontSize,
               color: AppColors.textSecondary,
             ),
           ),
@@ -704,7 +716,7 @@ class _HealthReferenceCard extends StatelessWidget {
           Text(
             'TDEE（每日消耗）${tdee == null ? '--' : _numberFormat.format(tdee!.round())} kcal',
             style: AppTextStyles.title3.copyWith(
-              fontSize: 18,
+              fontSize: _detailFontSize,
               color: AppColors.textSecondary,
             ),
           ),
@@ -713,7 +725,7 @@ class _HealthReferenceCard extends StatelessWidget {
             Text(
               '${goal == UserGoal.loseWeight ? '减重' : '增重'}建议摄入 ${_numberFormat.format(recommendedTarget)} kcal',
               style: AppTextStyles.title3.copyWith(
-                fontSize: 18,
+                fontSize: _detailFontSize,
                 color: goal == UserGoal.loseWeight
                     ? AppColors.success
                     : AppColors.primary,
