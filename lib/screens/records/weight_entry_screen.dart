@@ -16,6 +16,13 @@ class WeightEntryScreen extends ConsumerStatefulWidget {
 }
 
 class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
+  static const double _weightValueFontSize =
+      AppSpacing.huge * 2 + AppSpacing.xl;
+  static const double _weightUnitFontSize =
+      AppSpacing.huge - AppSpacing.stackSm;
+  static const double _weightUnitBottomPadding =
+      AppSpacing.xxl + AppSpacing.stackXs;
+
   late final TextEditingController _weightController;
   late final TextEditingController _noteController;
 
@@ -97,7 +104,7 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
                       Text(
                         weightValue.toStringAsFixed(1),
                         style: AppTextStyles.largeTitle.copyWith(
-                          fontSize: 80,
+                          fontSize: _weightValueFontSize,
                           height: 0.92,
                           color: AppColors.textPrimary,
                           fontWeight: FontWeight.w700,
@@ -106,13 +113,15 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
                       ),
                       const SizedBox(width: AppSpacing.base),
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 22),
+                        padding: const EdgeInsets.only(
+                          bottom: _weightUnitBottomPadding,
+                        ),
                         child: Text(
                           'kg',
                           style: AppTextStyles.largeTitle.copyWith(
                             color: AppColors.textSecondary,
                             fontWeight: FontWeight.w400,
-                            fontSize: 28,
+                            fontSize: _weightUnitFontSize,
                           ),
                         ),
                       ),
@@ -240,6 +249,11 @@ class _WeightEntryScreenState extends ConsumerState<WeightEntryScreen> {
 }
 
 class _RoundActionButton extends StatelessWidget {
+  static const double _buttonSize =
+      AppSpacing.huge * 2 + AppSpacing.xl + AppSpacing.base;
+  static const double _iconSize =
+      AppSpacing.huge + AppSpacing.base - AppSpacing.stackXs;
+
   final IconData icon;
   final VoidCallback onTap;
 
@@ -251,8 +265,8 @@ class _RoundActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 92,
-      height: 92,
+      width: _buttonSize,
+      height: _buttonSize,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -266,7 +280,7 @@ class _RoundActionButton extends StatelessWidget {
             ),
             child: Icon(
               icon,
-              size: 42,
+              size: _iconSize,
               color: AppColors.textPrimary,
             ),
           ),
@@ -302,6 +316,9 @@ class _ScaleHint extends StatelessWidget {
 }
 
 class _SaveButton extends StatelessWidget {
+  static const double _buttonHeight =
+      AppSpacing.huge * 2 + AppSpacing.sm + AppSpacing.stackXs;
+
   final bool isLoading;
   final VoidCallback? onTap;
 
@@ -315,7 +332,7 @@ class _SaveButton extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.primary, Color(0xFFFF5A4F)],
+          colors: [AppColors.primary, AppColors.primaryDark],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -334,7 +351,7 @@ class _SaveButton extends StatelessWidget {
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
           foregroundColor: AppColors.cardBg,
-          minimumSize: const Size.fromHeight(68),
+          minimumSize: const Size.fromHeight(_buttonHeight),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
           ),
