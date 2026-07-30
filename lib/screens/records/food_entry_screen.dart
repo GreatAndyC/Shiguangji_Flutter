@@ -384,6 +384,9 @@ class _FoodLibraryTabBar extends StatelessWidget {
 }
 
 class _TabItem extends StatelessWidget {
+  static const double _indicatorWidth =
+      AppSpacing.huge + AppSpacing.stackXs + AppSpacing.stackSm;
+
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -415,7 +418,7 @@ class _TabItem extends StatelessWidget {
             AnimatedContainer(
               duration: const Duration(milliseconds: 180),
               height: AppSpacing.xs,
-              width: 40,
+              width: _indicatorWidth,
               decoration: BoxDecoration(
                 color: selected ? AppColors.water : Colors.transparent,
                 borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
