@@ -40,6 +40,8 @@ class ActivityCarousel extends StatefulWidget {
 }
 
 class _ActivityCarouselState extends State<ActivityCarousel> {
+  static const double _carouselHeight = 220;
+
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
@@ -54,7 +56,7 @@ class _ActivityCarouselState extends State<ActivityCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 220,
+          height: _carouselHeight,
           child: PageView(
             controller: _pageController,
             onPageChanged: (index) => setState(() => _currentPage = index),
@@ -106,6 +108,10 @@ class _ActivityCarouselState extends State<ActivityCarousel> {
 }
 
 class _WaterCard extends StatelessWidget {
+  static const double _titleIconGap = AppSpacing.sm;
+  static const double _bottleWidth =
+      AppSpacing.huge + AppSpacing.xxl + AppSpacing.sm;
+
   final DateTime date;
   final List<WaterLog> waterLogs;
   final int currentWaterMl;
@@ -148,7 +154,7 @@ class _WaterCard extends StatelessWidget {
                       color: AppColors.info,
                       size: AppSpacing.lg,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: _titleIconGap),
                     Text(
                       _title(date),
                       style: AppTextStyles.headline.copyWith(
@@ -178,7 +184,7 @@ class _WaterCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   SizedBox(
-                    width: 60,
+                    width: _bottleWidth,
                     child: _WaterBottle(progress: progress),
                   ),
                   const SizedBox(width: AppSpacing.xxl),
