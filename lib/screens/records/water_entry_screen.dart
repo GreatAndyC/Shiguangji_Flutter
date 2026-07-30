@@ -158,6 +158,10 @@ class _WaterEntryScreenState extends ConsumerState<WaterEntryScreen> {
 }
 
 class _QuickAmountCard extends StatelessWidget {
+  static const double _iconShellSize =
+      AppSpacing.huge * 2 + AppSpacing.xl - AppSpacing.stackXs;
+  static const double _iconSize = AppSpacing.huge + AppSpacing.stackXs;
+
   final _WaterQuickOption option;
   final bool selected;
   final VoidCallback onTap;
@@ -191,8 +195,8 @@ class _QuickAmountCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 74,
-                height: 74,
+                width: _iconShellSize,
+                height: _iconShellSize,
                 decoration: BoxDecoration(
                   color: AppColors.info.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
@@ -200,7 +204,7 @@ class _QuickAmountCard extends StatelessWidget {
                 child: Icon(
                   option.icon,
                   color: AppColors.info,
-                  size: 34,
+                  size: _iconSize,
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -273,6 +277,10 @@ class _CustomAmountField extends StatelessWidget {
 }
 
 class _AddButton extends StatelessWidget {
+  static const double _buttonSize =
+      AppSpacing.huge * 2 + AppSpacing.xl + AppSpacing.lg;
+  static const double _iconSize = AppSpacing.huge + AppSpacing.stackXs;
+
   final bool isLoading;
   final VoidCallback? onTap;
 
@@ -284,8 +292,8 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 76,
-      height: 76,
+      width: _buttonSize,
+      height: _buttonSize,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -325,7 +333,7 @@ class _AddButton extends StatelessWidget {
                 : const Icon(
                     Icons.add_rounded,
                     color: AppColors.cardBg,
-                    size: 34,
+                    size: _iconSize,
                   ),
           ),
         ),
