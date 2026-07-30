@@ -244,6 +244,9 @@ class _FoodEntryScreenState extends ConsumerState<FoodEntryScreen> {
 enum _FoodLibraryTab { all, mine, meals }
 
 class _FoodTopBar extends StatelessWidget {
+  static const double _backButtonSize =
+      AppSpacing.huge + AppSpacing.sm + AppSpacing.stackXs;
+
   final String title;
   final VoidCallback onBack;
 
@@ -274,7 +277,10 @@ class _FoodTopBar extends StatelessWidget {
                 color: AppColors.textPrimary,
               ),
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+              constraints: const BoxConstraints.tightFor(
+                width: _backButtonSize,
+                height: _backButtonSize,
+              ),
             ),
           ),
           Text(
@@ -506,6 +512,10 @@ class _FoodLibraryPanel extends StatelessWidget {
 }
 
 class _FoodLibraryItemRow extends StatelessWidget {
+  static const double _leadingIconShellSize = AppSpacing.huge * 2;
+  static const double _actionButtonSize =
+      AppSpacing.huge + AppSpacing.sm + AppSpacing.stackXs;
+
   final String title;
   final String subtitle;
   final String amountText;
@@ -523,8 +533,8 @@ class _FoodLibraryItemRow extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 64,
-            height: 64,
+            width: _leadingIconShellSize,
+            height: _leadingIconShellSize,
             decoration: BoxDecoration(
               color: AppColors.fill.withValues(alpha: 0.45),
               shape: BoxShape.circle,
@@ -568,8 +578,8 @@ class _FoodLibraryItemRow extends StatelessWidget {
           ),
           const SizedBox(width: AppSpacing.xl),
           Container(
-            width: 42,
-            height: 42,
+            width: _actionButtonSize,
+            height: _actionButtonSize,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               border: Border.all(
@@ -590,6 +600,11 @@ class _FoodLibraryItemRow extends StatelessWidget {
 }
 
 class _FoodEmptyState extends StatelessWidget {
+  static const double _emptyArtworkSize =
+      AppSpacing.huge * 3 + AppSpacing.xxl + AppSpacing.base;
+  static const double _emptyArtworkRadius =
+      AppSpacing.radiusXxl + AppSpacing.stackSm;
+
   final String title;
   final String subtitle;
   final String body;
@@ -614,7 +629,7 @@ class _FoodEmptyState extends StatelessWidget {
       ),
       decoration: BoxDecoration(
         color: AppColors.cardBg,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(_emptyArtworkRadius),
         boxShadow: AppShadows.card,
       ),
       child: Column(
@@ -622,18 +637,17 @@ class _FoodEmptyState extends StatelessWidget {
           Text(
             title,
             style: AppTextStyles.largeTitle.copyWith(
-              fontSize: 28,
               color: AppColors.textPrimary,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: AppSpacing.huge),
           Container(
-            width: 120,
-            height: 120,
+            width: _emptyArtworkSize,
+            height: _emptyArtworkSize,
             decoration: BoxDecoration(
               color: AppColors.fill.withValues(alpha: 0.5),
-              borderRadius: BorderRadius.circular(28),
+              borderRadius: BorderRadius.circular(_emptyArtworkRadius),
             ),
             child: const Icon(
               Icons.lunch_dining_rounded,
