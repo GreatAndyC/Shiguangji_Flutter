@@ -136,6 +136,8 @@ class SettingsAiServiceScreen extends ConsumerWidget {
 }
 
 class _AiSection extends StatelessWidget {
+  static const double _sectionTitleFontSize = 20;
+
   final String title;
   final Widget child;
   final String? footer;
@@ -156,7 +158,7 @@ class _AiSection extends StatelessWidget {
           child: Text(
             title,
             style: AppTextStyles.title3.copyWith(
-              fontSize: 20,
+              fontSize: _sectionTitleFontSize,
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
@@ -209,6 +211,9 @@ class _AiCard extends StatelessWidget {
 }
 
 class _MenuRow extends StatelessWidget {
+  static const double _titleFontSize = 20;
+  static const double _valueFontSize = 19;
+
   final String title;
   final String value;
   final VoidCallback onTap;
@@ -235,7 +240,7 @@ class _MenuRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 20,
+                  fontSize: _titleFontSize,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -248,7 +253,7 @@ class _MenuRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 19,
+                  fontSize: _valueFontSize,
                   color: AppColors.primary,
                 ),
               ),
@@ -267,6 +272,8 @@ class _MenuRow extends StatelessWidget {
 }
 
 class _HintRow extends StatelessWidget {
+  static const double _hintFontSize = 12;
+
   final String text;
 
   const _HintRow({
@@ -285,7 +292,7 @@ class _HintRow extends StatelessWidget {
       child: Text(
         text,
         style: AppTextStyles.caption1.copyWith(
-          fontSize: 12,
+          fontSize: _hintFontSize,
           color: AppColors.textSecondary,
         ),
       ),
@@ -294,6 +301,8 @@ class _HintRow extends StatelessWidget {
 }
 
 class _ActionRow extends StatelessWidget {
+  static const double _titleFontSize = 20;
+
   final String title;
   final IconData trailingIcon;
   final VoidCallback onTap;
@@ -320,7 +329,7 @@ class _ActionRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 20,
+                  fontSize: _titleFontSize,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -338,6 +347,9 @@ class _ActionRow extends StatelessWidget {
 }
 
 class _PromptEditorRow extends StatelessWidget {
+  static const double _labelFontSize = 12;
+  static const double _editorFontSize = 18;
+
   final String label;
   final String value;
   final String placeholder;
@@ -367,7 +379,7 @@ class _PromptEditorRow extends StatelessWidget {
             Text(
               label,
               style: AppTextStyles.caption1.copyWith(
-                fontSize: 12,
+                fontSize: _labelFontSize,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -388,7 +400,7 @@ class _PromptEditorRow extends StatelessWidget {
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title3.copyWith(
-                  fontSize: 18,
+                  fontSize: _editorFontSize,
                   color: displayColor,
                 ),
               ),
@@ -401,6 +413,9 @@ class _PromptEditorRow extends StatelessWidget {
 }
 
 class _InfoValueRow extends StatelessWidget {
+  static const double _titleFontSize = 20;
+  static const double _valueFontSize = 18;
+
   final String title;
   final String value;
   final VoidCallback onTap;
@@ -427,7 +442,7 @@ class _InfoValueRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 20,
+                  fontSize: _titleFontSize,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -440,7 +455,7 @@ class _InfoValueRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTextStyles.title3.copyWith(
-                  fontSize: 18,
+                  fontSize: _valueFontSize,
                   color: AppColors.textSecondary,
                 ),
               ),
