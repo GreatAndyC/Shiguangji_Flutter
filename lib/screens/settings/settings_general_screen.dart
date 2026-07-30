@@ -138,6 +138,8 @@ class SettingsGeneralScreen extends ConsumerWidget {
 }
 
 class _GeneralSection extends StatelessWidget {
+  static const double _sectionTitleFontSize = 20;
+
   final String title;
   final Widget child;
   final String? footer;
@@ -158,7 +160,7 @@ class _GeneralSection extends StatelessWidget {
           child: Text(
             title,
             style: AppTextStyles.title3.copyWith(
-              fontSize: 20,
+              fontSize: _sectionTitleFontSize,
               color: AppColors.textSecondary,
               fontWeight: FontWeight.w600,
             ),
@@ -211,6 +213,8 @@ class _GeneralCard extends StatelessWidget {
 }
 
 class _NavigationRow extends StatelessWidget {
+  static const double _rowTitleFontSize = 20;
+
   final IconData icon;
   final Color color;
   final String title;
@@ -241,7 +245,7 @@ class _NavigationRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 20,
+                  fontSize: _rowTitleFontSize,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -259,6 +263,9 @@ class _NavigationRow extends StatelessWidget {
 }
 
 class _PickerRow extends StatelessWidget {
+  static const double _rowTitleFontSize = 20;
+  static const double _rowValueFontSize = 19;
+
   final String title;
   final String value;
   final VoidCallback onTap;
@@ -285,7 +292,7 @@ class _PickerRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 20,
+                  fontSize: _rowTitleFontSize,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -293,7 +300,7 @@ class _PickerRow extends StatelessWidget {
             Text(
               value,
               style: AppTextStyles.title2.copyWith(
-                fontSize: 19,
+                fontSize: _rowValueFontSize,
                 color: AppColors.textSecondary,
               ),
             ),
@@ -311,6 +318,8 @@ class _PickerRow extends StatelessWidget {
 }
 
 class _ToggleRow extends StatelessWidget {
+  static const double _rowTitleFontSize = 20;
+
   final String title;
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -334,7 +343,7 @@ class _ToggleRow extends StatelessWidget {
             child: Text(
               title,
               style: AppTextStyles.title2.copyWith(
-                fontSize: 20,
+                fontSize: _rowTitleFontSize,
                 color: AppColors.textPrimary,
               ),
             ),
@@ -354,6 +363,9 @@ class _ToggleRow extends StatelessWidget {
 }
 
 class _DangerRow extends StatelessWidget {
+  static const double _rowTitleFontSize = 20;
+  static const double _badgeFontSize = 18;
+
   final IconData icon;
   final String title;
   final String badge;
@@ -384,7 +396,7 @@ class _DangerRow extends StatelessWidget {
               child: Text(
                 title,
                 style: AppTextStyles.title2.copyWith(
-                  fontSize: 20,
+                  fontSize: _rowTitleFontSize,
                   color: AppColors.textPrimary,
                 ),
               ),
@@ -392,7 +404,7 @@ class _DangerRow extends StatelessWidget {
             Text(
               badge,
               style: AppTextStyles.title3.copyWith(
-                fontSize: 18,
+                fontSize: _badgeFontSize,
                 color: AppColors.danger,
               ),
             ),
