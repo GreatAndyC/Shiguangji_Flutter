@@ -802,6 +802,7 @@ Future<void> _showMultilineEditDialog(
   required String placeholder,
   required Future<void> Function(String value) onConfirm,
 }) async {
+  const dialogWidth = 420.0;
   final controller = TextEditingController(text: initialValue);
   final value = await showDialog<String>(
     context: context,
@@ -809,7 +810,7 @@ Future<void> _showMultilineEditDialog(
       return AlertDialog(
         title: Text(title),
         content: SizedBox(
-          width: 420,
+          width: dialogWidth,
           child: TextField(
             controller: controller,
             autofocus: true,
