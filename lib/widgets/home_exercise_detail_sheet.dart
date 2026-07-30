@@ -4,6 +4,9 @@ import '../config/design_system.dart';
 import '../models/core/exercise_record.dart';
 
 class HomeExerciseDetailSheet extends StatelessWidget {
+  static const double _recordIconBoxSize =
+      AppSpacing.huge + AppSpacing.sm + AppSpacing.stackXs;
+
   final DateTime date;
   final List<ExerciseRecord> records;
 
@@ -82,8 +85,8 @@ class HomeExerciseDetailSheet extends StatelessWidget {
                     child: Row(
                       children: [
                         Container(
-                          width: 40,
-                          height: 40,
+                          width: _recordIconBoxSize,
+                          height: _recordIconBoxSize,
                           decoration: BoxDecoration(
                             color: AppColors.success.withValues(alpha: 0.12),
                             borderRadius:
