@@ -66,6 +66,9 @@ class DietTimeline extends StatelessWidget {
 }
 
 class _DietEmptyState extends StatelessWidget {
+  static const double _heroSize =
+      AppSpacing.huge * 2 + AppSpacing.xxl + AppSpacing.base;
+
   const _DietEmptyState();
 
   @override
@@ -87,8 +90,8 @@ class _DietEmptyState extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 80,
-            height: 80,
+            width: _heroSize,
+            height: _heroSize,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.primary.withValues(alpha: 0.1),
@@ -224,6 +227,8 @@ class _TimelineHeader extends StatelessWidget {
 }
 
 class _MealSectionCard extends StatelessWidget {
+  static const double _headerIconSize = AppSpacing.huge + AppSpacing.stackXs;
+
   final HomeMealSection section;
   final bool isToday;
 
@@ -242,8 +247,8 @@ class _MealSectionCard extends StatelessWidget {
         Row(
           children: [
             Container(
-              width: 34,
-              height: 34,
+              width: _headerIconSize,
+              height: _headerIconSize,
               decoration: BoxDecoration(
                 color: style.color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -304,6 +309,8 @@ class _MealSectionCard extends StatelessWidget {
 }
 
 class _MealEmptyState extends StatelessWidget {
+  static const double _heroSize = AppSpacing.huge + AppSpacing.xxl;
+
   final _MealTimelineStyle style;
   final bool isToday;
 
@@ -327,8 +334,8 @@ class _MealEmptyState extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 52,
-            height: 52,
+            width: _heroSize,
+            height: _heroSize,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: style.color.withValues(alpha: 0.12),
@@ -574,6 +581,8 @@ class _TimelineRail extends StatelessWidget {
 }
 
 class _FoodPlaceholder extends StatelessWidget {
+  static const double _placeholderSize = AppSpacing.huge * 2 + AppSpacing.sm;
+
   final Color color;
   final IconData icon;
 
@@ -585,8 +594,8 @@ class _FoodPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 70,
-      height: 70,
+      width: _placeholderSize,
+      height: _placeholderSize,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(AppSpacing.stackMd + 2),
         gradient: LinearGradient(
