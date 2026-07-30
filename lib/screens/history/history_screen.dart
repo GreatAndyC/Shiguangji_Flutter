@@ -361,6 +361,9 @@ class _MonthHeader extends StatelessWidget {
 }
 
 class _HeaderCircleButton extends StatelessWidget {
+  static const double _buttonSize =
+      AppSpacing.huge + AppSpacing.sm + AppSpacing.stackXs;
+
   final IconData icon;
   final VoidCallback onTap;
 
@@ -378,8 +381,8 @@ class _HeaderCircleButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.radiusFull),
         onTap: onTap,
         child: SizedBox(
-          width: 40,
-          height: 40,
+          width: _buttonSize,
+          height: _buttonSize,
           child: Icon(
             icon,
             color: AppColors.textPrimary,
@@ -455,6 +458,9 @@ class _CalendarGrid extends StatelessWidget {
 }
 
 class _CalendarCell extends StatelessWidget {
+  static const double _cellRadius = AppSpacing.radiusSm + AppSpacing.stackXs;
+  static const double _dayNumberFontSize = 17;
+
   final HistoryCalendarDay day;
   final VoidCallback? onTap;
 
@@ -479,7 +485,7 @@ class _CalendarCell extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(_cellRadius),
         onTap: onTap,
         child: Ink(
           decoration: BoxDecoration(color: backgroundColor),
@@ -491,7 +497,7 @@ class _CalendarCell extends StatelessWidget {
               ),
               decoration: BoxDecoration(
                 color: backgroundColor,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(_cellRadius),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -499,7 +505,7 @@ class _CalendarCell extends StatelessWidget {
                   Text(
                     '${day.date!.day}',
                     style: AppTextStyles.body.copyWith(
-                      fontSize: 17,
+                      fontSize: _dayNumberFontSize,
                       color: foregroundColor,
                       fontWeight: day.isToday || day.isSelected
                           ? FontWeight.w700
@@ -602,6 +608,12 @@ class _HistoryDaySummaryCard extends StatelessWidget {
 }
 
 class _HistoryFilterBar extends StatelessWidget {
+  static const double _barHeight = AppSpacing.xxl + AppSpacing.lg;
+  static const double _chipHorizontalPadding =
+      AppSpacing.md + AppSpacing.stackXs;
+  static const double _chipVerticalPadding =
+      AppSpacing.stackXs + AppSpacing.stackSm;
+
   final HistoryFilterType selectedFilter;
   final ValueChanged<HistoryFilterType> onSelected;
 
@@ -613,7 +625,7 @@ class _HistoryFilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 34,
+      height: _barHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: HistoryFilterType.values.length,
@@ -626,8 +638,8 @@ class _HistoryFilterBar extends StatelessWidget {
             onTap: () => onSelected(filter),
             child: Container(
               padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 5,
+                horizontal: _chipHorizontalPadding,
+                vertical: _chipVerticalPadding,
               ),
               decoration: BoxDecoration(
                 color: isSelected
